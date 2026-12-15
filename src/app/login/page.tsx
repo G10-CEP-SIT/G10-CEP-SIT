@@ -120,7 +120,7 @@ function LoginWizardInner() {
         memberId: data.memberId,
         memberName: cleanName,
       });
-      router.push("/family");
+      router.push("/");
     } catch {
       setError(
         locale === "ja"
@@ -145,7 +145,7 @@ function LoginWizardInner() {
           memberId: first?.id ?? "mem-mom",
           memberName: first?.name ?? "Mom",
         });
-        router.push("/family");
+        router.push("/");
       }
     } finally {
       setSubmitting(false);

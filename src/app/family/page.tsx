@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import {
   Check,
@@ -23,7 +24,8 @@ import { useApp } from "@/components/AppProvider";
 import { t } from "@/lib/i18n";
 
 export default function FamilyPage() {
-  const { locale, session } = useApp();
+  const router = useRouter();
+  const { locale, session, setSession } = useApp();
   const [family, setFamily] = useState<FamilyProfile | null>(null);
   const [budget, setBudget] = useState<number>(2400);
   const [savingBudget, setSavingBudget] = useState(false);
@@ -182,15 +184,29 @@ export default function FamilyPage() {
               </span>
             )}
           </div>
-          <Link href="/login" className="furrow-btn furrow-btn--sm">
-            {session
-              ? locale === "ja"
-                ? "メンバー切替 / 再診断"
-                : "Switch / Quiz"
-              : locale === "ja"
-              ? "ログイン・家族参加"
-              : "Sign in / Join"}
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link href="/login" className="furrow-btn furrow-btn--sm">
+              {session
+                ? locale === "ja"
+                  ? "メンバー切替 / 再診断"
+                  : "Switch / Quiz"
+                : locale === "ja"
+                ? "ログイン・家族参加"
+                : "Sign in / Join"}
+            </Link>
+            {session && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSession(null);
+                  router.push("/login");
+                }}
+                className="furrow-btn furrow-btn--sm"
+              >
+                {locale === "ja" ? "ログアウト" : "Sign out"}
+              </button>
+            )}
+          </div>
         </div>
 
         <h1 className="text-2xl sm:text-3xl">
