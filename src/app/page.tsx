@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Leaf,
@@ -22,11 +23,19 @@ import { t } from "@/lib/i18n";
 import { NasuSurveyMap } from "@/components/NasuSurveyMap";
 
 export default function HomePage() {
-  const { locale, session } = useApp();
+  const router = useRouter();
+  const { locale, session, sessionReady } = useApp();
   const [family, setFamily] = useState<FamilyProfile>(DEFAULT_FAMILY_PROFILE);
 
   useEffect(() => {
-    const query = session?.familyId
+    if (sessionReady && !session) {
+      router.replace("/login");
+    }
+  }, [sessionReady, session, router]);
+
+  useEffect(() => {
+    if (!session) return;
+    const query = session.familyId
       ? `?familyId=${encodeURIComponent(session.familyId)}`
       : "";
     fetch(`/api/family${query}`, { cache: "no-store" })
@@ -35,7 +44,15 @@ export default function HomePage() {
         if (d.ok && d.family) setFamily(d.family);
       })
       .catch(() => {});
-  }, [session?.familyId]);
+  }, [session]);
+
+  if (!sessionReady || !session) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-16 text-center text-sm text-[var(--color-muted)]">
+        {locale === "ja" ? "ログイン画面へ移動中..." : "Opening sign-in..."}
+      </div>
+    );
+  }
 
   const totalRescuableG = DEFAULT_SUPPLY_ITEMS.reduce(
     (sum, item) => sum + item.wasteSavedG,

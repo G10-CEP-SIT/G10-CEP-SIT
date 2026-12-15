@@ -22,6 +22,7 @@ interface AppContextValue {
   setLocale: (loc: Locale) => void;
   toggleLocale: () => void;
   session: UserSession | null;
+  sessionReady: boolean;
   setSession: (s: UserSession | null) => void;
   notifications: SystemNotification[];
   unreadCount: number;
@@ -36,6 +37,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
   const [session, setSessionState] = useState<UserSession | null>(null);
+  const [sessionReady, setSessionReady] = useState(false);
   const [notifications, setNotifications] = useState<SystemNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [latestToast, setLatestToast] = useState<SystemNotification | null>(null);
@@ -68,6 +70,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     } catch {
       // ignore storage errors
+    } finally {
+      setSessionReady(true);
     }
   }, []);
 
@@ -158,6 +162,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setLocale,
         toggleLocale,
         session,
+        sessionReady,
         setSession,
         notifications,
         unreadCount,
