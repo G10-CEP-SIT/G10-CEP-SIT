@@ -1,0 +1,259 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   Furrow Design System (adapted from nutlope/hallmark for Nasu Family Tables)
+   Warm manila paper, near-black ink, tangerine fills (never as text),
+   grass green for in-season/fresh status, ruled lists, waterproof notebook cards.
+   ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  --color-paper: oklch(96% 0.011 85);
+  --color-paper-2: oklch(99.5% 0.005 85);
+  --color-paper-3: oklch(92% 0.016 85);
+  --color-ink: oklch(18% 0.006 60);
+  --color-ink-2: oklch(28% 0.008 60);
+  --color-muted: oklch(44% 0.012 60);
+  --color-rule: oklch(88% 0.013 85);
+
+  /* Tangerine is strictly a FILL with ink text on it — never tangerine text */
+  --color-accent: oklch(70% 0.19 40);
+  --color-accent-ink: oklch(18% 0.006 60);
+  --color-accent-soft: oklch(91% 0.05 50);
+  --color-focus: oklch(60% 0.19 40);
+
+  /* Grass green for in-season & fresh chilled status */
+  --color-green: oklch(48% 0.11 150);
+  --color-green-soft: oklch(92% 0.04 150);
+
+  /* Survey map & notebook grid materials */
+  --color-contour: oklch(62% 0.07 58);
+  --color-water: oklch(60% 0.05 232);
+  --color-hedge: oklch(50% 0.1 150);
+  --color-grid: oklch(90% 0.014 85);
+  --color-grid-strong: oklch(85% 0.018 85);
+  --color-sheet: oklch(99.3% 0.004 85);
+  --color-error: oklch(52% 0.19 27);
+
+  --radius-card: 10px;
+  --radius-entry: 14px;
+  --radius-pill: 6px;
+  --rule-hair: 1px;
+
+  --shadow-card: 0 1px 2px oklch(18% 0.006 60 / 0.08),
+    0 14px 28px -16px oklch(18% 0.006 60 / 0.24);
+  --shadow-lift: 0 1px 1px oklch(18% 0.006 60 / 0.1),
+    0 2px 4px -1px oklch(18% 0.006 60 / 0.1),
+    0 22px 40px -20px oklch(18% 0.006 60 / 0.36);
+
+  --tracking-display: -0.035em;
+  --display-weight: 600;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --font-display: "Red Hat Display", "Red Hat Text", "Noto Sans JP", ui-sans-serif, sans-serif;
+  --font-body: "Red Hat Text", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Red Hat Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-jp: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+}
+
+html,
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body), var(--font-jp), ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.furrow-display {
+  font-family: var(--font-display), var(--font-jp), ui-sans-serif, sans-serif;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.06;
+  color: var(--color-ink);
+}
+
+.furrow-num {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Moulded 6px tactile Furrow keys */
+.furrow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  font-family: var(--font-body), var(--font-jp), sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 var(--color-sheet), 0 1px 1px var(--color-rule);
+  transition: transform 110ms var(--ease-out), background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out);
+}
+
+.furrow-btn:hover {
+  border-color: var(--color-ink-2);
+  background: var(--color-sheet);
+}
+
+.furrow-btn:active {
+  transform: translateY(1px);
+}
+
+.furrow-btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.furrow-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.furrow-btn--primary {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-color: color-mix(in oklab, var(--color-accent) 76%, var(--color-ink));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-sheet) 34%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--color-ink) 12%, transparent);
+}
+
+.furrow-btn--primary:hover {
+  background: color-mix(in oklab, var(--color-accent) 92%, var(--color-sheet));
+  border-color: var(--color-ink);
+}
+
+.furrow-btn--sm {
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 0.875rem;
+}
+
+.furrow-btn--ink {
+  background: var(--color-ink);
+  color: var(--color-paper-2);
+  border-color: var(--color-ink);
+  box-shadow: none;
+}
+
+.furrow-btn--ink:hover {
+  background: var(--color-ink-2);
+}
+
+/* Waterproof notebook card */
+.furrow-entry {
+  border-radius: var(--radius-entry);
+  background: var(--color-paper-2);
+  box-shadow: 0 0 0 1px var(--color-ink), var(--shadow-lift);
+  overflow: hidden;
+}
+
+.furrow-notebook {
+  background:
+    linear-gradient(var(--color-grid) 1px, transparent 1px) 0 0 / 8px 8px,
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px) 0 0 / 8px 8px,
+    var(--color-paper-2);
+}
+
+/* Clean white flat sheet */
+.furrow-sheet {
+  border-radius: var(--radius-card);
+  background: var(--color-sheet);
+  border: var(--rule-hair) solid var(--color-rule);
+  box-shadow: var(--shadow-card);
+}
+
+/* Ruled index lists: 1px ink top rule, hairline row separators, 2px ink over total */
+.furrow-ruled {
+  border-top: var(--rule-hair) solid var(--color-ink);
+}
+
+.furrow-ruled > * {
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.furrow-total {
+  border-top: 2px solid var(--color-ink);
+}
+
+/* Sentence-case chips — NEVER mono, NEVER uppercase */
+.furrow-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body), var(--font-jp), sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  background: var(--color-paper-3);
+  color: var(--color-ink);
+}
+
+.furrow-chip--green {
+  background: var(--color-green-soft);
+  color: var(--color-green);
+}
+
+.furrow-chip--accent {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.furrow-chip--soft {
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+
+/* Inner-labelled 52px Furrow field */
+.furrow-field {
+  position: relative;
+  display: block;
+}
+
+.furrow-field label {
+  position: absolute;
+  left: 14px;
+  top: 7px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.furrow-field input,
+.furrow-field select,
+.furrow-field textarea {
+  width: 100%;
+  min-height: 54px;
+  padding: 23px 14px 8px 14px;
+  background: var(--color-sheet);
+  color: var(--color-ink);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-pill);
+  font-size: 0.9375rem;
+  outline: none;
+}
+
+.furrow-field input:focus,
+.furrow-field select:focus,
+.furrow-field textarea:focus {
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-focus);
+}

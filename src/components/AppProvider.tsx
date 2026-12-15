@@ -1,0 +1,147 @@
+"use client";
+
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import type { Locale } from "@/data/nasu-catalog";
+import type { SystemNotification } from "@/lib/store";
+
+interface AppContextValue {
+  locale: Locale;
+  setLocale: (loc: Locale) => void;
+  toggleLocale: () => void;
+  notifications: SystemNotification[];
+  unreadCount: number;
+  refreshNotifications: () => Promise<void>;
+  markNotificationsRead: () => Promise<void>;
+  latestToast: SystemNotification | null;
+  dismissToast: () => void;
+}
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [locale, setLocaleState] = useState<Locale>("en");
+  const [notifications, setNotifications] = useState<SystemNotification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [latestToast, setLatestToast] = useState<SystemNotification | null>(null);
+  const seenIdsRef = useRef<Set<string>>(new Set());
+  const initializedRef = useRef(false);
+
+  // Sync locale from URL ?lang= or localStorage
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qLang = params.get("lang");
+      if (qLang === "ja" || qLang === "en") {
+        setLocaleState(qLang);
+        document.documentElement.lang = qLang;
+        window.localStorage.setItem("nasu-locale", qLang);
+        return;
+      }
+      const saved = window.localStorage.getItem("nasu-locale");
+      if (saved === "ja" || saved === "en") {
+        setLocaleState(saved);
+        document.documentElement.lang = saved;
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const setLocale = useCallback((loc: Locale) => {
+    setLocaleState(loc);
+    try {
+      window.localStorage.setItem("nasu-locale", loc);
+      document.documentElement.lang = loc;
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleLocale = useCallback(() => {
+    setLocale(locale === "en" ? "ja" : "en");
+  }, [locale, setLocale]);
+
+  const refreshNotifications = useCallback(async () => {
+    try {
+      const res = await fetch("/api/notifications", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.ok) return;
+
+      const list: SystemNotification[] = data.notifications ?? [];
+      setNotifications(list);
+      setUnreadCount(Number(data.unreadCount ?? 0));
+
+      if (!initializedRef.current) {
+        list.forEach((n) => seenIdsRef.current.add(n.id));
+        initializedRef.current = true;
+      } else {
+        const newestUnseen = list.find(
+          (n) => !n.read && !seenIdsRef.current.has(n.id)
+        );
+        list.forEach((n) => seenIdsRef.current.add(n.id));
+        if (newestUnseen) {
+          setLatestToast(newestUnseen);
+        }
+      }
+    } catch {
+      // silent poll failure
+    }
+  }, []);
+
+  const markNotificationsRead = useCallback(async () => {
+    try {
+      await fetch("/api/notifications", { method: "POST" });
+      setUnreadCount(0);
+      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const dismissToast = useCallback(() => setLatestToast(null), []);
+
+  useEffect(() => {
+    refreshNotifications();
+    const timer = setInterval(refreshNotifications, 3000);
+    return () => clearInterval(timer);
+  }, [refreshNotifications]);
+
+  // Auto-hide toast after 7 seconds
+  useEffect(() => {
+    if (!latestToast) return;
+    const t = setTimeout(() => setLatestToast(null), 7000);
+    return () => clearTimeout(t);
+  }, [latestToast]);
+
+  return (
+    <AppContext.Provider
+      value={{
+        locale,
+        setLocale,
+        toggleLocale,
+        notifications,
+        unreadCount,
+        refreshNotifications,
+        markNotificationsRead,
+        latestToast,
+        dismissToast,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error("useApp must be used inside AppProvider");
+  return ctx;
+}
