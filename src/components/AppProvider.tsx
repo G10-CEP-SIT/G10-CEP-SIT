@@ -11,10 +11,18 @@ import React, {
 import type { Locale } from "@/data/nasu-catalog";
 import type { SystemNotification } from "@/lib/store";
 
+export interface UserSession {
+  familyId: string;
+  memberId: string;
+  memberName: string;
+}
+
 interface AppContextValue {
   locale: Locale;
   setLocale: (loc: Locale) => void;
   toggleLocale: () => void;
+  session: UserSession | null;
+  setSession: (s: UserSession | null) => void;
   notifications: SystemNotification[];
   unreadCount: number;
   refreshNotifications: () => Promise<void>;
@@ -27,15 +35,24 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
+  const [session, setSessionState] = useState<UserSession | null>(null);
   const [notifications, setNotifications] = useState<SystemNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [latestToast, setLatestToast] = useState<SystemNotification | null>(null);
   const seenIdsRef = useRef<Set<string>>(new Set());
   const initializedRef = useRef(false);
 
-  // Sync locale from URL ?lang= or localStorage
+  // Sync locale and active family session from URL / localStorage
   useEffect(() => {
     try {
+      const savedSession = window.localStorage.getItem("nasu-session");
+      if (savedSession) {
+        const parsed = JSON.parse(savedSession) as UserSession;
+        if (parsed?.familyId && parsed?.memberId) {
+          setSessionState(parsed);
+        }
+      }
+
       const params = new URLSearchParams(window.location.search);
       const qLang = params.get("lang");
       if (qLang === "ja" || qLang === "en") {
@@ -51,6 +68,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     } catch {
       // ignore storage errors
+    }
+  }, []);
+
+  const setSession = useCallback((next: UserSession | null) => {
+    setSessionState(next);
+    try {
+      if (next) {
+        window.localStorage.setItem("nasu-session", JSON.stringify(next));
+      } else {
+        window.localStorage.removeItem("nasu-session");
+      }
+    } catch {
+      // ignore
     }
   }, []);
 
@@ -127,6 +157,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         locale,
         setLocale,
         toggleLocale,
+        session,
+        setSession,
         notifications,
         unreadCount,
         refreshNotifications,
