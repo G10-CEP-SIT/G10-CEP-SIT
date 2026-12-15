@@ -5,9 +5,9 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { MobileNav } from "@/components/MobileNav";
 
 export const metadata: Metadata = {
-  title: "Nasu Family Tables · Bringing Nasu Foods to Family Tables",
+  title: "Sorotte · Family Dinner Co-Decision & Surplus Meal Kits",
   description:
-    "Connecting on-site recipe guidance at Yuai no Mori & Minamigaoka Farm with AI-planned, family-voted chilled Nasu meal kits.",
+    "Choose dinner together with morning AI, rescue local farm & supermarket surplus, and pick up same-day chilled meal kits from evening lockers.",
 };
 
 export default function RootLayout({
@@ -37,9 +37,9 @@ export default function RootLayout({
             <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm text-[var(--color-muted)]">
               <div>
                 <span className="font-medium text-[var(--color-ink)]">
-                  Nasu Family Tables · CEP@SIT Group 10
+                  Sorotte (そろって) · CEP@SIT Group 10
                 </span>{" "}
-                — Problem #4 Agriculture (Yuai no Mori &amp; Minamigaoka Farm)
+                — Family Dinner Co-Decision &amp; Surplus Meal Kits
               </div>
               <div className="text-xs">
                 Family Co-Decision · Surplus Matching · Evening Refrigerated Lockers
