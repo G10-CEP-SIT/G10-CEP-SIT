@@ -13,10 +13,6 @@ export const UI_COPY = {
     en: "Field record & home meal kits",
     ja: "現地レシピ案内と家庭ミールキット",
   },
-  banner: {
-    en: "CEP@SIT Group 10 Prototype · Yuai no Mori & Minamigaoka Farm connected pipeline",
-    ja: "CEP@SIT 10班 プロトタイプ・友愛の森＆南ヶ丘牧場 連携サービス",
-  },
   nav: {
     home: { en: "Field map", ja: "産地マップ" },
     planner: { en: "AI planner", ja: "AI献立相談" },
