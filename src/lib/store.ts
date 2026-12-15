@@ -73,6 +73,7 @@ export interface SystemNotification {
 
 interface AppState {
   family: FamilyProfile;
+  families: Record<string, FamilyProfile>;
   supply: SupplyItem[];
   rooms: Record<string, VoteRoom>;
   orders: MealKitOrder[];
@@ -86,8 +87,10 @@ const BLOB_PATH = "nasu-state/app-state.json";
 function createInitialState(): AppState {
   const now = new Date().toISOString();
   const demoRoomId = "nasu-demo";
+  const defaultFam = structuredClone(DEFAULT_FAMILY_PROFILE);
   return {
-    family: structuredClone(DEFAULT_FAMILY_PROFILE),
+    family: defaultFam,
+    families: { [defaultFam.id]: defaultFam },
     supply: structuredClone(DEFAULT_SUPPLY_ITEMS),
     rooms: {
       [demoRoomId]: {
@@ -137,6 +140,15 @@ function getRedis(): Redis {
   return Redis.fromEnv();
 }
 
+function ensureStateDefaults(state: AppState): AppState {
+  if (!state.family) state.family = structuredClone(DEFAULT_FAMILY_PROFILE);
+  if (!state.families) {
+    state.families = { [state.family.id]: state.family };
+  }
+  if (!state.supply) state.supply = structuredClone(DEFAULT_SUPPLY_ITEMS);
+  return state;
+}
+
 // shortcut: single-document JSON state; move to normalized Redis hashes/SQL rows when concurrent orders scale beyond prototype demo load.
 async function loadState(): Promise<AppState> {
   const mode = getStorageMode();
@@ -144,11 +156,7 @@ async function loadState(): Promise<AppState> {
   if (mode === "upstash") {
     try {
       const saved = await getRedis().get<AppState>(STATE_KEY);
-      if (saved && saved.rooms) {
-        if (!saved.family) saved.family = structuredClone(DEFAULT_FAMILY_PROFILE);
-        if (!saved.supply) saved.supply = structuredClone(DEFAULT_SUPPLY_ITEMS);
-        return saved;
-      }
+      if (saved && saved.rooms) return ensureStateDefaults(saved);
       const fresh = createInitialState();
       await getRedis().set(STATE_KEY, fresh);
       return fresh;
@@ -167,10 +175,8 @@ async function loadState(): Promise<AppState> {
         const text = await new Response(res.stream).text();
         const parsed = JSON.parse(text) as AppState;
         if (parsed && parsed.rooms) {
-          if (!parsed.family) parsed.family = structuredClone(DEFAULT_FAMILY_PROFILE);
-          if (!parsed.supply) parsed.supply = structuredClone(DEFAULT_SUPPLY_ITEMS);
-          globalThis.__nasuMemoryStore = parsed;
-          return parsed;
+          globalThis.__nasuMemoryStore = ensureStateDefaults(parsed);
+          return globalThis.__nasuMemoryStore;
         }
       }
     } catch {
@@ -181,7 +187,7 @@ async function loadState(): Promise<AppState> {
   if (!globalThis.__nasuMemoryStore) {
     globalThis.__nasuMemoryStore = createInitialState();
   }
-  return globalThis.__nasuMemoryStore;
+  return ensureStateDefaults(globalThis.__nasuMemoryStore);
 }
 
 async function saveState(state: AppState): Promise<void> {
@@ -286,24 +292,139 @@ export async function castVote(params: {
   return room;
 }
 
-export async function getFamilyProfile(): Promise<FamilyProfile> {
-  const state = await loadState();
-  return state.family;
+function buildInviteCode(familyName: string): string {
+  const prefix =
+    familyName
+      .replace(/[^A-Za-z]/g, "")
+      .toUpperCase()
+      .slice(0, 6) || "NASU";
+  const num = crypto.randomInt(10, 99);
+  return `${prefix}-${num}`;
 }
 
-export async function saveFamilyProfile(
-  profile: Omit<FamilyProfile, "updatedAt">
+function findFamily(state: AppState, familyIdOrCode?: string): FamilyProfile {
+  if (!familyIdOrCode) return state.family;
+  const q = familyIdOrCode.trim();
+  if (state.families[q]) return state.families[q];
+  const byCode = Object.values(state.families).find(
+    (f) => f.inviteCode.toUpperCase() === q.toUpperCase()
+  );
+  return byCode ?? state.family;
+}
+
+export async function getFamilyProfile(
+  familyIdOrCode?: string
 ): Promise<FamilyProfile> {
   const state = await loadState();
-  const next: FamilyProfile = {
-    familyName: profile.familyName.trim() || DEFAULT_FAMILY_PROFILE.familyName,
-    budgetJpy: Math.max(800, Math.min(20_000, Math.round(profile.budgetJpy))),
-    members: profile.members.slice(0, 8),
+  return findFamily(state, familyIdOrCode);
+}
+
+export async function createFamilyGroup(input: {
+  familyName: string;
+  budgetJpy: number;
+  founder: Omit<FamilyProfile["members"][number], "id">;
+}): Promise<{ family: FamilyProfile; memberId: string }> {
+  const state = await loadState();
+  const id = randomShortId("fam");
+  const memberId = randomShortId("mem");
+  const cleanName = input.familyName.trim() || "My Nasu Family";
+
+  const family: FamilyProfile = {
+    id,
+    inviteCode: buildInviteCode(cleanName),
+    familyName: cleanName,
+    budgetJpy: Math.max(800, Math.min(20_000, Math.round(input.budgetJpy))),
+    members: [{ id: memberId, ...input.founder }],
     updatedAt: new Date().toISOString(),
   };
-  state.family = next;
+
+  state.families[id] = family;
+  state.family = family;
   await saveState(state);
-  return next;
+  return { family, memberId };
+}
+
+export async function joinFamilyGroup(input: {
+  inviteCode: string;
+  member: Omit<FamilyProfile["members"][number], "id">;
+}): Promise<{ family: FamilyProfile; memberId: string } | null> {
+  const state = await loadState();
+  const code = input.inviteCode.trim().toUpperCase();
+  const target = Object.values(state.families).find(
+    (f) => f.inviteCode.toUpperCase() === code || f.id === input.inviteCode.trim()
+  );
+  if (!target) return null;
+
+  const existing = target.members.find(
+    (m) => m.name.toLowerCase() === input.member.name.trim().toLowerCase()
+  );
+  const memberId = existing ? existing.id : randomShortId("mem");
+  const nextMember = { id: memberId, ...input.member };
+
+  if (existing) {
+    target.members = target.members.map((m) =>
+      m.id === memberId ? nextMember : m
+    );
+  } else {
+    target.members = [...target.members, nextMember].slice(0, 8);
+  }
+
+  target.updatedAt = new Date().toISOString();
+  state.families[target.id] = target;
+  state.family = target;
+  await saveState(state);
+  return { family: target, memberId };
+}
+
+export async function upsertFamilyMember(
+  familyId: string,
+  member: Omit<FamilyProfile["members"][number], "id"> & { id?: string }
+): Promise<FamilyProfile> {
+  const state = await loadState();
+  const target = findFamily(state, familyId);
+  const memberId = member.id || randomShortId("mem");
+  const nextMember = { ...member, id: memberId };
+
+  const exists = target.members.some((m) => m.id === memberId);
+  target.members = exists
+    ? target.members.map((m) => (m.id === memberId ? nextMember : m))
+    : [...target.members, nextMember].slice(0, 8);
+  target.updatedAt = new Date().toISOString();
+
+  state.families[target.id] = target;
+  if (state.family.id === target.id) state.family = target;
+  await saveState(state);
+  return target;
+}
+
+export async function removeFamilyMember(
+  familyId: string,
+  memberId: string
+): Promise<FamilyProfile> {
+  const state = await loadState();
+  const target = findFamily(state, familyId);
+  if (target.members.length > 1) {
+    target.members = target.members.filter((m) => m.id !== memberId);
+    target.updatedAt = new Date().toISOString();
+    state.families[target.id] = target;
+    if (state.family.id === target.id) state.family = target;
+    await saveState(state);
+  }
+  return target;
+}
+
+export async function updateFamilyBudget(
+  familyId: string,
+  budgetJpy: number
+): Promise<FamilyProfile> {
+  const state = await loadState();
+  const target = findFamily(state, familyId);
+  target.budgetJpy = Math.max(800, Math.min(20_000, Math.round(budgetJpy)));
+  target.updatedAt = new Date().toISOString();
+  state.families[target.id] = target;
+  if (state.family.id === target.id) state.family = target;
+  await saveState(state);
+  return target;
 }
 
 export async function getSupplyItems(): Promise<SupplyItem[]> {

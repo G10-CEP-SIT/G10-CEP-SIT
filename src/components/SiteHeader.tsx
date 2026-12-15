@@ -11,6 +11,7 @@ export function SiteHeader() {
   const {
     locale,
     setLocale,
+    session,
     notifications,
     unreadCount,
     markNotificationsRead,
@@ -94,8 +95,14 @@ export function SiteHeader() {
             })}
           </nav>
 
-          {/* Right controls: EN/JP toggle + System Notification Bell */}
+          {/* Right controls: Login/Member + EN/JP toggle + System Notification Bell */}
           <div className="flex items-center gap-2">
+            <Link
+              href="/login"
+              className="furrow-btn furrow-btn--sm !px-2.5 text-xs hidden sm:inline-flex"
+            >
+              {session ? session.memberName : locale === "ja" ? "ログイン" : "Sign in"}
+            </Link>
             <div
               className="inline-flex rounded-[6px] border border-[var(--color-ink)] overflow-hidden bg-[var(--color-paper-2)]"
               role="group"
