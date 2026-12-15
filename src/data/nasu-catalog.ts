@@ -956,6 +956,288 @@ export function getFarmById(id: string): NasuFarm | undefined {
   return NASU_FARMS.find((f) => f.id === id);
 }
 
+// ============================================================================
+// v2 Shared Contracts: Family Profiles, Live Surplus Supply & Refrigerated Lockers
+// ============================================================================
+
+export type AllergyId = "dairy" | "egg" | "wheat" | "soy" | "peanut";
+
+export const ALLERGY_OPTIONS: { id: AllergyId; label: LocalizedText }[] = [
+  { id: "dairy", label: { en: "Dairy", ja: "乳製品" } },
+  { id: "egg", label: { en: "Egg", ja: "卵" } },
+  { id: "wheat", label: { en: "Wheat", ja: "小麦" } },
+  { id: "soy", label: { en: "Soy", ja: "大豆" } },
+  { id: "peanut", label: { en: "Peanut", ja: "落花生" } },
+];
+
+export interface FamilyMember {
+  id: string;
+  name: string;
+  roleLabel: LocalizedText;
+  ageGroup: "adult" | "kid";
+  allergies: AllergyId[];
+  likes: string;
+  dislikes: string;
+}
+
+export interface FamilyProfile {
+  familyName: string;
+  budgetJpy: number;
+  members: FamilyMember[];
+  updatedAt: string;
+}
+
+export const DEFAULT_FAMILY_PROFILE: FamilyProfile = {
+  familyName: "Tanaka Family / 田中ファミリー",
+  budgetJpy: 2400,
+  updatedAt: "2026-12-15T00:00:00.000Z",
+  members: [
+    {
+      id: "mem-mom",
+      name: "Mom",
+      roleLabel: { en: "Mom", ja: "ママ" },
+      ageGroup: "adult",
+      allergies: [],
+      likes: "Gratin, warm soup, quick 15-min prep",
+      dislikes: "Heavy fried food",
+    },
+    {
+      id: "mem-dad",
+      name: "Dad",
+      roleLabel: { en: "Dad", ja: "パパ" },
+      ageGroup: "adult",
+      allergies: [],
+      likes: "Teriyaki chicken, gyoza, rice bowls",
+      dislikes: "",
+    },
+    {
+      id: "mem-kid1",
+      name: "Kid 1",
+      roleLabel: { en: "Kid 1 (6y)", ja: "子ども1 (6歳)" },
+      ageGroup: "kid",
+      allergies: [],
+      likes: "Mild curry, corn soup, cheese",
+      dislikes: "Spicy food, big mushrooms",
+    },
+    {
+      id: "mem-kid2",
+      name: "Kid 2",
+      roleLabel: { en: "Kid 2 (9y)", ja: "子ども2 (9歳)" },
+      ageGroup: "kid",
+      allergies: [],
+      likes: "Pork rolls, gyoza, creamy dishes",
+      dislikes: "Bitter green veggies",
+    },
+  ],
+};
+
+export type SupplySourceType = "farmer_surplus" | "supermarket";
+export type SupplyStockLevel = "in_stock" | "low" | "sold_out";
+
+export interface SupplyItem {
+  id: string;
+  sourceType: SupplySourceType;
+  sourceName: LocalizedText;
+  name: LocalizedText;
+  unit: string;
+  reasonTag: LocalizedText;
+  discountPct: number;
+  wasteSavedG: number;
+  stock: SupplyStockLevel;
+  mapX: number;
+  mapY: number;
+}
+
+export const DEFAULT_SUPPLY_ITEMS: SupplyItem[] = [
+  {
+    id: "sup-leek",
+    sourceType: "farmer_surplus",
+    sourceName: { en: "Takaku Local Farm", ja: "高久 地元農家" },
+    name: { en: "Curved Nasu White Leeks", ja: "曲がり那須白美人ねぎ（規格外）" },
+    unit: "240 g",
+    reasonTag: { en: "Imperfect shape", ja: "規格外・曲がり" },
+    discountPct: 30,
+    wasteSavedG: 240,
+    stock: "in_stock",
+    mapX: 0.28,
+    mapY: 0.52,
+  },
+  {
+    id: "sup-asparagus",
+    sourceType: "farmer_surplus",
+    sourceName: { en: "Spring Ridge Grower", ja: "那須高原ハウス農家" },
+    name: { en: "Mixed-Length Highland Asparagus", ja: "サイズ不揃いアスパラガス" },
+    unit: "180 g",
+    reasonTag: { en: "Mixed size surplus", ja: "サイズ不揃い" },
+    discountPct: 25,
+    wasteSavedG: 180,
+    stock: "in_stock",
+    mapX: 0.38,
+    mapY: 0.36,
+  },
+  {
+    id: "sup-tomato",
+    sourceType: "farmer_surplus",
+    sourceName: { en: "Yuai no Mori Co-op", ja: "友愛の森 生産者直売" },
+    name: { en: "Ripe Vine Tomatoes (Slightly Soft)", ja: "完熟トマト（加熱調理向け）" },
+    unit: "350 g",
+    reasonTag: { en: "Same-day ripe surplus", ja: "当日完熟ロス削減" },
+    discountPct: 35,
+    wasteSavedG: 350,
+    stock: "in_stock",
+    mapX: 0.34,
+    mapY: 0.62,
+  },
+  {
+    id: "sup-shiitake",
+    sourceType: "farmer_surplus",
+    sourceName: { en: "Nasu Oak Woods Farm", ja: "那須原木しいたけ農園" },
+    name: { en: "Odd-Cap Log Shiitake", ja: "傘欠け原木しいたけ" },
+    unit: "140 g",
+    reasonTag: { en: "Cosmetic cap chip", ja: "傘の欠け（味同等）" },
+    discountPct: 30,
+    wasteSavedG: 140,
+    stock: "in_stock",
+    mapX: 0.52,
+    mapY: 0.72,
+  },
+  {
+    id: "sup-milk",
+    sourceType: "supermarket",
+    sourceName: { en: "Green Mart Supermarket", ja: "グリーンマート スーパー" },
+    name: { en: "Ganjii Golden Milk (2-Day Date)", ja: "ガーンジィミルク（賞味期限間近）" },
+    unit: "400 ml",
+    reasonTag: { en: "Supermarket surplus", ja: "スーパー在庫活用" },
+    discountPct: 25,
+    wasteSavedG: 400,
+    stock: "in_stock",
+    mapX: 0.66,
+    mapY: 0.34,
+  },
+  {
+    id: "sup-pork",
+    sourceType: "supermarket",
+    sourceName: { en: "Station Fresh Mart", ja: "駅前フレッシュマート" },
+    name: { en: "Tochigi Pork & Chicken Packs", ja: "栃木県産 豚・鶏肉（当日余剰）" },
+    unit: "300 g",
+    reasonTag: { en: "Same-day inventory", ja: "当日スーパー在庫" },
+    discountPct: 20,
+    wasteSavedG: 300,
+    stock: "in_stock",
+    mapX: 0.74,
+    mapY: 0.58,
+  },
+];
+
+export interface LockerLocation {
+  id: string;
+  type: "station" | "supermarket";
+  name: LocalizedText;
+  area: LocalizedText;
+  hours: string;
+  availableLockers: number;
+  mapX: number;
+  mapY: number;
+}
+
+export const LOCKER_LOCATIONS: LockerLocation[] = [
+  {
+    id: "locker-central-north",
+    type: "station",
+    name: {
+      en: "Central Station North Exit Refrigerated Locker",
+      ja: "中央駅 北口 冷蔵セルフピックアップロッカー",
+    },
+    area: { en: "Beside Ticket Gate B · 1 min walk", ja: "北口改札すぐ横・徒歩1分" },
+    hours: "17:00–23:00",
+    availableLockers: 14,
+    mapX: 0.78,
+    mapY: 0.44,
+  },
+  {
+    id: "locker-west-station",
+    type: "station",
+    name: {
+      en: "West Gate Commuter Station Locker",
+      ja: "西口 駅前通勤ロッカー（冷蔵）",
+    },
+    area: { en: "Bus Rotary Entrance · 2 min walk", ja: "バスロータリー入口・徒歩2分" },
+    hours: "17:00–22:30",
+    availableLockers: 9,
+    mapX: 0.22,
+    mapY: 0.38,
+  },
+  {
+    id: "locker-green-mart",
+    type: "supermarket",
+    name: {
+      en: "Green Mart Supermarket Pickup Locker",
+      ja: "グリーンマート 店頭冷蔵ロッカー",
+    },
+    area: { en: "Parking Lot Side · Drive-by pickup", ja: "駐車場側入口・車でも受取可" },
+    hours: "16:30–22:00",
+    availableLockers: 18,
+    mapX: 0.66,
+    mapY: 0.34,
+  },
+];
+
+export const EVENING_LOCKER_SLOTS = [
+  "17:30–19:00",
+  "19:00–20:30",
+  "20:30–22:00",
+] as const;
+
+export const KIT_SUPPLY_META: Record<
+  string,
+  { supplyIds: string[]; wasteSavedG: number; allergenIds: AllergyId[] }
+> = {
+  "leek-milk-gratin": {
+    supplyIds: ["sup-leek", "sup-milk", "sup-pork"],
+    wasteSavedG: 480,
+    allergenIds: ["dairy", "wheat"],
+  },
+  "asparagus-pork-rolls": {
+    supplyIds: ["sup-asparagus", "sup-pork"],
+    wasteSavedG: 390,
+    allergenIds: ["dairy", "soy"],
+  },
+  "tomato-shiitake-curry": {
+    supplyIds: ["sup-tomato", "sup-shiitake", "sup-pork"],
+    wasteSavedG: 520,
+    allergenIds: ["wheat"],
+  },
+  "leek-teriyaki-bowl": {
+    supplyIds: ["sup-leek", "sup-pork"],
+    wasteSavedG: 410,
+    allergenIds: ["soy", "wheat"],
+  },
+  "golden-milk-chowder": {
+    supplyIds: ["sup-milk", "sup-tomato"],
+    wasteSavedG: 460,
+    allergenIds: ["dairy", "wheat"],
+  },
+  "nasu-rainbow-gyoza": {
+    supplyIds: ["sup-leek", "sup-shiitake", "sup-asparagus", "sup-pork"],
+    wasteSavedG: 540,
+    allergenIds: ["wheat", "soy"],
+  },
+};
+
+export function getKitSupplyMeta(kitId: string) {
+  return (
+    KIT_SUPPLY_META[kitId] ?? {
+      supplyIds: [],
+      wasteSavedG: 350,
+      allergenIds: [],
+    }
+  );
+}
+
+export function getLockerById(id: string): LockerLocation | undefined {
+  return LOCKER_LOCATIONS.find((l) => l.id === id);
+}
+
 /**
  * Compact catalog string (<450 tokens) to ground Gemma without wasting TPM quota.
  */
