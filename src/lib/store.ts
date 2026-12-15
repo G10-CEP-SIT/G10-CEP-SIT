@@ -1,7 +1,17 @@
 import crypto from "node:crypto";
 import { Redis } from "@upstash/redis";
 import { get as blobGet, put as blobPut } from "@vercel/blob";
-import { NASU_MEAL_KITS, type Locale } from "@/data/nasu-catalog";
+import {
+  DEFAULT_FAMILY_PROFILE,
+  DEFAULT_SUPPLY_ITEMS,
+  getKitSupplyMeta,
+  getLockerById,
+  NASU_MEAL_KITS,
+  type FamilyProfile,
+  type Locale,
+  type SupplyItem,
+  type SupplyStockLevel,
+} from "@/data/nasu-catalog";
 
 export interface VoteEntry {
   role: string;
@@ -17,7 +27,12 @@ export interface VoteRoom {
   createdAt: string;
 }
 
-export type OrderStatus = "received" | "packing" | "dispatched";
+export type OrderStatus =
+  | "received"
+  | "collected"
+  | "packing"
+  | "dispatched"
+  | "in_locker";
 
 export interface MealKitOrder {
   id: string;
@@ -29,6 +44,11 @@ export interface MealKitOrder {
   deliveryDate: string;
   deliverySlot: string;
   address: string;
+  lockerId?: string;
+  lockerName?: string;
+  lockerBoxCode?: string;
+  lockerPin?: string;
+  wasteSavedG?: number;
   subtotalJpy: number;
   chilledFeeJpy: number;
   totalJpy: number;
@@ -52,6 +72,8 @@ export interface SystemNotification {
 }
 
 interface AppState {
+  family: FamilyProfile;
+  supply: SupplyItem[];
   rooms: Record<string, VoteRoom>;
   orders: MealKitOrder[];
   notifications: SystemNotification[];
@@ -65,6 +87,8 @@ function createInitialState(): AppState {
   const now = new Date().toISOString();
   const demoRoomId = "nasu-demo";
   return {
+    family: structuredClone(DEFAULT_FAMILY_PROFILE),
+    supply: structuredClone(DEFAULT_SUPPLY_ITEMS),
     rooms: {
       [demoRoomId]: {
         id: demoRoomId,
@@ -120,7 +144,11 @@ async function loadState(): Promise<AppState> {
   if (mode === "upstash") {
     try {
       const saved = await getRedis().get<AppState>(STATE_KEY);
-      if (saved && saved.rooms) return saved;
+      if (saved && saved.rooms) {
+        if (!saved.family) saved.family = structuredClone(DEFAULT_FAMILY_PROFILE);
+        if (!saved.supply) saved.supply = structuredClone(DEFAULT_SUPPLY_ITEMS);
+        return saved;
+      }
       const fresh = createInitialState();
       await getRedis().set(STATE_KEY, fresh);
       return fresh;
@@ -139,6 +167,8 @@ async function loadState(): Promise<AppState> {
         const text = await new Response(res.stream).text();
         const parsed = JSON.parse(text) as AppState;
         if (parsed && parsed.rooms) {
+          if (!parsed.family) parsed.family = structuredClone(DEFAULT_FAMILY_PROFILE);
+          if (!parsed.supply) parsed.supply = structuredClone(DEFAULT_SUPPLY_ITEMS);
           globalThis.__nasuMemoryStore = parsed;
           return parsed;
         }
@@ -256,6 +286,43 @@ export async function castVote(params: {
   return room;
 }
 
+export async function getFamilyProfile(): Promise<FamilyProfile> {
+  const state = await loadState();
+  return state.family;
+}
+
+export async function saveFamilyProfile(
+  profile: Omit<FamilyProfile, "updatedAt">
+): Promise<FamilyProfile> {
+  const state = await loadState();
+  const next: FamilyProfile = {
+    familyName: profile.familyName.trim() || DEFAULT_FAMILY_PROFILE.familyName,
+    budgetJpy: Math.max(800, Math.min(20_000, Math.round(profile.budgetJpy))),
+    members: profile.members.slice(0, 8),
+    updatedAt: new Date().toISOString(),
+  };
+  state.family = next;
+  await saveState(state);
+  return next;
+}
+
+export async function getSupplyItems(): Promise<SupplyItem[]> {
+  const state = await loadState();
+  return state.supply;
+}
+
+export async function setSupplyStock(
+  itemId: string,
+  stock: SupplyStockLevel
+): Promise<SupplyItem[] | null> {
+  const state = await loadState();
+  const target = state.supply.find((s) => s.id === itemId);
+  if (!target) return null;
+  target.stock = stock;
+  await saveState(state);
+  return state.supply;
+}
+
 export async function createMealKitOrder(input: {
   roomId?: string;
   kitIds: string[];
@@ -263,7 +330,8 @@ export async function createMealKitOrder(input: {
   familyNote: string;
   deliveryDate: string;
   deliverySlot: string;
-  address: string;
+  address?: string;
+  lockerId?: string;
 }): Promise<{ order: MealKitOrder; notification: SystemNotification }> {
   const state = await loadState();
   const kits = input.kitIds
@@ -272,8 +340,13 @@ export async function createMealKitOrder(input: {
 
   const chosenKits = kits.length > 0 ? kits : [NASU_MEAL_KITS[0]];
   const subtotalJpy = chosenKits.reduce((sum, k) => sum + k.priceJpy, 0);
-  const chilledFeeJpy = 650;
+  const locker = input.lockerId ? getLockerById(input.lockerId) : undefined;
+  const chilledFeeJpy = locker ? 0 : 650;
   const totalJpy = subtotalJpy + chilledFeeJpy;
+  const wasteSavedG = chosenKits.reduce(
+    (sum, k) => sum + getKitSupplyMeta(k.id).wasteSavedG,
+    0
+  );
 
   state.orderSeq += 1;
   const orderCode = `NASU-${String(state.orderSeq).padStart(4, "0")}`;
@@ -284,11 +357,14 @@ export async function createMealKitOrder(input: {
     orderCode,
     roomId: input.roomId,
     kitIds: chosenKits.map((k) => k.id),
-    customerName: input.customerName.trim() || "Tanaka Family",
+    customerName: input.customerName.trim() || state.family.familyName,
     familyNote: input.familyNote.trim(),
     deliveryDate: input.deliveryDate,
     deliverySlot: input.deliverySlot,
-    address: input.address.trim() || "Tokyo, Japan",
+    address: locker ? locker.name.en : input.address?.trim() || "Tokyo, Japan",
+    lockerId: locker?.id,
+    lockerName: locker?.name.en,
+    wasteSavedG,
     subtotalJpy,
     chilledFeeJpy,
     totalJpy,
@@ -354,19 +430,28 @@ export async function updateOrderStatus(
   order.status = status;
   order.updatedAt = now;
 
-  const statusLabelEn =
-    status === "packing"
-      ? "Packing at Nasu Shared Kitchen"
-      : status === "dispatched"
-      ? "Chilled courier dispatched"
-      : "Order received";
+  // Auto-generate a 6-digit pickup PIN & locker box code once loaded into a refrigerated locker
+  if (status === "in_locker" && !order.lockerPin) {
+    order.lockerPin = String(crypto.randomInt(100000, 999999));
+    order.lockerBoxCode = `B-${String(crypto.randomInt(1, 24)).padStart(2, "0")}`;
+  }
 
-  const statusLabelJa =
-    status === "packing"
-      ? "那須シェアキッチンで梱包中"
-      : status === "dispatched"
-      ? "クール冷蔵便で発送完了"
-      : "注文受付";
+  const labelMap: Record<OrderStatus, { en: string; ja: string }> = {
+    received: { en: "Order received", ja: "注文受付" },
+    collected: {
+      en: "Ingredients collected from farmers & supermarkets",
+      ja: "農家・スーパーから食材回収済",
+    },
+    packing: { en: "Same-day factory prep & packing", ja: "当日工場で小分け調理準備中" },
+    dispatched: { en: "Chilled courier dispatched", ja: "冷蔵便で配送中" },
+    in_locker: {
+      en: `Ready in refrigerated locker ${order.lockerBoxCode ?? ""} (PIN ${order.lockerPin ?? ""})`,
+      ja: `冷蔵ロッカー ${order.lockerBoxCode ?? ""} へ配達完了（暗証番号 ${order.lockerPin ?? ""}）`,
+    },
+  };
+
+  const statusLabelEn = labelMap[status].en;
+  const statusLabelJa = labelMap[status].ja;
 
   const notification: SystemNotification = {
     id: randomShortId("ntf"),

@@ -1,0 +1,65 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Home, PackageCheck, Sparkles, Users } from "lucide-react";
+import { useApp } from "@/components/AppProvider";
+
+const TABS = [
+  { href: "/", match: (p: string) => p === "/", en: "Today", ja: "今日", icon: Home },
+  {
+    href: "/family",
+    match: (p: string) => p.startsWith("/family"),
+    en: "Family",
+    ja: "家族",
+    icon: Users,
+  },
+  {
+    href: "/planner",
+    match: (p: string) => p.startsWith("/planner") || p.startsWith("/vote"),
+    en: "Menu AI",
+    ja: "AI献立",
+    icon: Sparkles,
+  },
+  {
+    href: "/checkout",
+    match: (p: string) => p.startsWith("/checkout") || p.startsWith("/order"),
+    en: "Pickup",
+    ja: "受取",
+    icon: PackageCheck,
+  },
+] as const;
+
+export function MobileNav() {
+  const pathname = usePathname();
+  const { locale } = useApp();
+
+  return (
+    <nav
+      aria-label="Mobile navigation"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--color-paper-2)]/98 backdrop-blur border-t border-[var(--color-ink)] pb-[env(safe-area-inset-bottom)]"
+    >
+      <div className="grid grid-cols-4 h-16 max-w-md mx-auto">
+        {TABS.map((tab) => {
+          const active = tab.match(pathname);
+          const Icon = tab.icon;
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
+                active
+                  ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)]"
+                  : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+              }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span>{locale === "ja" ? tab.ja : tab.en}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
