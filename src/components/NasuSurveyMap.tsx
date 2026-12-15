@@ -2,25 +2,59 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { NASU_FARMS, NASU_PRODUCE, type NasuFarm } from "@/data/nasu-catalog";
+import {
+  DEFAULT_SUPPLY_ITEMS,
+  LOCKER_LOCATIONS,
+  NASU_FARMS,
+  NASU_PRODUCE,
+  type LockerLocation,
+  type NasuFarm,
+  type SupplyItem,
+} from "@/data/nasu-catalog";
 import { useApp } from "@/components/AppProvider";
 import { t } from "@/lib/i18n";
+
+type SelectedPin =
+  | { kind: "farm"; item: NasuFarm }
+  | { kind: "locker"; item: LockerLocation }
+  | { kind: "supply"; item: SupplyItem };
 
 /**
  * Furrow-authentic generated topographic survey map of Nasu Highland.
  * Draws contour rings in sienna, river in slate water, hedges in grass green,
  * holding edge in tangerine, subtle paper grain + fold creases restricted to map canvas,
- * and interactive farm pins in Furrow's three shapes (disc, diamond, triangle).
+ * and interactive farm, surplus supply, and refrigerated locker pins.
  */
-export function NasuSurveyMap() {
+export function NasuSurveyMap({ supplyItems }: { supplyItems?: SupplyItem[] }) {
   const { locale } = useApp();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [selectedFarmId, setSelectedFarmId] = useState<string>(NASU_FARMS[0].id);
+  const [selectedPin, setSelectedPin] = useState<{
+    kind: "farm" | "locker" | "supply";
+    id: string;
+  }>({ kind: "farm", id: NASU_FARMS[0].id });
 
-  const selectedFarm: NasuFarm =
-    NASU_FARMS.find((f) => f.id === selectedFarmId) ?? NASU_FARMS[0];
+  const activeSupply = supplyItems && supplyItems.length > 0 ? supplyItems : DEFAULT_SUPPLY_ITEMS;
 
-  const farmProduce = NASU_PRODUCE.filter((p) => p.farmId === selectedFarm.id);
+  const resolvedPin: SelectedPin = (() => {
+    if (selectedPin.kind === "locker") {
+      const l = LOCKER_LOCATIONS.find((x) => x.id === selectedPin.id);
+      if (l) return { kind: "locker", item: l };
+    }
+    if (selectedPin.kind === "supply") {
+      const s = activeSupply.find((x) => x.id === selectedPin.id);
+      if (s) return { kind: "supply", item: s };
+    }
+    return {
+      kind: "farm",
+      item: NASU_FARMS.find((f) => f.id === selectedPin.id) ?? NASU_FARMS[0],
+    };
+  })();
+
+  const selectedFarm = resolvedPin.kind === "farm" ? resolvedPin.item : NASU_FARMS[0];
+  const farmProduce =
+    resolvedPin.kind === "farm"
+      ? NASU_PRODUCE.filter((p) => p.farmId === resolvedPin.item.id)
+      : [];
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -177,19 +211,19 @@ export function NasuSurveyMap() {
           </span>
         </div>
 
-        {/* Interactive Pins (Disc / Diamond / Triangle) */}
+        {/* Interactive Farm Pins (Disc / Diamond / Triangle) */}
         {NASU_FARMS.map((farm) => {
-          const isOpen = farm.id === selectedFarm.id;
+          const isOpen = resolvedPin.kind === "farm" && farm.id === resolvedPin.item.id;
           return (
             <button
               key={farm.id}
               type="button"
-              onClick={() => setSelectedFarmId(farm.id)}
+              onClick={() => setSelectedPin({ kind: "farm", id: farm.id })}
               style={{
                 left: `${farm.mapX * 100}%`,
                 top: `${farm.mapY * 100}%`,
               }}
-              className="absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus:outline-none"
+              className="absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus:outline-none z-10"
             >
               <div className="flex items-center gap-1.5">
                 <span
@@ -237,61 +271,178 @@ export function NasuSurveyMap() {
             </button>
           );
         })}
+
+        {/* Refrigerated Station & Supermarket Locker Pins */}
+        {LOCKER_LOCATIONS.map((locker) => {
+          const isOpen = resolvedPin.kind === "locker" && locker.id === resolvedPin.item.id;
+          return (
+            <button
+              key={locker.id}
+              type="button"
+              onClick={() => setSelectedPin({ kind: "locker", id: locker.id })}
+              style={{ left: `${locker.mapX * 100}%`, top: `${locker.mapY * 100}%` }}
+              title={t(locker.name, locale)}
+              className="absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus:outline-none z-20"
+            >
+              <span
+                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] border border-[var(--color-ink)] text-[10px] font-semibold shadow-sm transition-transform group-hover:scale-105 ${
+                  isOpen
+                    ? "bg-[var(--color-ink)] text-[var(--color-paper-2)] scale-105"
+                    : "bg-[#d9ecff] text-[var(--color-ink)]"
+                }`}
+              >
+                <span>{locker.type === "station" ? "🚉" : "🛒"}</span>
+                <span className="hidden sm:inline">
+                  {locker.type === "station"
+                    ? locale === "ja"
+                      ? "駅ロッカー"
+                      : "Station"
+                    : locale === "ja"
+                    ? "スーパー"
+                    : "Market"}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+
+        {/* Live Farmer Surplus & Supermarket Stock Pins */}
+        {activeSupply.map((sup) => {
+          const isOpen = resolvedPin.kind === "supply" && sup.id === resolvedPin.item.id;
+          const isSoldOut = sup.stock === "sold_out";
+          return (
+            <button
+              key={sup.id}
+              type="button"
+              onClick={() => setSelectedPin({ kind: "supply", id: sup.id })}
+              style={{ left: `${sup.mapX * 100}%`, top: `${sup.mapY * 100}%` }}
+              title={t(sup.name, locale)}
+              className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer focus:outline-none z-10"
+            >
+              <span
+                className={`block w-3.5 h-3.5 rounded-full border border-[var(--color-ink)] transition-transform hover:scale-125 ${
+                  isOpen ? "scale-125 ring-2 ring-[var(--color-accent)]" : ""
+                } ${
+                  isSoldOut
+                    ? "bg-[var(--color-muted)] opacity-50"
+                    : sup.sourceType === "farmer_surplus"
+                    ? "bg-[#5a9e6f]"
+                    : "bg-[#e0722d]"
+                }`}
+              />
+            </button>
+          );
+        })}
       </div>
 
-      {/* Furrow Waterproof Notebook Card for the Selected Holding */}
+      {/* Furrow Waterproof Notebook Card for the Selected Pin */}
       <div className="lg:col-span-5 furrow-entry flex flex-col">
         <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3.5 flex items-center justify-between gap-2">
           <span className="text-sm font-medium">
-            {locale === "ja" ? "産地フィールド記録" : "Holding field record"}
+            {resolvedPin.kind === "locker"
+              ? locale === "ja"
+                ? "冷蔵ロッカー拠点"
+                : "Refrigerated locker hub"
+              : resolvedPin.kind === "supply"
+              ? locale === "ja"
+                ? "リアルタイム余剰在庫"
+                : "Live surplus & stock pin"
+              : locale === "ja"
+              ? "産地フィールド記録"
+              : "Holding field record"}
           </span>
           <span className="furrow-num text-xs bg-[var(--color-accent)] text-[var(--color-accent-ink)] px-2 py-0.5 rounded-[4px] font-medium">
-            {selectedFarm.elevationM} m
+            {resolvedPin.kind === "locker"
+              ? `${resolvedPin.item.availableLockers} ${locale === "ja" ? "空き" : "open"}`
+              : resolvedPin.kind === "supply"
+              ? `-${resolvedPin.item.wasteSavedG}g`
+              : `${selectedFarm.elevationM} m`}
           </span>
         </div>
 
         <div className="furrow-notebook flex-1 p-5 flex flex-col justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium text-[var(--color-muted)]">
-              {t(selectedFarm.area, locale)}
-            </p>
-            <h3 className="text-2xl mt-1">{t(selectedFarm.name, locale)}</h3>
-            <div className="mt-2">
-              <span className="furrow-chip furrow-chip--green">
-                {t(selectedFarm.role, locale)}
-              </span>
-            </div>
-            <p className="text-sm text-[var(--color-ink-2)] mt-3 leading-relaxed">
-              {t(selectedFarm.summary, locale)}
-            </p>
-
-            {/* Farm produce quick links */}
-            {farmProduce.length > 0 && (
-              <div className="mt-4 furrow-ruled">
-                {farmProduce.map((p) => (
-                  <Link
-                    key={p.slug}
-                    href={`/produce/${p.slug}`}
-                    className="flex items-center justify-between py-2.5 text-sm hover:bg-[var(--color-paper)]/70 px-1.5 -mx-1.5 rounded transition-colors"
-                  >
-                    <span className="font-medium text-[var(--color-ink)]">
-                      {t(p.name, locale)}
-                    </span>
-                    <span className="furrow-num text-xs text-[var(--color-muted)]">
-                      ¥{p.priceJpy} · {locale === "ja" ? "QR案内 →" : "QR →"}
-                    </span>
-                  </Link>
-                ))}
+          {resolvedPin.kind === "locker" ? (
+            <div>
+              <p className="text-xs font-medium text-[var(--color-muted)]">
+                {t(resolvedPin.item.area, locale)}
+              </p>
+              <h3 className="text-2xl mt-1">{t(resolvedPin.item.name, locale)}</h3>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <span className="furrow-chip furrow-chip--green furrow-num">
+                  {resolvedPin.item.hours}
+                </span>
+                <span className="furrow-chip furrow-chip--accent">¥0 Pickup</span>
               </div>
-            )}
-          </div>
+              <p className="text-sm text-[var(--color-ink-2)] mt-3 leading-relaxed">
+                {locale === "ja"
+                  ? "夕方17:30〜22:00の帰宅途中に、6桁PINまたはQRコードで非対面受取できます。"
+                  : "Pick up chilled meal kits on your commute home using a 6-digit unlock PIN or QR code."}
+              </p>
+            </div>
+          ) : resolvedPin.kind === "supply" ? (
+            <div>
+              <p className="text-xs font-medium text-[var(--color-muted)]">
+                {t(resolvedPin.item.sourceName, locale)} · {resolvedPin.item.unit}
+              </p>
+              <h3 className="text-2xl mt-1">{t(resolvedPin.item.name, locale)}</h3>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <span className="furrow-chip furrow-chip--accent furrow-num">
+                  -{resolvedPin.item.discountPct}%
+                </span>
+                <span className="furrow-chip furrow-chip--green furrow-num">
+                  {resolvedPin.item.stock.replace("_", " ")}
+                </span>
+              </div>
+              <p className="text-sm text-[var(--color-ink-2)] mt-3 leading-relaxed">
+                {t(resolvedPin.item.reasonTag, locale)} —{" "}
+                {locale === "ja"
+                  ? `${resolvedPin.item.wasteSavedG}gの食品ロス削減に貢献します。`
+                  : `Rescues ${resolvedPin.item.wasteSavedG}g of food waste when matched to tonight's dinner.`}
+              </p>
+            </div>
+          ) : (
+            <div>
+              <p className="text-xs font-medium text-[var(--color-muted)]">
+                {t(selectedFarm.area, locale)}
+              </p>
+              <h3 className="text-2xl mt-1">{t(selectedFarm.name, locale)}</h3>
+              <div className="mt-2">
+                <span className="furrow-chip furrow-chip--green">
+                  {t(selectedFarm.role, locale)}
+                </span>
+              </div>
+              <p className="text-sm text-[var(--color-ink-2)] mt-3 leading-relaxed">
+                {t(selectedFarm.summary, locale)}
+              </p>
+
+              {/* Farm produce quick links */}
+              {farmProduce.length > 0 && (
+                <div className="mt-4 furrow-ruled">
+                  {farmProduce.map((p) => (
+                    <Link
+                      key={p.slug}
+                      href={`/produce/${p.slug}`}
+                      className="flex items-center justify-between py-2.5 text-sm hover:bg-[var(--color-paper)]/70 px-1.5 -mx-1.5 rounded transition-colors"
+                    >
+                      <span className="font-medium text-[var(--color-ink)]">
+                        {t(p.name, locale)}
+                      </span>
+                      <span className="furrow-num text-xs text-[var(--color-muted)]">
+                        ¥{p.priceJpy} · {locale === "ja" ? "QR案内 →" : "QR →"}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--color-ink)]">
-            <Link href="/planner" className="furrow-btn furrow-btn--primary furrow-btn--sm">
-              {locale === "ja" ? "AI献立へ" : "Plan kit with AI"}
+            <Link href="/supply" className="furrow-btn furrow-btn--primary furrow-btn--sm">
+              {locale === "ja" ? "在庫・余剰を見る" : "Live supply feed"}
             </Link>
-            <Link href="/qr-hub" className="furrow-btn furrow-btn--sm">
-              {locale === "ja" ? "QRタグ一覧" : "View QR tags"}
+            <Link href="/checkout" className="furrow-btn furrow-btn--sm">
+              {locale === "ja" ? "ロッカー受取へ" : "Pick locker"}
             </Link>
           </div>
         </div>
