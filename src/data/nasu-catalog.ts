@@ -1269,6 +1269,68 @@ export const EVENING_LOCKER_SLOTS = [
   "20:30–22:00",
 ] as const;
 
+export const TAKEAWAY_SLOTS = [
+  "16:30–18:00",
+  "17:30–19:00",
+  "19:00–20:30",
+] as const;
+
+export const DELIVERY_INSTRUCTIONS = [
+  { id: "drop_door", en: "Leave at door (Oki-hai)", ja: "置き配（玄関前）" },
+  { id: "hand_to_me", en: "Hand directly to me", ja: "対面で受け取る" },
+  { id: "call_arrival", en: "Call / intercom on arrival", ja: "到着時にインターホン・電話" },
+] as const;
+
+export const LOCAL_DELIVERY_FEE_JPY = 380;
+
+export type FulfillmentMethod = "locker" | "delivery" | "takeaway";
+
+export interface TakeawayCounter {
+  id: string;
+  name: LocalizedText;
+  area: LocalizedText;
+  hours: string;
+}
+
+export const TAKEAWAY_COUNTERS: TakeawayCounter[] = [
+  {
+    id: "counter-sit-hub",
+    name: {
+      en: "SIT Omiya Campus · Shared Prep Hub",
+      ja: "芝浦工大 大宮キャンパス・調理拠点カウンター",
+    },
+    area: {
+      en: "Fukasaku 307, Minuma-ku · Central Gate",
+      ja: "見沼区深作307・正門受取窓口",
+    },
+    hours: "16:30–21:00",
+  },
+  {
+    id: "counter-seiyu-omiya",
+    name: {
+      en: "Seiyu Higashi-Omiya · Partner Counter",
+      ja: "西友 東大宮店・提携サービスカウンター",
+    },
+    area: {
+      en: "Higashi-Omiya 5-44-2 · 3 min from East Exit",
+      ja: "見沼区東大宮5-44-2・東口徒歩3分",
+    },
+    hours: "16:30–22:00",
+  },
+  {
+    id: "counter-minuma-stand",
+    name: {
+      en: "Minuma Tanbo Farmers' Direct Stand",
+      ja: "見沼田んぼ 地元農家直売スタンド",
+    },
+    area: {
+      en: "Shimin-no-Mori / Minuma Greenbelt",
+      ja: "見沼区・市民の森直売コーナー",
+    },
+    hours: "16:00–19:30",
+  },
+];
+
 export const KIT_SUPPLY_META: Record<
   string,
   { supplyIds: string[]; wasteSavedG: number; allergenIds: AllergyId[] }
@@ -1317,6 +1379,10 @@ export function getKitSupplyMeta(kitId: string) {
 
 export function getLockerById(id: string): LockerLocation | undefined {
   return LOCKER_LOCATIONS.find((l) => l.id === id);
+}
+
+export function getTakeawayCounterById(id: string): TakeawayCounter | undefined {
+  return TAKEAWAY_COUNTERS.find((c) => c.id === id);
 }
 
 /**
