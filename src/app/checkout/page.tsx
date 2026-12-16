@@ -31,9 +31,9 @@ function CheckoutInner() {
     new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10)
   );
   const [deliverySlot, setDeliverySlot] = useState("18:00–20:00 (Chilled)");
-  const [address, setAddress] = useState("Setagaya-ku, Tokyo 154-0004");
+  const [address, setAddress] = useState("Fukasaku 307, Minuma-ku, Saitama (SIT Omiya)");
   const [familyNote, setFamilyNote] = useState(
-    "Kids ages 5 & 8 — include Nasu farmer story card!"
+    "Kids ages 5 & 8 — include Omiya producer story card!"
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -112,7 +112,7 @@ function CheckoutInner() {
         <div className="lg:col-span-7 space-y-6">
           <div className="furrow-sheet p-5 space-y-4">
             <h2 className="text-xl">
-              {locale === "ja" ? "注文する那須キットを選択" : "Select Nasu meal kit(s)"}
+              {locale === "ja" ? "注文する大宮パックを選択" : "Select Omiya ready-to-cook pack(s)"}
             </h2>
             <div className="furrow-ruled">
               {NASU_MEAL_KITS.map((kit) => {
@@ -223,7 +223,7 @@ function CheckoutInner() {
               <label htmlFor="fam-note">
                 {locale === "ja"
                   ? "キッチンへのメモ（お子さまの好み等）"
-                  : "Note to Nasu Shared Kitchen"}
+                  : "Note to Omiya Shared Kitchen"}
               </label>
               <input
                 id="fam-note"
@@ -306,8 +306,8 @@ function CheckoutInner() {
 
             <p className="text-xs text-[var(--color-muted)] text-center">
               {locale === "ja"
-                ? "確定すると那須シェアキッチンへシステム通知が飛び、食卓ストーリー画面へ進みます。"
-                : "Triggers an instant system notification on the Nasu Kitchen board and opens your Dinner Story tracker."}
+                ? "確定すると大宮シェアキッチンへシステム通知が飛び、受取パス画面へ進みます。"
+                : "Triggers an instant system notification on the Omiya Kitchen board and opens your Pickup Pass."}
             </p>
           </div>
         </div>

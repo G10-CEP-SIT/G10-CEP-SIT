@@ -43,7 +43,7 @@ export default function OrderDinnerStoryPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center text-sm text-[var(--color-muted)]">
-        {locale === "ja" ? "注文記録を読み込み中..." : "Loading your Nasu kit sheet..."}
+        {locale === "ja" ? "注文記録を読み込み中..." : "Loading your Omiya pack sheet..."}
       </div>
     );
   }
@@ -70,7 +70,7 @@ export default function OrderDinnerStoryPage() {
   const stages = [
     {
       key: "received",
-      label: { en: "Received by Nasu Kitchen", ja: "那須キッチン受付済" },
+      label: { en: "Received by Omiya Kitchen", ja: "大宮キッチン受付済" },
       icon: CheckCircle2,
     },
     {
@@ -80,7 +80,7 @@ export default function OrderDinnerStoryPage() {
     },
     {
       key: "dispatched",
-      label: { en: "Chilled courier on the way", ja: "クール冷蔵便で発送完了" },
+      label: { en: "Chilled courier on the way", ja: "クール冷蔵便で配送中" },
       icon: Truck,
     },
   ] as const;
@@ -117,8 +117,8 @@ export default function OrderDinnerStoryPage() {
             <div>
               <h1 className="text-2xl sm:text-3xl">
                 {locale === "ja"
-                  ? `${order.customerName}様の那須ボックスを受け付けました`
-                  : `Nasu box confirmed for ${order.customerName}`}
+                  ? `${order.customerName}様の大宮パックを受け付けました`
+                  : `Omiya pack confirmed for ${order.customerName}`}
               </h1>
               <p className="furrow-num text-xs text-[var(--color-muted)] mt-1">
                 {order.deliveryDate} · {order.deliverySlot} · ¥
@@ -199,7 +199,7 @@ export default function OrderDinnerStoryPage() {
 
             <div>
               <h3 className="text-sm font-medium text-[var(--color-muted)] mb-2">
-                {locale === "ja" ? "同梱されている那須食材" : "Included in your chilled box"}
+                {locale === "ja" ? "同梱されている大宮・見沼食材" : "Included in your chilled pack"}
               </h3>
               <div className="furrow-ruled">
                 {kit.ingredientsIncluded.map((ing, i) => (

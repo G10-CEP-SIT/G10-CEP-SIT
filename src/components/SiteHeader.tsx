@@ -48,7 +48,7 @@ export function SiteHeader() {
               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[var(--color-accent)] text-[var(--color-ink)] border border-[var(--color-ink)] furrow-num text-xs font-medium"
               aria-hidden="true"
             >
-              NS
+              OM
             </span>
             <span className="truncate">
               <span className="furrow-display text-lg sm:text-xl block leading-none">
@@ -269,7 +269,7 @@ export function SiteHeader() {
                 onClick={() => setDrawerOpen(false)}
                 className="furrow-btn furrow-btn--primary w-full"
               >
-                {locale === "ja" ? "シェアキッチン通知ボードを開く" : "Open Nasu Kitchen board"}
+                {locale === "ja" ? "大宮シェアキッチンを開く" : "Open Omiya Kitchen board"}
               </Link>
             </div>
           </div>

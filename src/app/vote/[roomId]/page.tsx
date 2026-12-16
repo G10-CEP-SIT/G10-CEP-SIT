@@ -108,8 +108,8 @@ export default function FamilyVoteRoomPage() {
     if (!shareUrl) return "#";
     const text =
       locale === "ja"
-        ? `今週の那須ミールキットを1タップ投票で決めよう！ ${shareUrl}`
-        : `Let's vote on this week's Nasu Family Meal Kit (1 tap)! ${shareUrl}`;
+        ? `今週の大宮ミールキットを1タップ投票で決めよう！ ${shareUrl}`
+        : `Let's vote on this week's Omiya Ready-to-Cook Pack (1 tap)! ${shareUrl}`;
     return `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(
       shareUrl
     )}&text=${encodeURIComponent(text)}`;

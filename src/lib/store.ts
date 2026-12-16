@@ -95,7 +95,7 @@ function createInitialState(): AppState {
     rooms: {
       [demoRoomId]: {
         id: demoRoomId,
-        title: "This Week's Nasu Family Table / 今週の那須ファミリー献立",
+        title: "This Week's Omiya Family Table / 今週の大宮ファミリー献立",
         locale: "en",
         kitIds: [
           "leek-milk-gratin",
@@ -248,8 +248,8 @@ export async function createVoteRoom(input: {
     title:
       input.title?.trim() ||
       (input.locale === "ja"
-        ? "今週の那須ファミリー投票"
-        : "Weekly Nasu Family Vote"),
+        ? "今週の大宮ファミリー投票"
+        : "Weekly Omiya Family Vote"),
     locale: input.locale,
     kitIds: finalKitIds,
     votes,
@@ -297,7 +297,7 @@ function buildInviteCode(familyName: string): string {
     familyName
       .replace(/[^A-Za-z]/g, "")
       .toUpperCase()
-      .slice(0, 6) || "NASU";
+      .slice(0, 6) || "OMIYA";
   const num = crypto.randomInt(10, 99);
   return `${prefix}-${num}`;
 }
@@ -327,7 +327,7 @@ export async function createFamilyGroup(input: {
   const state = await loadState();
   const id = randomShortId("fam");
   const memberId = randomShortId("mem");
-  const cleanName = input.familyName.trim() || "My Nasu Family";
+  const cleanName = input.familyName.trim() || "My Omiya Family";
 
   const family: FamilyProfile = {
     id,
@@ -470,7 +470,7 @@ export async function createMealKitOrder(input: {
   );
 
   state.orderSeq += 1;
-  const orderCode = `NASU-${String(state.orderSeq).padStart(4, "0")}`;
+  const orderCode = `OMY-${String(state.orderSeq).padStart(4, "0")}`;
   const now = new Date().toISOString();
 
   const order: MealKitOrder = {
@@ -482,7 +482,7 @@ export async function createMealKitOrder(input: {
     familyNote: input.familyNote.trim(),
     deliveryDate: input.deliveryDate,
     deliverySlot: input.deliverySlot,
-    address: locker ? locker.name.en : input.address?.trim() || "Tokyo, Japan",
+    address: locker ? locker.name.en : input.address?.trim() || "Minuma-ku, Saitama",
     lockerId: locker?.id,
     lockerName: locker?.name.en,
     wasteSavedG,
@@ -581,7 +581,7 @@ export async function updateOrderStatus(
     orderCode: order.orderCode,
     titleEn: `${order.orderCode} · ${statusLabelEn}`,
     titleJa: `${order.orderCode}・${statusLabelJa}`,
-    bodyEn: `${order.customerName}'s Nasu meal kit moved to: ${statusLabelEn}.`,
+    bodyEn: `${order.customerName}'s Omiya meal kit moved to: ${statusLabelEn}.`,
     bodyJa: `${order.customerName}様のキットが「${statusLabelJa}」に更新されました。`,
     farms: [],
     read: false,

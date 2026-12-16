@@ -31,7 +31,7 @@ export function NasuSurveyMap({ supplyItems }: { supplyItems?: SupplyItem[] }) {
   const [selectedPin, setSelectedPin] = useState<{
     kind: "farm" | "locker" | "supply";
     id: string;
-  }>({ kind: "farm", id: NASU_FARMS[0].id });
+  }>({ kind: "farm", id: "kuroiso-growers" });
 
   const activeSupply = supplyItems && supplyItems.length > 0 ? supplyItems : DEFAULT_SUPPLY_ITEMS;
 
@@ -83,87 +83,75 @@ export function NasuSurveyMap({ supplyItems }: { supplyItems?: SupplyItem[] }) {
         ctx.fillRect(gx * w, gy * h, 1.4, 1.4);
       }
 
-      // 3. Topographic contour rings radiating from Mt. Nasu (top-right highland)
-      const peakX = w * 0.78;
-      const peakY = h * 0.14;
-      for (let level = 1; level <= 12; level++) {
-        const rx = level * (w * 0.088);
-        const ry = level * (h * 0.082);
-        const isMajor = level % 3 === 0;
+      // 3. Concentric service radius rings radiating from SIT Omiya Campus (0.50, 0.50)
+      const hubX = w * 0.5;
+      const hubY = h * 0.5;
+      for (let level = 1; level <= 5; level++) {
+        const rx = level * (w * 0.11);
+        const ry = level * (h * 0.11);
+        const isMajor = level % 2 === 0;
         ctx.beginPath();
-        for (let a = 0; a <= Math.PI * 2 + 0.08; a += 0.12) {
-          const wobble =
-            1 +
-            0.09 * Math.sin(a * 3 + level * 0.6) +
-            0.05 * Math.cos(a * 5 - level * 0.4);
-          const x = peakX + Math.cos(a) * rx * wobble;
-          const y = peakY + Math.sin(a) * ry * wobble;
-          if (a === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
+        ctx.ellipse(hubX, hubY, rx, ry, 0, 0, Math.PI * 2);
         ctx.strokeStyle = isMajor
-          ? "rgba(145, 108, 76, 0.52)"
-          : "rgba(164, 128, 94, 0.28)";
-        ctx.lineWidth = isMajor ? 1.35 : 0.85;
+          ? "rgba(145, 108, 76, 0.45)"
+          : "rgba(164, 128, 94, 0.25)";
+        ctx.lineWidth = isMajor ? 1.25 : 0.85;
         ctx.stroke();
 
-        // Elevation labels on major contours
-        if (isMajor && level <= 9) {
-          const elev = 950 - level * 50;
+        if (level <= 4) {
           ctx.fillStyle = "rgba(110, 84, 58, 0.78)";
           ctx.font = "500 10px ui-monospace, Menlo, monospace";
           ctx.fillText(
-            `${elev} m`,
-            Math.max(12, peakX - rx * 0.66),
-            Math.min(h - 14, peakY + ry * 0.68)
+            `${(level * 0.5).toFixed(1)} km`,
+            hubX + rx * 0.72,
+            Math.max(18, hubY - ry * 0.72)
           );
         }
       }
 
-      // 4. Slate Nasu stream (Naka River tributary)
+      // 4. Minuma Daiyosui Canal & Shiba River greenbelt stream
       ctx.beginPath();
-      ctx.moveTo(w * 0.08, h * 0.26);
-      ctx.bezierCurveTo(w * 0.28, h * 0.34, w * 0.42, h * 0.56, w * 0.64, h * 0.92);
+      ctx.moveTo(w * 0.1, h * 0.88);
+      ctx.bezierCurveTo(w * 0.26, h * 0.68, w * 0.38, h * 0.44, w * 0.52, h * 0.08);
       ctx.strokeStyle = "rgba(105, 134, 153, 0.65)";
       ctx.lineWidth = 3.2;
       ctx.stroke();
 
-      // 5. Dotted highland hedges / field lines
+      // 5. JR Utsunomiya Line rail corridor (Omiya <-> Higashi-Omiya)
       ctx.save();
-      ctx.setLineDash([3, 5]);
-      ctx.strokeStyle = "rgba(74, 124, 92, 0.58)";
-      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "rgba(74, 124, 92, 0.7)";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(w * 0.16, h * 0.68);
-      ctx.lineTo(w * 0.48, h * 0.62);
-      ctx.lineTo(w * 0.66, h * 0.42);
+      ctx.moveTo(w * 0.08, h * 0.48);
+      ctx.lineTo(w * 0.44, h * 0.32);
+      ctx.lineTo(w * 0.82, h * 0.14);
       ctx.stroke();
       ctx.restore();
 
-      // 6. Holding title-plan boundary edged in tangerine
+      // 6. Minuma-ku B2B2C pilot zone polygon edged in tangerine
       ctx.beginPath();
-      ctx.moveTo(w * 0.21, h * 0.46);
-      ctx.lineTo(w * 0.69, h * 0.18);
-      ctx.lineTo(w * 0.82, h * 0.58);
-      ctx.lineTo(w * 0.54, h * 0.84);
-      ctx.lineTo(w * 0.24, h * 0.72);
+      ctx.moveTo(w * 0.16, h * 0.42);
+      ctx.lineTo(w * 0.68, h * 0.18);
+      ctx.lineTo(w * 0.84, h * 0.64);
+      ctx.lineTo(w * 0.3, h * 0.78);
       ctx.closePath();
-      ctx.fillStyle = "rgba(235, 122, 52, 0.07)";
+      ctx.fillStyle = "rgba(235, 122, 52, 0.06)";
       ctx.fill();
       ctx.strokeStyle = "#e0722d";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // 7. Dashed chilled delivery route between farms & shared kitchen
-      const [yuai, minami, kitchen] = NASU_FARMS;
+      // 7. Dashed chilled delivery route connecting partner hubs to SIT Omiya Campus
+      const [campus, minuma, higashi] = NASU_FARMS;
       ctx.save();
       ctx.setLineDash([6, 5]);
       ctx.strokeStyle = "#26221e";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(yuai.mapX * w, yuai.mapY * h);
-      ctx.lineTo(kitchen.mapX * w, kitchen.mapY * h);
-      ctx.lineTo(minami.mapX * w, minami.mapY * h);
+      ctx.moveTo(minuma.mapX * w, minuma.mapY * h);
+      ctx.lineTo(campus.mapX * w, campus.mapY * h);
+      ctx.lineTo(higashi.mapX * w, higashi.mapY * h);
       ctx.stroke();
       ctx.restore();
 
@@ -183,7 +171,7 @@ export function NasuSurveyMap({ supplyItems }: { supplyItems?: SupplyItem[] }) {
       ctx.fillRect(16, h - 26, 2, 6);
       ctx.fillRect(68, h - 26, 2, 6);
       ctx.font = "500 10px ui-monospace, Menlo, monospace";
-      ctx.fillText("2.5 km · NASU HIGHLAND", 16, h - 30);
+      ctx.fillText("1.5 km · SIT OMIYA CAMPUS", 16, h - 30);
     };
 
     draw();
@@ -198,20 +186,20 @@ export function NasuSurveyMap({ supplyItems }: { supplyItems?: SupplyItem[] }) {
         <canvas
           ref={canvasRef}
           className="absolute inset-0 w-full h-full block"
-          aria-label="Generated Nasu Highland topographic survey map"
+          aria-label="SIT Omiya Campus B2B2C supply and locker survey map"
         />
 
         {/* Map Legend Tag */}
         <div className="absolute top-3 left-3 bg-[var(--color-paper-2)]/95 border border-[var(--color-ink)] rounded-[6px] px-2.5 py-1.5 text-xs flex items-center gap-3">
           <span className="font-medium text-[var(--color-ink)]">
-            {locale === "ja" ? "那須高原 産地サーベイ図" : "Nasu Highland survey"}
+            {locale === "ja" ? "芝浦工大 大宮周辺マップ" : "SIT Omiya Campus area"}
           </span>
           <span className="furrow-num text-[11px] text-[var(--color-muted)]">
-            37.09°N · 140.00°E
+            35.95°N · 139.65°E
           </span>
         </div>
 
-        {/* Interactive Farm Pins (Disc / Diamond / Triangle) */}
+        {/* Interactive Hub Pins (SIT Campus / Minuma Farmers / Supermarket Partners) */}
         {NASU_FARMS.map((farm) => {
           const isOpen = resolvedPin.kind === "farm" && farm.id === resolvedPin.item.id;
           return (
@@ -252,20 +240,17 @@ export function NasuSurveyMap({ supplyItems }: { supplyItems?: SupplyItem[] }) {
                       : "bg-[var(--color-paper-2)]/95 text-[var(--color-ink)]"
                   }`}
                 >
-                  {farm.id === "yuai-no-mori"
+                  {farm.id === "kuroiso-growers"
                     ? locale === "ja"
-                      ? "友愛の森"
-                      : "Yuai no Mori"
-                    : farm.id === "minamigaoka-farm"
+                      ? "芝浦工大 大宮"
+                      : "SIT Omiya Hub"
+                    : farm.id === "yuai-no-mori"
                     ? locale === "ja"
-                      ? "南ヶ丘牧場"
-                      : "Minamigaoka"
+                      ? "見沼田んぼ農家"
+                      : "Minuma Farms"
                     : locale === "ja"
-                    ? "那須キッチン"
-                    : "Shared Kitchen"}
-                  <span className="furrow-num ml-1.5 opacity-75 text-[10px]">
-                    {farm.elevationM} m
-                  </span>
+                    ? "東大宮パートナー"
+                    : "Higashi-Omiya"}
                 </span>
               </div>
             </button>
@@ -348,15 +333,15 @@ export function NasuSurveyMap({ supplyItems }: { supplyItems?: SupplyItem[] }) {
                 ? "リアルタイム余剰在庫"
                 : "Live surplus & stock pin"
               : locale === "ja"
-              ? "産地フィールド記録"
-              : "Holding field record"}
+              ? "大宮エリア拠点"
+              : "Omiya network hub"}
           </span>
           <span className="furrow-num text-xs bg-[var(--color-accent)] text-[var(--color-accent-ink)] px-2 py-0.5 rounded-[4px] font-medium">
             {resolvedPin.kind === "locker"
               ? `${resolvedPin.item.availableLockers} ${locale === "ja" ? "空き" : "open"}`
               : resolvedPin.kind === "supply"
               ? `-${resolvedPin.item.wasteSavedG}g`
-              : `${selectedFarm.elevationM} m`}
+              : "Minuma-ku"}
           </span>
         </div>
 

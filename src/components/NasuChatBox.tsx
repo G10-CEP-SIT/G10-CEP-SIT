@@ -124,8 +124,8 @@ export function NasuChatBox({
         body: JSON.stringify({
           title:
             locale === "ja"
-              ? "AI提案・今週の那須ファミリー投票"
-              : "AI-Planned Nasu Family Vote",
+              ? "AI提案・今週の大宮ファミリー投票"
+              : "AI-Planned Omiya Family Vote",
           locale,
           kitIds: ids,
         }),
@@ -151,7 +151,7 @@ export function NasuChatBox({
           </span>
         </div>
         <span className="text-xs opacity-75">
-          {locale === "ja" ? "EN / 日本語対応" : "Nasu Kitchen Chef"}
+          {locale === "ja" ? "EN / 日本語対応" : "Omiya Kitchen Chef"}
         </span>
       </div>
 
@@ -161,11 +161,11 @@ export function NasuChatBox({
             <p className="text-sm font-medium text-[var(--color-ink)]">
               {mode === "onsite"
                 ? locale === "ja"
-                  ? "売場で見つけた那須食材の食べ方を何でも聞いてください。"
-                  : "Ask how to cook this Nasu specialty for busy weeknights or picky kids."
+                  ? "売場で見つけた大宮・見沼食材の食べ方を何でも聞いてください。"
+                  : "Ask how to cook this Omiya & Minuma specialty for busy weeknights or picky kids."
                 : locale === "ja"
-                ? "家族の人数・お子さまの年齢・苦手な食材・調理時間を教えてください。ぴったりの那須キットを提案し、そのまま家族投票を開けます。"
-                : "Tell me your family size, kid ages, allergies, or time budget. I'll match Nasu meal kits and launch Family Voting Mode in 1 tap."}
+                ? "家族の人数・お子さまの年齢・苦手な食材・調理時間を教えてください。ぴったりの大宮パックを提案し、そのまま家族投票を開けます。"
+                : "Tell me your family size, kid ages, allergies, or time budget. I'll match Omiya ready-to-cook packs and launch Family Voting Mode in 1 tap."}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {starterPrompts.map((sp, i) => (

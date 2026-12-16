@@ -187,13 +187,13 @@ export default function SupplyFeedPage() {
           </div>
           <h1 className="text-2xl sm:text-4xl">
             {locale === "ja"
-              ? "スーパー在庫・地元農家の規格外フィード"
-              : "Live Supermarket & Farmer Surplus Feed"}
+              ? "芝浦工大 大宮周辺 · 期限間近＆規格外フィード"
+              : "SIT Omiya Area · Near-Expiry & Surplus Feed"}
           </h1>
           <p className="text-xs sm:text-sm text-[var(--color-muted)] max-w-2xl">
             {locale === "ja"
-              ? "在庫ステータスを切り替えると、朝のAI献立提案（Track A）に即座に反映されます。"
-              : "Toggle stock levels below to immediately update Track A's Morning AI dinner suggestions."}
+              ? "周辺スーパー・コンビニの期限2〜3日以内の食材と見沼田んぼ農家の規格外野菜をリアルタイム連携。在庫切替はTrack AのAI献立に即時反映されます。"
+              : "Connects supermarkets & konbini near-expiry (≤2–3 days) stock and Minuma farm surplus around SIT Omiya Campus. Toggles update Track A's Morning AI."}
           </p>
         </div>
 
@@ -216,15 +216,15 @@ export default function SupplyFeedPage() {
       ) : (
         <div className="space-y-6">
           {renderSection(
-            "Farmer Imperfect & Surplus Produce",
-            "地元農家の規格外・余剰野菜",
+            "Minuma Local Farmers · Imperfect & Surplus Produce",
+            "見沼田んぼ 地元農家の規格外・余剰野菜",
             <Leaf className="w-4 h-4 text-[var(--color-accent)]" />,
             farmerItems
           )}
 
           {renderSection(
-            "Supermarket Same-Day Inventory",
-            "提携スーパーの当日在庫・見切り食材",
+            "Supermarkets & Konbini · Near-Expiry (≤2–3 Days) Stock",
+            "周辺スーパー・コンビニの期限間近品（2〜3日以内）",
             <Store className="w-4 h-4 text-[var(--color-accent)]" />,
             marketItems
           )}
@@ -234,8 +234,8 @@ export default function SupplyFeedPage() {
       <section className="space-y-3 pt-2">
         <h2 className="text-xl sm:text-2xl">
           {locale === "ja"
-            ? "提携農家・スーパー・駅冷蔵ロッカー配置図"
-            : "Partner Farmers, Supermarkets & Station Lockers"}
+            ? "芝浦工大 大宮キャンパス・提携店・駅ロッカー配置図"
+            : "SIT Omiya Campus, Partner Stores & Station Lockers"}
         </h2>
         <NasuSurveyMap supplyItems={items} />
       </section>

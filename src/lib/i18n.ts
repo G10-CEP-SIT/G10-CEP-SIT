@@ -6,31 +6,31 @@ export function t(text: LocalizedText, locale: Locale): string {
 
 export const UI_COPY = {
   brandTitle: {
-    en: "Nasu Family Tables",
-    ja: "那須の食卓テーブル",
+    en: "Omiya Family Tables",
+    ja: "大宮ファミリーテーブル",
   },
   brandSub: {
-    en: "Field record & home meal kits",
-    ja: "現地レシピ案内と家庭ミールキット",
+    en: "SIT Omiya B2B2C ready-to-cook kits",
+    ja: "芝浦工大・大宮周辺 半調理ミールキット",
   },
   nav: {
-    home: { en: "Field map", ja: "産地マップ" },
+    home: { en: "Area map", ja: "大宮マップ" },
     planner: { en: "AI planner", ja: "AI献立相談" },
-    qrHub: { en: "QR tags", ja: "現地QRタグ" },
+    qrHub: { en: "QR tags", ja: "店舗QRタグ" },
     kitchen: { en: "Kitchen", ja: "キッチン通知" },
   },
   hero: {
-    eyebrow: { en: "Nasu Highland · Problem #4 Agriculture", ja: "那須高原・課題#4 農業" },
+    eyebrow: { en: "SIT Omiya Campus · Minuma-ku, Saitama", ja: "芝浦工大 大宮キャンパス・見沼区" },
     title: {
-      en: "From Nasu farm stands to weeknight family tables.",
-      ja: "那須の農産物直売所から、毎日の家族の食卓へ。",
+      en: "From Omiya stores & Minuma farms to tonight's family table.",
+      ja: "東大宮のお店と見沼の畑から、今夜の家族の食卓へ。",
     },
     lead: {
-      en: "Scan a QR tag beside local produce for 10-minute kid-friendly recipes, plan weekly boxes with AI, vote together as a family, and order chilled kits direct from Nasu.",
-      ja: "売場のQRタグから10分レシピを確認し、自宅ではAIと献立相談。家族1タップ投票で選んだ那須ミールキットをチルドでお届けします。",
+      en: "Rescue near-expiry supermarket/konbini goods and local surplus produce into 15-minute ready-to-cook packs, voted by your family and picked up at evening lockers.",
+      ja: "周辺スーパー・コンビニの期限間近品と見沼の余剰野菜を15分半調理パックに加工。家族の1タップ投票で決め、夕方の駅ロッカーで受け取れます。",
     },
     ctaPrimary: { en: "Plan a family kit with AI", ja: "AIと家族キットを計画" },
-    ctaSecondary: { en: "Open on-site QR tags", ja: "売場QRタグを見る" },
+    ctaSecondary: { en: "Open store QR tags", ja: "店舗QRタグを見る" },
     ctaVote: { en: "Instant demo vote room", ja: "投票ルームをすぐ試す" },
   },
   journey: {
@@ -38,10 +38,10 @@ export const UI_COPY = {
     steps: [
       {
         num: "01",
-        title: { en: "Discover on site", ja: "現地で発見" },
+        title: { en: "Discover on site", ja: "店舗・直売所で発見" },
         desc: {
-          en: "Scan QR beside fresh veggies at Yuai no Mori for instant cooking tips & AI Q&A.",
-          ja: "友愛の森などの売場QRをスキャン。調理のコツとAI相談をその場で。",
+          en: "Scan QR beside near-expiry & Minuma produce for instant 10-min cooking tips.",
+          ja: "店頭や直売所のQRをスキャン。調理のコツとAI相談をその場で。",
         },
         href: "/produce/nasu-white-leek",
       },
@@ -56,51 +56,51 @@ export const UI_COPY = {
       },
       {
         num: "03",
-        title: { en: "Order chilled kit", ja: "チルドキット注文" },
+        title: { en: "Order ready-to-cook pack", ja: "当日パック予約" },
         desc: {
-          en: "Pay-per-order single box packed at Nasu Shared Kitchen; live alert sent to staff.",
-          ja: "都度注文で那須シェアキッチンへ即時通知。冷蔵便で自宅へ配送。",
+          en: "Prepped same day at our SIT Omiya hub; live alert sent to factory & pickup locker.",
+          ja: "大宮拠点で当日小分け調理。工場ボードへ即時通知し、冷蔵ロッカーへ配送。",
         },
         href: "/checkout",
       },
       {
         num: "04",
-        title: { en: "Cook & dinner stories", ja: "食卓ストーリー＆再注文" },
+        title: { en: "Pick up & cook in 15 min", ja: "受取＆15分調理" },
         desc: {
-          en: "Track kit status, cook in 15–20 min, and share farm stories at dinner.",
-          ja: "配送状況を確認し15〜20分で調理。生産者ストーリーが食卓の話題に。",
+          en: "Unlock your station/store locker, cook in 15–20 min, and check recipe stories.",
+          ja: "駅やスーパーのロッカーで受け取り15〜20分で調理。食材の背景も食卓に。",
         },
         href: "/kitchen",
       },
     ],
   },
   produceSection: {
-    heading: { en: "On-site produce index", ja: "現地QR対応・那須の旬食材" },
+    heading: { en: "Omiya & Minuma local ingredient index", ja: "大宮・見沼エリア対応食材" },
     sub: {
-      en: "Select any item to preview the exact screen visitors see after scanning a market QR tag.",
-      ja: "各食材を選ぶと、直売所のQRタグをスキャンした際の案内画面を体験できます。",
+      en: "Select any item to preview the exact screen shoppers see after scanning an in-store QR tag.",
+      ja: "各食材を選ぶと、提携店舗や直売所のQRタグをスキャンした際の案内画面を体験できます。",
     },
     openGuide: { en: "Open QR guide", ja: "QR案内を開く" },
   },
   kitsSection: {
-    heading: { en: "Nasu family meal kits", ja: "那須ファミリーミールキット" },
+    heading: { en: "Omiya family ready-to-cook packs", ja: "大宮ファミリー半調理パック" },
     sub: {
-      en: "Pay-per-order single boxes combining Yuai no Mori vegetables and Minamigaoka Farm dairy.",
-      ja: "友愛の森の朝採れ野菜と南ヶ丘牧場の乳製品を組み合わせた都度注文キット。",
+      en: "Same-day packs combining near-expiry supermarket/konbini stock and Minuma surplus produce.",
+      ja: "スーパー・コンビニの期限間近品と見沼の余剰野菜を当日パック化したミールキット。",
     },
   },
   chat: {
-    onSiteTitle: { en: "On-site cooking assistant", ja: "現地調理AIアシスタント" },
+    onSiteTitle: { en: "In-store cooking assistant", ja: "店舗・売場 調理AIアシスタント" },
     plannerTitle: { en: "At-home AI meal kit planner", ja: "自宅用 AIミールキット相談" },
     placeholder: {
-      en: "Ask about picky kids, allergies, prep time, or Nasu produce...",
-      ja: "子どもの好み、アレルギー、調理時間、那須野菜のコツを相談...",
+      en: "Ask about picky kids, allergies, prep time, or Omiya surplus...",
+      ja: "子どもの好み、アレルギー、調理時間、大宮エリア食材を相談...",
     },
     send: { en: "Send", ja: "送信" },
-    thinking: { en: "Checking Nasu recipes...", ja: "那須レシピを確認中..." },
+    thinking: { en: "Checking Omiya recipes...", ja: "大宮レシピを確認中..." },
     launchVote: { en: "Launch family voting mode", ja: "家族投票モードを開始" },
     launching: { en: "Creating room...", ja: "投票ルーム作成中..." },
-    suggestedKits: { en: "Suggested Nasu kits", ja: "おすすめの那須キット" },
+    suggestedKits: { en: "Suggested Omiya packs", ja: "おすすめの大宮パック" },
   },
   vote: {
     title: { en: "Family dish voting", ja: "家族の献立 1タップ投票" },
@@ -116,21 +116,21 @@ export const UI_COPY = {
     votesUnit: { en: "votes", ja: "票" },
   },
   checkout: {
-    title: { en: "Pay-per-order chilled kit", ja: "都度注文・チルド配送手続き" },
+    title: { en: "Reserve refrigerated locker pickup", ja: "冷蔵ロッカー受取予約" },
     demoNotice: {
-      en: "Prototype mode · Simulated checkout (no card charged). Confirming sends a live alert to the Nasu Kitchen board.",
-      ja: "プロトタイプモード・模擬決済（課金なし）。確定すると那須キッチン通知ボードへ即時送信されます。",
+      en: "Prototype mode · Simulated checkout (no card charged). Confirming sends a live alert to the Omiya Kitchen board.",
+      ja: "プロトタイプモード・模擬決済（課金なし）。確定すると大宮キッチン通知ボードへ即時送信されます。",
     },
-    confirm: { en: "Confirm chilled kit order", ja: "ミールキット注文を確定する" },
-    submitting: { en: "Sending to kitchen...", ja: "キッチンへ送信中..." },
-    total: { en: "Total (incl. chilled courier)", ja: "合計（チルド送料込）" },
-    chilledFee: { en: "Chilled courier fee", ja: "クール冷蔵便送料" },
+    confirm: { en: "Confirm locker pickup order", ja: "ロッカー受取を確定する" },
+    submitting: { en: "Sending to Omiya hub...", ja: "大宮拠点へ送信中..." },
+    total: { en: "Total (¥0 locker pickup)", ja: "合計（ロッカー受取 ¥0）" },
+    chilledFee: { en: "Refrigerated locker fee", ja: "冷蔵ロッカー受取料" },
   },
   kitchen: {
-    title: { en: "Nasu shared kitchen & system alerts", ja: "那須シェアキッチン・システム通知" },
+    title: { en: "Omiya shared kitchen & locker ops", ja: "大宮シェアキッチン・ロッカー配送" },
     sub: {
-      en: "Live order queue replacing email for the MVP. Updating a status immediately reflects on the family's tracker.",
-      ja: "MVP用のシステム通知＆注文ボード。ステータス更新は家族側の追跡画面に即時反映されます。",
+      en: "Live order queue for SIT Omiya Campus hub. Updating a status immediately reflects on the family's locker pass.",
+      ja: "芝浦工大 大宮拠点用の注文・ロッカー配送ボード。ステータス更新は家族側の受取画面に即時反映されます。",
     },
     empty: {
       en: "No orders yet. Place a test order from Voting or Checkout to trigger a live system alert.",

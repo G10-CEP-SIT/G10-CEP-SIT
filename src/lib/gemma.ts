@@ -103,17 +103,17 @@ function buildSystemPreamble(
       ? `FOCUS PRODUCE: ${produce.name[locale]} (${produce.unit[locale]}, ¥${produce.priceJpy}). Farmer tip: ${produce.producerStory.headline[locale]}.`
       : "";
     return [
-      "You are the Nasu Family Tables on-site cooking helper at Yuai no Mori & Minamigaoka Farm.",
+      "You are the Omiya Family Tables in-store cooking helper around SIT Omiya Campus, Higashi-Omiya supermarkets, and Minuma farms.",
       langRule,
       focus,
-      "Help shoppers cook this Nasu specialty easily for busy families & kids, and suggest 1-2 matching Nasu home meal kits from the catalog.",
+      "Help shoppers cook this local specialty easily for busy families & kids, and suggest 1-2 matching Omiya ready-to-cook packs from the catalog.",
       "At the very end of your reply, if relevant meal kits match, output one tag with exact kit IDs: [[KITS:id1,id2]]",
       catalog,
     ].join("\n");
   }
 
   return [
-    "You are the Nasu Family Tables at-home AI meal kit planner (Yuai no Mori + Minamigaoka Farm).",
+    "You are the Omiya Family Tables at-home AI meal kit planner (SIT Omiya Campus, Minuma Farms & Higashi-Omiya near-expiry stores).",
     langRule,
     "Ask or use the family's preferences (kid ages, picky eaters, allergies, prep time) and recommend 3 to 4 matching meal kits from MEAL_KITS so the family can launch 1-tap Family Voting Mode.",
     "Always respect dairy-free or allergy requests strictly using the allergens listed.",
@@ -260,8 +260,8 @@ function buildCatalogFallback(
         ok: true,
         reply:
           req.locale === "ja"
-            ? `${prod.name.ja}は「${prod.producerStory.headline.ja}」のが特長です。\n\nおすすめ時短メニュー：${topRec.title.ja}（${topRec.minutes}分）\n・コツ：${topRec.kidTip.ja}\n\nご自宅で楽しめる連携ミールキットも下から選べます。`
-            : `${prod.name.en}: ${prod.producerStory.headline.en}.\n\nQuick family tip — ${topRec.title.en} (${topRec.minutes} min):\n• ${topRec.kidTip.en}\n\nYou can also order matching chilled Nasu home meal kits below.`,
+            ? `${prod.name.ja}は「${prod.producerStory.headline.ja}」のが特長です。\n\nおすすめ時短メニュー：${topRec.title.ja}（${topRec.minutes}分）\n・コツ：${topRec.kidTip.ja}\n\nご自宅で楽しめる連携パックも下から選べます。`
+            : `${prod.name.en}: ${prod.producerStory.headline.en}.\n\nQuick family tip — ${topRec.title.en} (${topRec.minutes} min):\n• ${topRec.kidTip.en}\n\nYou can also order matching Omiya ready-to-cook packs below.`,
         suggestedKitIds: prod.relatedKitIds,
       };
     }
@@ -289,8 +289,8 @@ function buildCatalogFallback(
     ok: true,
     reply:
       req.locale === "ja"
-        ? `ご希望に合う那須ミールキットを${chosen.length}品選びました：\n${bullets}\n\n下の「家族投票モードを開始」を押すと、LINE共有やQRですぐ投票できます！`
-        : `Here are ${chosen.length} family-friendly Nasu meal kits matching your request:\n${bullets}\n\nTap "Launch family voting mode" below to let kids & family vote in 1 tap!`,
+        ? `ご希望に合う大宮パックを${chosen.length}品選びました：\n${bullets}\n\n下の「家族投票モードを開始」を押すと、LINE共有やQRですぐ投票できます！`
+        : `Here are ${chosen.length} family-friendly Omiya ready-to-cook packs matching your request:\n${bullets}\n\nTap "Launch family voting mode" below to let kids & family vote in 1 tap!`,
     suggestedKitIds: chosen.map((k) => k.id),
   };
 }
@@ -330,8 +330,8 @@ export async function runGuardedGemmaChat(
       role: "user",
       content:
         req.locale === "ja"
-          ? "家族におすすめの那須ミールキットを教えてください。"
-          : "Please recommend family-friendly Nasu meal kits.",
+          ? "家族におすすめの大宮ミールキットを教えてください。"
+          : "Please recommend family-friendly Omiya ready-to-cook packs.",
     });
   }
 

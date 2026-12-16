@@ -22,16 +22,16 @@ export default function PlannerPage() {
 
   const starterPrompts = [
     {
-      en: "Family of 4 (kids ages 5 & 8, picky about veggies). Recommend 4 Nasu kits under 20 min!",
-      ja: "4人家族（5歳と8歳、野菜が少し苦手）。20分以内で作れる那須キットを4つ提案して！",
+      en: "Family of 4 (kids ages 5 & 8, picky about veggies). Recommend 4 Omiya packs under 20 min!",
+      ja: "4人家族（5歳と8歳、野菜が少し苦手）。20分以内で作れる大宮パックを4つ提案して！",
     },
     {
-      en: "We need dairy-free, mild kid-friendly Nasu dinners for this week.",
-      ja: "乳製品アレルギー対応で、子ども向けのまろやかな那須ミールキットを選んでください。",
+      en: "We need dairy-free, mild kid-friendly Omiya dinners for this week.",
+      ja: "乳製品アレルギー対応で、子ども向けのまろやかな大宮ミールキットを選んでください。",
     },
     {
-      en: "We loved Minamigaoka Farm milk on our trip—build a cozy weekend menu to vote on!",
-      ja: "旅行で飲んだ南ヶ丘牧場のミルクが最高でした！家族で投票する週末メニューを組んでください。",
+      en: "Match near-expiry Seiyu Higashi-Omiya dairy & Minuma veggies for tonight's dinner!",
+      ja: "西友東大宮店の期限間近ミルクと見沼の野菜で、今夜のおすすめメニューを組んでください。",
     },
   ];
 
@@ -52,8 +52,8 @@ export default function PlannerPage() {
           title:
             roomTitle.trim() ||
             (locale === "ja"
-              ? "今週の那須ファミリー献立投票"
-              : "This Week's Nasu Family Vote"),
+              ? "今週の大宮ファミリー献立投票"
+              : "This Week's Omiya Family Vote"),
           locale,
           kitIds: selectedIds,
         }),
@@ -72,18 +72,18 @@ export default function PlannerPage() {
       <div className="furrow-sheet p-6 sm:p-8">
         <span className="furrow-chip furrow-chip--accent">
           {locale === "ja"
-            ? "Part 2 · 自宅AIメニュー相談＆家族投票モード"
-            : "Part 2 · At-home AI meal kit planner"}
+            ? "Step 03 · AI献立相談＆家族投票モード"
+            : "Step 03 · Morning AI meal kit planner"}
         </span>
         <h1 className="text-3xl sm:text-4xl mt-3">
           {locale === "ja"
-            ? "AIと那須ミールキットを選んで、家族投票へ"
-            : "Plan your Nasu family box with AI, then vote together"}
+            ? "AIと大宮パックを選んで、家族投票へ"
+            : "Plan your Omiya family pack with AI, then vote together"}
         </h1>
         <p className="text-sm text-[var(--color-muted)] mt-2 max-w-2xl">
           {locale === "ja"
-            ? "Gemma AIが家族の好みに合わせて那須野菜・牧場乳製品のキットを厳選します。提案カードのボタン1タップで、LINE共有やQRスキャン可能な「家族投票モード」が起動します。"
-            : "Chat with our guarded Gemma chef to match Nasu veggies and Minamigaoka dairy to your family's tastes—then launch 1-tap Family Voting Mode directly from the recommendation."}
+            ? "Gemma AIが家族の好みに合わせて見沼野菜・東大宮提携店の余剰食材パックを厳選します。ボタン1タップでLINE共有やQR対応の「家族投票モード」が起動します。"
+            : "Chat with our guarded Gemma chef to match Minuma produce and Higashi-Omiya store surplus to your family's tastes—then launch 1-tap Family Voting Mode."}
         </p>
       </div>
 
@@ -116,8 +116,8 @@ export default function PlannerPage() {
                 onChange={(e) => setRoomTitle(e.target.value)}
                 placeholder={
                   locale === "ja"
-                    ? "例：金曜日の那須ディナー投票"
-                    : "e.g. Friday Nasu Family Dinner"
+                    ? "例：金曜日の大宮ディナー投票"
+                    : "e.g. Friday Omiya Family Dinner"
                 }
               />
             </div>

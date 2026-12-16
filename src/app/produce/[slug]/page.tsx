@@ -29,12 +29,12 @@ export default function ProduceDetailPage() {
       ja: `6歳の子どもが野菜嫌いです。${produce.name.ja}を15分で甘く食べやすく作る方法は？`,
     },
     {
-      en: `How should I store ${produce.name.en} after driving home from Nasu?`,
-      ja: `那須から持ち帰った後の${produce.name.ja}の上手な保存方法と使い切りレシピは？`,
+      en: `How should I store ${produce.name.en} after picking it up near Omiya?`,
+      ja: `大宮周辺で受け取った後の${produce.name.ja}の上手な保存方法と使い切りレシピは？`,
     },
     {
-      en: `Which Nasu home meal kit uses ${produce.name.en}?`,
-      ja: `${produce.name.ja}を使った自宅向けミールキットを教えてください。`,
+      en: `Which Omiya ready-to-cook pack uses ${produce.name.en}?`,
+      ja: `${produce.name.ja}を使ったおすすめの大宮半調理パックはどれですか？`,
     },
   ];
 
@@ -168,12 +168,12 @@ export default function ProduceDetailPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span className="furrow-chip furrow-chip--green">
-              {locale === "ja" ? "Part 2 · 帰宅後も那須の味を" : "Part 2 · Continue at home"}
+              {locale === "ja" ? "Part 2 · ご自宅の夕食パックへ" : "Part 2 · Ready-to-cook at home"}
             </span>
             <h2 className="text-2xl mt-2">
               {locale === "ja"
-                ? "この食材を使った自宅用ミールキット"
-                : "Home meal kits featuring this Nasu specialty"}
+                ? "この食材を使ったおすすめパック"
+                : "Ready-to-cook packs featuring this local ingredient"}
             </h2>
           </div>
           <Link href="/planner" className="furrow-btn furrow-btn--primary">
