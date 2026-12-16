@@ -6,7 +6,6 @@ import { useParams, useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import {
   AlertTriangle,
-  ArrowRight,
   Check,
   Copy,
   Heart,
@@ -65,7 +64,7 @@ export default function FamilyVoteRoomPage() {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [session?.familyId, session?.memberName]);
 
   const fetchRoom = useCallback(async () => {
@@ -289,11 +288,10 @@ export default function FamilyVoteRoomPage() {
                 key={r.id}
                 type="button"
                 onClick={() => setRole(r.id)}
-                className={`px-3.5 py-1.5 rounded-[6px] text-sm font-medium border cursor-pointer transition-colors ${
-                  active
-                    ? "bg-[var(--color-ink)] text-[var(--color-paper-2)] border-[var(--color-ink)]"
-                    : "bg-[var(--color-paper)] text-[var(--color-ink)] border-[var(--color-rule)] hover:border-[var(--color-ink)]"
-                }`}
+                className={`px-3.5 py-1.5 rounded-[6px] text-sm font-medium border cursor-pointer transition-colors ${active
+                  ? "bg-[var(--color-ink)] text-[var(--color-paper-2)] border-[var(--color-ink)]"
+                  : "bg-[var(--color-paper)] text-[var(--color-ink)] border-[var(--color-rule)] hover:border-[var(--color-ink)]"
+                  }`}
               >
                 {r.label}
               </button>
@@ -436,16 +434,16 @@ export default function FamilyVoteRoomPage() {
                       ? "現在の1位（投票で決定）"
                       : "Leading dinner choice"
                     : locale === "ja"
-                    ? "おすすめの候補"
-                    : "Ready to order"}
+                      ? "おすすめの候補"
+                      : "Ready to order"}
                 </span>
                 <span className="furrow-num text-xs text-[var(--color-muted)]">
                   ¥{topKit.priceJpy.toLocaleString()} · {(room.votes[topKit.id] ?? []).length}{" "}
                   {locale === "ja"
                     ? t(UI_COPY.vote.votesUnit, locale)
                     : (room.votes[topKit.id] ?? []).length === 1
-                    ? "vote"
-                    : "votes"}
+                      ? "vote"
+                      : "votes"}
                 </span>
               </div>
               <h2 className="text-xl sm:text-2xl">{t(topKit.name, locale)}</h2>
@@ -464,7 +462,6 @@ export default function FamilyVoteRoomPage() {
               }
               className="furrow-btn furrow-btn--primary w-full sm:w-auto shrink-0"
             >
-              <ArrowRight className="w-4 h-4" />
               {locale === "ja" ? "献立を確定" : "Confirm dinner"}
             </button>
           </div>
