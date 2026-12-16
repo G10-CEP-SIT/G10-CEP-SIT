@@ -1,8 +1,12 @@
 import {
   buildCompactCatalogContext,
+  getKitSupplyMeta,
   getProduceBySlug,
   NASU_MEAL_KITS,
+  type AllergyId,
+  type FamilyProfile,
   type Locale,
+  type SupplyItem,
 } from "@/data/nasu-catalog";
 import {
   estimateTokens,
@@ -10,6 +14,7 @@ import {
   LLM_LIMITS,
   type RateLimitBlockReason,
 } from "@/lib/llm-rate-limiter";
+import { getFamilyProfile, getSupplyItems } from "@/lib/store";
 
 export interface ChatTurn {
   role: "user" | "assistant";
@@ -20,6 +25,7 @@ export interface GemmaChatRequest {
   mode: "onsite" | "planner";
   locale: Locale;
   produceSlug?: string;
+  familyId?: string;
   messages: ChatTurn[];
 }
 
@@ -85,10 +91,43 @@ export function resolveModelChain(): { primary: string; secondary: string } {
   return { primary, secondary };
 }
 
+function buildFamilyAndSupplyBrief(
+  family: FamilyProfile,
+  supply: SupplyItem[],
+  locale: Locale
+): string {
+  const allergies = Array.from(
+    new Set(family.members.flatMap((m) => m.allergies))
+  );
+  const memberLines = family.members
+    .slice(0, 6)
+    .map(
+      (m) =>
+        `${m.name}: likes(${m.likes || "any"}), avoid(${m.dislikes || "none"}), allergies(${m.allergies.join(",") || "none"})`
+    )
+    .join("; ");
+
+  const activeSupply = supply
+    .filter((s) => s.stock !== "sold_out")
+    .map(
+      (s) =>
+        `${s.id}(${s.name[locale]}, ${s.sourceName[locale]}, -${s.discountPct}%, ${s.wasteSavedG}g)`
+    )
+    .join("; ");
+
+  return [
+    `FAMILY: ${family.familyName} | BUDGET_MAX: ¥${family.budgetJpy} | ALL_ALLERGIES: ${allergies.join(",") || "none"}`,
+    `MEMBERS: ${memberLines}`,
+    `ACTIVE_SURPLUS_SUPPLY: ${activeSupply || "standard stock"}`,
+  ].join("\n");
+}
+
 function buildSystemPreamble(
   mode: "onsite" | "planner",
   locale: Locale,
-  produceSlug?: string
+  produceSlug?: string,
+  family?: FamilyProfile,
+  supply?: SupplyItem[]
 ): string {
   const langRule =
     locale === "ja"
@@ -103,23 +142,29 @@ function buildSystemPreamble(
       ? `FOCUS PRODUCE: ${produce.name[locale]} (${produce.unit[locale]}, ¥${produce.priceJpy}). Farmer tip: ${produce.producerStory.headline[locale]}.`
       : "";
     return [
-      "You are the Nasu Family Tables on-site cooking helper at Yuai no Mori & Minamigaoka Farm.",
+      "You are Sorotte's on-site cooking helper at local Nasu markets.",
       langRule,
       focus,
-      "Help shoppers cook this Nasu specialty easily for busy families & kids, and suggest 1-2 matching Nasu home meal kits from the catalog.",
+      "Help shoppers cook this specialty easily for busy families & kids, and suggest 1-2 matching home meal kits from the catalog.",
       "At the very end of your reply, if relevant meal kits match, output one tag with exact kit IDs: [[KITS:id1,id2]]",
       catalog,
     ].join("\n");
   }
 
+  const contextBrief =
+    family && supply ? buildFamilyAndSupplyBrief(family, supply, locale) : "";
+
   return [
-    "You are the Nasu Family Tables at-home AI meal kit planner (Yuai no Mori + Minamigaoka Farm).",
+    "You are Sorotte's morning AI dinner planner.",
     langRule,
-    "Ask or use the family's preferences (kid ages, picky eaters, allergies, prep time) and recommend 3 to 4 matching meal kits from MEAL_KITS so the family can launch 1-tap Family Voting Mode.",
-    "Always respect dairy-free or allergy requests strictly using the allergens listed.",
+    "Match ALL family members' likes, avoidances, strict allergies (ALL_ALLERGIES), and BUDGET_MAX with ACTIVE_SURPLUS_SUPPLY to reduce food waste.",
+    "Recommend 3 to 4 matching meal kits from MEAL_KITS, briefly noting which surplus ingredients & food waste (g) they rescue.",
     "At the very end of your reply, output exact matching kit IDs on a single line: [[KITS:id1,id2,id3]]",
+    contextBrief,
     catalog,
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 function extractSuggestedKits(
@@ -237,10 +282,16 @@ async function invokeGemmaOnce(params: {
 
 function buildCatalogFallback(
   req: GemmaChatRequest,
-  lastUserText: string
+  lastUserText: string,
+  family: FamilyProfile,
+  supply: SupplyItem[]
 ): GemmaChatSuccess {
   const lower = lastUserText.toLowerCase();
+  const familyAllergies = new Set<AllergyId>(
+    family.members.flatMap((m) => m.allergies)
+  );
   const wantsDairyFree =
+    familyAllergies.has("dairy") ||
     lower.includes("dairy") ||
     lower.includes("milk-free") ||
     lower.includes("乳") ||
@@ -261,15 +312,32 @@ function buildCatalogFallback(
         reply:
           req.locale === "ja"
             ? `${prod.name.ja}は「${prod.producerStory.headline.ja}」のが特長です。\n\nおすすめ時短メニュー：${topRec.title.ja}（${topRec.minutes}分）\n・コツ：${topRec.kidTip.ja}\n\nご自宅で楽しめる連携ミールキットも下から選べます。`
-            : `${prod.name.en}: ${prod.producerStory.headline.en}.\n\nQuick family tip — ${topRec.title.en} (${topRec.minutes} min):\n• ${topRec.kidTip.en}\n\nYou can also order matching chilled Nasu home meal kits below.`,
+            : `${prod.name.en}: ${prod.producerStory.headline.en}.\n\nQuick family tip — ${topRec.title.en} (${topRec.minutes} min):\n• ${topRec.kidTip.en}\n\nYou can also order matching chilled home meal kits below.`,
         suggestedKitIds: prod.relatedKitIds,
       };
     }
   }
 
-  let matched = wantsDairyFree
-    ? NASU_MEAL_KITS.filter((k) => k.tags.includes("dairy-free"))
-    : [...NASU_MEAL_KITS];
+  const soldOutIds = new Set(
+    supply.filter((s) => s.stock === "sold_out").map((s) => s.id)
+  );
+
+  // Filter out allergen conflicts first, then prioritize in-stock surplus & budget
+  let matched = NASU_MEAL_KITS.filter((k) => {
+    const meta = getKitSupplyMeta(k.id);
+    if (wantsDairyFree && meta.allergenIds.includes("dairy")) return false;
+    return !meta.allergenIds.some((a) => familyAllergies.has(a));
+  });
+
+  if (matched.length === 0) matched = [...NASU_MEAL_KITS];
+
+  const inStockOnly = matched.filter(
+    (k) => !getKitSupplyMeta(k.id).supplyIds.some((sid) => soldOutIds.has(sid))
+  );
+  if (inStockOnly.length >= 2) matched = inStockOnly;
+
+  const withinBudget = matched.filter((k) => k.priceJpy <= family.budgetJpy);
+  if (withinBudget.length >= 2) matched = withinBudget;
 
   if (wantsQuick) {
     const fast = matched.filter((k) => k.prepMinutes <= 20);
@@ -278,19 +346,20 @@ function buildCatalogFallback(
 
   const chosen = matched.slice(0, 4);
   const bullets = chosen
-    .map((k) =>
-      req.locale === "ja"
-        ? `・${k.name.ja}（${k.prepMinutes}分・¥${k.priceJpy.toLocaleString()}）`
-        : `• ${k.name.en} (${k.prepMinutes} min · ¥${k.priceJpy.toLocaleString()})`
-    )
+    .map((k) => {
+      const meta = getKitSupplyMeta(k.id);
+      return req.locale === "ja"
+        ? `・${k.name.ja}（${k.prepMinutes}分・¥${k.priceJpy.toLocaleString()}・ロス削減 ${meta.wasteSavedG}g）`
+        : `• ${k.name.en} (${k.prepMinutes} min · ¥${k.priceJpy.toLocaleString()} · ${meta.wasteSavedG} g saved)`;
+    })
     .join("\n");
 
   return {
     ok: true,
     reply:
       req.locale === "ja"
-        ? `ご希望に合う那須ミールキットを${chosen.length}品選びました：\n${bullets}\n\n下の「家族投票モードを開始」を押すと、LINE共有やQRですぐ投票できます！`
-        : `Here are ${chosen.length} family-friendly Nasu meal kits matching your request:\n${bullets}\n\nTap "Launch family voting mode" below to let kids & family vote in 1 tap!`,
+        ? `${family.familyName}の好み・アレルギー・予算（¥${family.budgetJpy.toLocaleString()}）と本日の余剰食材に合うメニューを${chosen.length}品選びました：\n${bullets}\n\n下の「家族投票モードを開始」を押すと、すぐ投票できます！`
+        : `Matched ${chosen.length} dinners for ${family.familyName} (budget ¥${family.budgetJpy.toLocaleString()}) using today's local surplus:\n${bullets}\n\nTap "Launch family voting mode" below to vote together!`,
     suggestedKitIds: chosen.map((k) => k.id),
   };
 }
@@ -335,7 +404,18 @@ export async function runGuardedGemmaChat(
     });
   }
 
-  const preamble = buildSystemPreamble(req.mode, req.locale, req.produceSlug);
+  const [family, supply] = await Promise.all([
+    getFamilyProfile(req.familyId),
+    getSupplyItems(),
+  ]);
+
+  const preamble = buildSystemPreamble(
+    req.mode,
+    req.locale,
+    req.produceSlug,
+    family,
+    supply
+  );
   const estimatedInputTokens = estimateTokens(
     preamble + "\n" + trimmedHistory.map((m) => m.content).join("\n")
   );
@@ -379,7 +459,7 @@ export async function runGuardedGemmaChat(
   }
 
   // If both Gemma models return transient upstream errors (e.g. 503 high demand),
-  // seamlessly fall back to deterministic Nasu catalog matching so live demos never stall.
+  // seamlessly fall back to allergy- & budget-aware catalog matching so live demos never stall.
   const lastUserText = trimmedHistory[trimmedHistory.length - 1]?.content ?? "";
-  return buildCatalogFallback(req, lastUserText);
+  return buildCatalogFallback(req, lastUserText, family, supply);
 }
