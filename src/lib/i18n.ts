@@ -6,12 +6,12 @@ export function t(text: LocalizedText, locale: Locale): string {
 
 export const UI_COPY = {
   brandTitle: {
-    en: "Nasu Family Tables",
-    ja: "那須の食卓テーブル",
+    en: "Sorotte",
+    ja: "そろって",
   },
   brandSub: {
-    en: "Field record & home meal kits",
-    ja: "現地レシピ案内と家庭ミールキット",
+    en: "Family dinner & surplus meal kits",
+    ja: "家族で決める夕食・ロス削減キット",
   },
   nav: {
     home: { en: "Field map", ja: "産地マップ" },

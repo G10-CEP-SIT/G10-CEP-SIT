@@ -4,28 +4,39 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
-import { Check, Copy, Heart, RefreshCw, Share2, ShoppingBag } from "lucide-react";
-import { getKitById, type NasuMealKit } from "@/data/nasu-catalog";
+import {
+  AlertTriangle,
+  Check,
+  Copy,
+  Heart,
+  Leaf,
+  Lock,
+  RefreshCw,
+  Share2,
+  ShieldCheck,
+} from "lucide-react";
+import {
+  ALLERGY_OPTIONS,
+  DEFAULT_FAMILY_PROFILE,
+  getKitById,
+  getKitSupplyMeta,
+  type AllergyId,
+  type FamilyProfile,
+  type NasuMealKit,
+} from "@/data/nasu-catalog";
 import { useApp } from "@/components/AppProvider";
 import { t, UI_COPY } from "@/lib/i18n";
 import type { VoteRoom } from "@/lib/store";
 
-const VOTER_ROLES = [
-  { id: "Mom", en: "Mom", ja: "ママ" },
-  { id: "Dad", en: "Dad", ja: "パパ" },
-  { id: "Kid 1", en: "Kid 1", ja: "子ども1" },
-  { id: "Kid 2", en: "Kid 2", ja: "子ども2" },
-  { id: "Guest", en: "Guest", ja: "ゲスト" },
-];
-
 export default function FamilyVoteRoomPage() {
   const params = useParams<{ roomId: string }>();
   const router = useRouter();
-  const { locale } = useApp();
+  const { locale, session } = useApp();
 
   const [room, setRoom] = useState<VoteRoom | null>(null);
+  const [family, setFamily] = useState<FamilyProfile>(DEFAULT_FAMILY_PROFILE);
   const [loading, setLoading] = useState(true);
-  const [role, setRole] = useState("Kid 1");
+  const [role, setRole] = useState<string>("Kid 1");
   const [votingKitId, setVotingKitId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
@@ -33,6 +44,26 @@ export default function FamilyVoteRoomPage() {
   useEffect(() => {
     setShareUrl(window.location.href);
   }, []);
+
+  // Load registered family members & allergies
+  useEffect(() => {
+    const query = session?.familyId
+      ? `?familyId=${encodeURIComponent(session.familyId)}`
+      : "";
+    fetch(`/api/family${query}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.ok && d.family) {
+          setFamily(d.family);
+          if (session?.memberName) {
+            setRole(session.memberName);
+          } else if (d.family.members?.[0]?.name) {
+            setRole(d.family.members[0].name);
+          }
+        }
+      })
+      .catch(() => {});
+  }, [session?.familyId, session?.memberName]);
 
   const fetchRoom = useCallback(async () => {
     try {
@@ -72,6 +103,26 @@ export default function FamilyVoteRoomPage() {
     }
   };
 
+  const familyAllergies = useMemo(() => {
+    const set = new Set<AllergyId>();
+    family.members.forEach((m) => m.allergies.forEach((a) => set.add(a)));
+    return set;
+  }, [family]);
+
+  const voterOptions = useMemo(() => {
+    const list = family.members.map((m) => ({
+      id: m.name,
+      label: t(m.roleLabel, locale),
+    }));
+    if (!list.some((v) => v.id === "Guest")) {
+      list.push({
+        id: "Guest",
+        label: locale === "ja" ? "ゲスト" : "Guest",
+      });
+    }
+    return list;
+  }, [family.members, locale]);
+
   const kits: NasuMealKit[] = useMemo(() => {
     if (!room) return [];
     return room.kitIds
@@ -108,8 +159,8 @@ export default function FamilyVoteRoomPage() {
     if (!shareUrl) return "#";
     const text =
       locale === "ja"
-        ? `今週の那須ミールキットを1タップ投票で決めよう！ ${shareUrl}`
-        : `Let's vote on this week's Nasu Family Meal Kit (1 tap)! ${shareUrl}`;
+        ? `Sorotteで今夜の夕食を1タップ投票しよう！ ${shareUrl}`
+        : `Vote on tonight's Sorotte family dinner (1 tap)! ${shareUrl}`;
     return `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(
       shareUrl
     )}&text=${encodeURIComponent(text)}`;
@@ -131,7 +182,7 @@ export default function FamilyVoteRoomPage() {
             {locale === "ja" ? "投票ルームが見つかりません" : "Voting room not found"}
           </h1>
           <Link href="/planner" className="furrow-btn furrow-btn--primary">
-            {locale === "ja" ? "AIプランナーから作成する" : "Create a room in AI Planner"}
+            {locale === "ja" ? "AI献立プランナーへ" : "Create a room in Menu AI"}
           </Link>
         </div>
       </div>
@@ -139,9 +190,9 @@ export default function FamilyVoteRoomPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-8">
-      {/* Header & Role Picker */}
-      <div className="furrow-sheet p-5 sm:p-7 space-y-5">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      {/* Header & Registered Family Voter Chips */}
+      <div className="furrow-sheet p-5 sm:p-7 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -153,7 +204,7 @@ export default function FamilyVoteRoomPage() {
                 {t(UI_COPY.vote.liveSync, locale)}
               </span>
               <span className="furrow-num text-xs text-[var(--color-muted)]">
-                Room: {room.id}
+                {family.familyName} · ¥{family.budgetJpy.toLocaleString()}
               </span>
             </div>
             <h1 className="text-2xl sm:text-4xl mt-3">{room.title}</h1>
@@ -165,20 +216,22 @@ export default function FamilyVoteRoomPage() {
               onClick={() =>
                 router.push(`/checkout?kits=${topKit.id}&room=${room.id}`)
               }
-              className="furrow-btn furrow-btn--primary"
+              className="furrow-btn furrow-btn--primary w-full sm:w-auto"
             >
-              <ShoppingBag className="w-4 h-4" />
-              {t(UI_COPY.vote.orderWinner, locale)}
+              <Lock className="w-4 h-4" />
+              {locale === "ja"
+                ? "1位の夕食でロッカー予約 →"
+                : "Confirm winner → Pick locker"}
             </button>
           )}
         </div>
 
-        {/* Zero-Login Family Role Selector */}
-        <div className="pt-4 border-t border-[var(--color-rule)] flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-[var(--color-muted)] mr-1">
+        {/* Dynamic Registered Family Member Selector */}
+        <div className="pt-3 border-t border-[var(--color-rule)] flex flex-wrap items-center gap-2">
+          <span className="text-xs sm:text-sm font-medium text-[var(--color-muted)] mr-1">
             {t(UI_COPY.vote.pickRole, locale)}
           </span>
-          {VOTER_ROLES.map((r) => {
+          {voterOptions.map((r) => {
             const active = role === r.id;
             return (
               <button
@@ -191,7 +244,7 @@ export default function FamilyVoteRoomPage() {
                     : "bg-[var(--color-paper)] text-[var(--color-ink)] border-[var(--color-rule)] hover:border-[var(--color-ink)]"
                 }`}
               >
-                {locale === "ja" ? r.ja : r.en}
+                {r.label}
               </button>
             );
           })}
@@ -208,6 +261,12 @@ export default function FamilyVoteRoomPage() {
               totalVotes > 0 ? Math.round((votes.length / totalVotes) * 100) : 0;
             const isLeader = idx === 0 && votes.length > 0;
 
+            const meta = getKitSupplyMeta(kit.id);
+            const conflicts = meta.allergenIds.filter((a) =>
+              familyAllergies.has(a)
+            );
+            const underBudget = kit.priceJpy <= family.budgetJpy;
+
             return (
               <article
                 key={kit.id}
@@ -218,7 +277,8 @@ export default function FamilyVoteRoomPage() {
                 <div>
                   <div className="px-4 py-2.5 bg-[var(--color-ink)] text-[var(--color-paper-2)] flex items-center justify-between">
                     <span className="furrow-num text-xs">
-                      {kit.code} · {kit.prepMinutes} min · ¥{kit.priceJpy.toLocaleString()}
+                      {kit.prepMinutes} min · ¥{kit.priceJpy.toLocaleString()}
+                      {underBudget ? "" : " (over)"}
                     </span>
                     {isLeader && (
                       <span className="furrow-chip furrow-chip--accent !py-0.5 text-xs">
@@ -234,6 +294,30 @@ export default function FamilyVoteRoomPage() {
                   />
 
                   <div className="p-4 space-y-3 bg-[var(--color-sheet)]">
+                    <div className="flex flex-wrap gap-1.5">
+                      <span className="furrow-chip furrow-chip--green !py-0.5 text-[11px]">
+                        <Leaf className="w-3 h-3" />
+                        {meta.wasteSavedG} g {locale === "ja" ? "ロス削減" : "saved"}
+                      </span>
+
+                      {conflicts.length === 0 ? (
+                        <span className="furrow-chip furrow-chip--green !py-0.5 text-[11px]">
+                          <ShieldCheck className="w-3 h-3" />
+                          {locale === "ja" ? "家族アレルギーOK" : "Allergy-safe"}
+                        </span>
+                      ) : (
+                        <span className="furrow-chip furrow-chip--soft !py-0.5 text-[11px]">
+                          <AlertTriangle className="w-3 h-3" />
+                          {conflicts
+                            .map((c) => {
+                              const opt = ALLERGY_OPTIONS.find((o) => o.id === c);
+                              return opt ? t(opt.label, locale) : c;
+                            })
+                            .join(", ")}
+                        </span>
+                      )}
+                    </div>
+
                     <h2 className="text-lg leading-snug">{t(kit.name, locale)}</h2>
                     <p className="text-xs text-[var(--color-muted)]">
                       {t(kit.shortPitch, locale)}
@@ -280,7 +364,7 @@ export default function FamilyVoteRoomPage() {
                     href={`/checkout?kits=${kit.id}&room=${room.id}`}
                     className="furrow-btn furrow-btn--sm !min-h-[48px]"
                   >
-                    {locale === "ja" ? "注文" : "Order"}
+                    {locale === "ja" ? "ロッカー" : "Locker"}
                   </Link>
                 </div>
               </article>
@@ -304,7 +388,7 @@ export default function FamilyVoteRoomPage() {
               {shareUrl && (
                 <QRCodeSVG
                   value={shareUrl}
-                  size={172}
+                  size={168}
                   bgColor="#fdfcf9"
                   fgColor="#26221e"
                   level="M"
@@ -314,8 +398,8 @@ export default function FamilyVoteRoomPage() {
 
             <p className="text-xs text-[var(--color-ink-2)]">
               {locale === "ja"
-                ? "家族のスマホや会場の審査員がこのQRを読み取ると、ログイン不要で1タップ投票でき、結果がリアルタイムに反映されます。"
-                : "Scan from any phone to join this room with zero login—every 1-tap vote syncs live across screens."}
+                ? "家族がスマホで読み取るとログイン不要ですぐ1タップ投票できます。"
+                : "Family members scan this QR on any phone to vote in 1 tap—every vote syncs live."}
             </p>
 
             <div className="w-full space-y-2.5">

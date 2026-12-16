@@ -48,7 +48,7 @@ export function SiteHeader() {
               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[var(--color-accent)] text-[var(--color-ink)] border border-[var(--color-ink)] furrow-num text-xs font-medium"
               aria-hidden="true"
             >
-              NS
+              SR
             </span>
             <span className="truncate">
               <span className="furrow-display text-lg sm:text-xl block leading-none">
