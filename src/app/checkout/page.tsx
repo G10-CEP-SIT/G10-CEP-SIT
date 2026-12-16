@@ -506,7 +506,7 @@ function CheckoutInner() {
             </span>
           </div>
 
-          <div className="furrow-notebook p-5 space-y-4">
+          <div className="p-5 space-y-4 bg-[var(--color-sheet)]">
             <div className="furrow-ruled">
               {chosenKits.map((k) => {
                 const sources = getKitSuppliers(k.id).map((s) =>

@@ -11,9 +11,11 @@ import {
   Copy,
   Heart,
   Leaf,
+  Plus,
   RefreshCw,
   Share2,
   ShieldCheck,
+  X,
 } from "lucide-react";
 import {
   ALLERGY_OPTIONS,
@@ -39,6 +41,7 @@ export default function FamilyVoteRoomPage() {
   const [role, setRole] = useState<string>("Kid 1");
   const [votingKitId, setVotingKitId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
 
   useEffect(() => {
@@ -191,7 +194,7 @@ export default function FamilyVoteRoomPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-      {/* Header & Registered Family Voter Chips */}
+      {/* Header, Top Invite Family (+ Add), & Registered Family Voter Chips */}
       <div className="furrow-sheet p-5 sm:p-7 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -210,11 +213,69 @@ export default function FamilyVoteRoomPage() {
             <h1 className="text-2xl sm:text-4xl mt-3">{room.title}</h1>
             <p className="text-xs sm:text-sm text-[var(--color-muted)] mt-1">
               {locale === "ja"
-                ? "家族メンバーを選んで料理に投票し、ページ下部から Step 3（受取・配送選択）へ進みます。"
-                : "Select a family member below to vote on dinner, then confirm your choice at the bottom of the page."}
+                ? "家族メンバーを選んで料理に投票し、ページ下部のボタンで献立を確定します。"
+                : "Select a family member below to vote on dinner, then confirm at the bottom."}
             </p>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setInviteOpen((v) => !v)}
+            className="furrow-btn furrow-btn--sm shrink-0"
+          >
+            {inviteOpen ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            {locale === "ja" ? "家族を招待 (+追加)" : "Invite family (+ Add)"}
+          </button>
         </div>
+
+        {/* Collapsible Top Invite Panel (QR + Share to LINE + Copy link) */}
+        {inviteOpen && (
+          <div className="p-4 rounded-[10px] border border-[var(--color-ink)] bg-[var(--color-paper)] flex flex-col sm:flex-row items-center gap-4">
+            <div className="bg-[var(--color-sheet)] p-2.5 rounded-[8px] border border-[var(--color-ink)] shrink-0">
+              {shareUrl && (
+                <QRCodeSVG
+                  value={shareUrl}
+                  size={104}
+                  bgColor="#fdfcf9"
+                  fgColor="#26221e"
+                  level="M"
+                />
+              )}
+            </div>
+            <div className="space-y-2.5 flex-1 min-w-0 text-center sm:text-left">
+              <div className="text-xs font-medium text-[var(--color-ink)]">
+                {t(UI_COPY.vote.shareTitle, locale)} ·{" "}
+                <span className="furrow-num text-[var(--color-muted)]">
+                  {totalVotes} {t(UI_COPY.vote.votesUnit, locale)}
+                </span>
+              </div>
+              <p className="text-xs text-[var(--color-muted)]">
+                {locale === "ja"
+                  ? "家族がスマホで読み取るとログイン不要ですぐ1タップ投票できます。"
+                  : "Family members scan this QR on any phone to vote in 1 tap—every vote syncs live."}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={lineShareHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="furrow-btn furrow-btn--primary furrow-btn--sm flex-1 sm:flex-none"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  {t(UI_COPY.vote.shareLine, locale)}
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="furrow-btn furrow-btn--sm flex-1 sm:flex-none"
+                >
+                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copied ? t(UI_COPY.vote.copied, locale) : t(UI_COPY.vote.copyLink, locale)}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Dynamic Registered Family Member Selector */}
         <div className="pt-3 border-t border-[var(--color-rule)] flex flex-wrap items-center gap-2">
@@ -241,184 +302,126 @@ export default function FamilyVoteRoomPage() {
         </div>
       </div>
 
-      {/* Main Split: Visual Dish Voting Grid + Invite / Live QR Panel */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {rankedKits.map((kit, idx) => {
-            const votes = room.votes[kit.id] ?? [];
-            const myVoted = votes.some((v) => v.role === role);
-            const pct =
-              totalVotes > 0 ? Math.round((votes.length / totalVotes) * 100) : 0;
-            const isLeader = idx === 0 && votes.length > 0;
+      {/* 2-Column Visual Dish Voting Grid */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 items-stretch">
+        {rankedKits.map((kit, idx) => {
+          const votes = room.votes[kit.id] ?? [];
+          const myVoted = votes.some((v) => v.role === role);
+          const pct =
+            totalVotes > 0 ? Math.round((votes.length / totalVotes) * 100) : 0;
+          const isLeader = idx === 0 && votes.length > 0;
 
-            const meta = getKitSupplyMeta(kit.id);
-            const conflicts = meta.allergenIds.filter((a) =>
-              familyAllergies.has(a)
-            );
-            const underBudget = kit.priceJpy <= family.budgetJpy;
+          const meta = getKitSupplyMeta(kit.id);
+          const conflicts = meta.allergenIds.filter((a) =>
+            familyAllergies.has(a)
+          );
+          const underBudget = kit.priceJpy <= family.budgetJpy;
 
-            return (
-              <article
-                key={kit.id}
-                className={`furrow-entry flex flex-col justify-between transition-transform ${
-                  isLeader ? "ring-2 ring-[var(--color-accent)]" : ""
-                }`}
-              >
-                <div>
-                  <div className="px-4 py-2.5 bg-[var(--color-ink)] text-[var(--color-paper-2)] flex items-center justify-between">
-                    <span className="furrow-num text-xs">
-                      {kit.prepMinutes} min · ¥{kit.priceJpy.toLocaleString()}
-                      {underBudget ? "" : " (over)"}
+          return (
+            <article
+              key={kit.id}
+              className={`furrow-entry flex flex-col justify-between transition-transform ${
+                isLeader ? "ring-2 ring-[var(--color-accent)]" : ""
+              }`}
+            >
+              <div>
+                <div className="px-2.5 sm:px-4 py-2 bg-[var(--color-ink)] text-[var(--color-paper-2)] flex items-center justify-between gap-1">
+                  <span className="furrow-num text-[11px] sm:text-xs truncate">
+                    {kit.prepMinutes}m · ¥{kit.priceJpy.toLocaleString()}
+                    {underBudget ? "" : " (over)"}
+                  </span>
+                  {isLeader && (
+                    <span className="furrow-chip furrow-chip--accent !py-0 !px-1.5 text-[10px] sm:text-xs shrink-0">
+                      {locale === "ja" ? "1位" : "1st"}
                     </span>
-                    {isLeader && (
-                      <span className="furrow-chip furrow-chip--accent !py-0.5 text-xs">
-                        {locale === "ja" ? "現在1位" : "Leading"}
+                  )}
+                </div>
+
+                <img
+                  src={kit.image}
+                  alt={t(kit.name, locale)}
+                  className="w-full h-28 sm:h-40 object-cover border-b border-[var(--color-rule)]"
+                />
+
+                <div className="p-2.5 sm:p-4 space-y-2 sm:space-y-3 bg-[var(--color-sheet)]">
+                  <div className="flex flex-wrap gap-1">
+                    <span className="furrow-chip furrow-chip--green !py-0 !px-1.5 text-[10px] sm:text-[11px]">
+                      <Leaf className="w-3 h-3" />
+                      {meta.wasteSavedG}g
+                    </span>
+
+                    {conflicts.length === 0 ? (
+                      <span className="furrow-chip furrow-chip--green !py-0 !px-1.5 text-[10px] sm:text-[11px]">
+                        <ShieldCheck className="w-3 h-3" />
+                        {locale === "ja" ? "OK" : "Safe"}
+                      </span>
+                    ) : (
+                      <span className="furrow-chip furrow-chip--soft !py-0 !px-1.5 text-[10px] sm:text-[11px]">
+                        <AlertTriangle className="w-3 h-3" />
+                        {conflicts
+                          .map((c) => {
+                            const opt = ALLERGY_OPTIONS.find((o) => o.id === c);
+                            return opt ? t(opt.label, locale) : c;
+                          })
+                          .join(", ")}
                       </span>
                     )}
                   </div>
 
-                  <img
-                    src={kit.image}
-                    alt={t(kit.name, locale)}
-                    className="w-full h-40 object-cover border-b border-[var(--color-rule)]"
-                  />
+                  <h2 className="text-sm sm:text-lg leading-snug line-clamp-2">
+                    {t(kit.name, locale)}
+                  </h2>
+                  <p className="hidden sm:block text-xs text-[var(--color-muted)]">
+                    {t(kit.shortPitch, locale)}
+                  </p>
 
-                  <div className="p-4 space-y-3 bg-[var(--color-sheet)]">
-                    <div className="flex flex-wrap gap-1.5">
-                      <span className="furrow-chip furrow-chip--green !py-0.5 text-[11px]">
-                        <Leaf className="w-3 h-3" />
-                        {meta.wasteSavedG} g {locale === "ja" ? "ロス削減" : "saved"}
+                  {/* Live vote progress bar */}
+                  <div className="space-y-1 pt-0.5">
+                    <div className="flex items-center justify-between text-[11px] sm:text-xs gap-1">
+                      <span className="furrow-num font-medium text-[var(--color-ink)] shrink-0">
+                        {votes.length} {t(UI_COPY.vote.votesUnit, locale)} ({pct}%)
                       </span>
-
-                      {conflicts.length === 0 ? (
-                        <span className="furrow-chip furrow-chip--green !py-0.5 text-[11px]">
-                          <ShieldCheck className="w-3 h-3" />
-                          {locale === "ja" ? "家族アレルギーOK" : "Allergy-safe"}
-                        </span>
-                      ) : (
-                        <span className="furrow-chip furrow-chip--soft !py-0.5 text-[11px]">
-                          <AlertTriangle className="w-3 h-3" />
-                          {conflicts
-                            .map((c) => {
-                              const opt = ALLERGY_OPTIONS.find((o) => o.id === c);
-                              return opt ? t(opt.label, locale) : c;
-                            })
-                            .join(", ")}
-                        </span>
-                      )}
+                      <span className="text-[var(--color-muted)] truncate">
+                        {votes.map((v) => v.role).join(", ") ||
+                          (locale === "ja" ? "0票" : "—")}
+                      </span>
                     </div>
-
-                    <h2 className="text-lg leading-snug">{t(kit.name, locale)}</h2>
-                    <p className="text-xs text-[var(--color-muted)]">
-                      {t(kit.shortPitch, locale)}
-                    </p>
-
-                    {/* Live vote progress bar */}
-                    <div className="space-y-1.5 pt-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="furrow-num font-medium text-[var(--color-ink)]">
-                          {votes.length} {t(UI_COPY.vote.votesUnit, locale)} ({pct}%)
-                        </span>
-                        <span className="text-[var(--color-muted)] truncate max-w-[60%]">
-                          {votes.map((v) => v.role).join(", ") ||
-                            (locale === "ja" ? "まだ投票なし" : "No votes yet")}
-                        </span>
-                      </div>
-                      <div className="h-2.5 w-full rounded-[4px] bg-[var(--color-paper-3)] border border-[var(--color-rule)] overflow-hidden">
-                        <div
-                          className="h-full bg-[var(--color-accent)] transition-all duration-300"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
+                    <div className="h-2 w-full rounded-[4px] bg-[var(--color-paper-3)] border border-[var(--color-rule)] overflow-hidden">
+                      <div
+                        className="h-full bg-[var(--color-accent)] transition-all duration-300"
+                        style={{ width: `${pct}%` }}
+                      />
                     </div>
                   </div>
                 </div>
+              </div>
 
-                <div className="p-3.5 bg-[var(--color-paper-2)] border-t border-[var(--color-ink)] flex gap-2">
-                  <button
-                    type="button"
-                    disabled={votingKitId === kit.id}
-                    onClick={() => handleVote(kit.id)}
-                    className={`furrow-btn flex-1 ${
-                      myVoted ? "furrow-btn--primary" : ""
-                    }`}
-                  >
-                    <Heart
-                      className={`w-4 h-4 ${myVoted ? "fill-current" : ""}`}
-                    />
-                    {myVoted
-                      ? t(UI_COPY.vote.voted, locale)
-                      : t(UI_COPY.vote.tapToVote, locale)}
-                  </button>
-                  <Link
-                    href={`/checkout?kits=${kit.id}&room=${room.id}`}
-                    className="furrow-btn furrow-btn--sm !min-h-[48px]"
-                  >
-                    {locale === "ja" ? "選ぶ" : "Order"}
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-
-        {/* Right Sticky Panel: Live QR + Share to LINE */}
-        <aside className="lg:col-span-4 furrow-entry lg:sticky lg:top-24">
-          <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3 flex items-center justify-between">
-            <span className="text-sm font-medium">
-              {t(UI_COPY.vote.shareTitle, locale)}
-            </span>
-            <span className="furrow-num text-xs">
-              {totalVotes} {t(UI_COPY.vote.votesUnit, locale)}
-            </span>
-          </div>
-
-          <div className="furrow-notebook p-5 flex flex-col items-center text-center gap-4">
-            <div className="bg-[var(--color-sheet)] p-4 rounded-[10px] border border-[var(--color-ink)]">
-              {shareUrl && (
-                <QRCodeSVG
-                  value={shareUrl}
-                  size={168}
-                  bgColor="#fdfcf9"
-                  fgColor="#26221e"
-                  level="M"
-                />
-              )}
-            </div>
-
-            <p className="text-xs text-[var(--color-ink-2)]">
-              {locale === "ja"
-                ? "家族がスマホで読み取るとログイン不要ですぐ1タップ投票できます。"
-                : "Family members scan this QR on any phone to vote in 1 tap—every vote syncs live."}
-            </p>
-
-            <div className="w-full space-y-2.5">
-              <a
-                href={lineShareHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="furrow-btn furrow-btn--primary w-full"
-              >
-                <Share2 className="w-4 h-4" />
-                {t(UI_COPY.vote.shareLine, locale)}
-              </a>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="furrow-btn w-full"
-              >
-                {copied ? (
-                  <Check className="w-4 h-4" />
-                ) : (
-                  <Copy className="w-4 h-4" />
-                )}
-                {copied
-                  ? t(UI_COPY.vote.copied, locale)
-                  : t(UI_COPY.vote.copyLink, locale)}
-              </button>
-            </div>
-          </div>
-        </aside>
+              <div className="p-2 sm:p-3.5 bg-[var(--color-paper-2)] border-t border-[var(--color-ink)] flex flex-col sm:flex-row gap-1.5 sm:gap-2">
+                <button
+                  type="button"
+                  disabled={votingKitId === kit.id}
+                  onClick={() => handleVote(kit.id)}
+                  className={`furrow-btn furrow-btn--sm flex-1 !min-h-[40px] sm:!min-h-[48px] text-xs sm:text-sm ${
+                    myVoted ? "furrow-btn--primary" : ""
+                  }`}
+                >
+                  <Heart
+                    className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${myVoted ? "fill-current" : ""}`}
+                  />
+                  {myVoted
+                    ? t(UI_COPY.vote.voted, locale)
+                    : t(UI_COPY.vote.tapToVote, locale)}
+                </button>
+                <Link
+                  href={`/checkout?kits=${kit.id}&room=${room.id}`}
+                  className="furrow-btn furrow-btn--sm !min-h-[36px] sm:!min-h-[48px] text-xs"
+                >
+                  {locale === "ja" ? "選ぶ" : "Order"}
+                </Link>
+              </div>
+            </article>
+          );
+        })}
       </div>
 
       {/* Bottom Next-Step CTA (after family decides tonight's meal) */}
@@ -462,9 +465,7 @@ export default function FamilyVoteRoomPage() {
               className="furrow-btn furrow-btn--primary w-full sm:w-auto shrink-0"
             >
               <ArrowRight className="w-4 h-4" />
-              {locale === "ja"
-                ? "この献立で受取・配送を選ぶ →"
-                : "Confirm dinner → Choose delivery or pickup"}
+              {locale === "ja" ? "献立を確定" : "Confirm dinner"}
             </button>
           </div>
         </section>

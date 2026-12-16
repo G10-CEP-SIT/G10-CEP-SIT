@@ -219,13 +219,6 @@ export default function FamilyPage() {
             ? "毎朝のAI献立提案は、登録された全員の好み・アレルギー・予算上限と当日の食材在庫をもとにメニューを提案します。"
             : "Morning AI suggestions automatically combine every member's tastes, allergies, and your dinner budget with today's surplus supply."}
         </p>
-
-        <Link href="/planner" className="furrow-btn furrow-btn--primary w-full sm:w-auto">
-          <Sparkles className="w-4 h-4" />
-          {locale === "ja"
-            ? "この家族条件でAI献立を見る"
-            : "See today's AI dinner suggestions"}
-        </Link>
       </div>
 
       {/* Budget & Invite Split */}
@@ -559,6 +552,21 @@ export default function FamilyPage() {
           ))}
         </div>
       </section>
+
+      {/* Bottom Primary CTA: AI Dinner Suggestions */}
+      <div className="furrow-sheet p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p className="text-xs sm:text-sm text-[var(--color-muted)]">
+          {locale === "ja"
+            ? "登録した好み・アレルギー・予算をもとに、AIが今日の献立を提案します。"
+            : "Ready? Generate today's dinner options matched to your family."}
+        </p>
+        <Link href="/planner" className="furrow-btn furrow-btn--primary w-full sm:w-auto shrink-0">
+          <Sparkles className="w-4 h-4" />
+          {locale === "ja"
+            ? "この家族条件でAI献立を見る"
+            : "See today's AI dinner suggestions"}
+        </Link>
+      </div>
     </div>
   );
 }
