@@ -114,7 +114,7 @@ function createInitialState(): AppState {
     rooms: {
       [demoRoomId]: {
         id: demoRoomId,
-        title: "This Week's Nasu Family Table / 今週の那須ファミリー献立",
+        title: "This Week's Omiya Family Table / 今週の大宮ファミリー献立",
         locale: "en",
         kitIds: [
           "leek-milk-gratin",
@@ -506,7 +506,7 @@ export async function createMealKitOrder(input: {
   );
 
   state.orderSeq += 1;
-  const orderCode = `NASU-${String(state.orderSeq).padStart(4, "0")}`;
+  const orderCode = `OMY-${String(state.orderSeq).padStart(4, "0")}`;
   const now = new Date().toISOString();
 
   const destinationEn = locker
@@ -673,7 +673,7 @@ export async function updateOrderStatus(
     orderCode: order.orderCode,
     titleEn: `${order.orderCode} · ${statusLabelEn}`,
     titleJa: `${order.orderCode}・${statusLabelJa}`,
-    bodyEn: `${order.customerName}'s Nasu meal kit moved to: ${statusLabelEn}.`,
+    bodyEn: `${order.customerName}'s Omiya meal kit moved to: ${statusLabelEn}.`,
     bodyJa: `${order.customerName}様のキットが「${statusLabelJa}」に更新されました。`,
     farms: [],
     read: false,

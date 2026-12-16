@@ -70,8 +70,8 @@ function CheckoutInner() {
     EVENING_LOCKER_SLOTS[0]
   );
   const [address, setAddress] = useState("Fukasaku 307, Minuma-ku, Saitama");
-  const [deliveryInstruction, setDeliveryInstruction] = useState<string>(
-    DELIVERY_INSTRUCTIONS[0].en
+  const [deliveryInstructionId, setDeliveryInstructionId] = useState<string>(
+    DELIVERY_INSTRUCTIONS[0].id
   );
   const [familyNote, setFamilyNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -146,7 +146,11 @@ function CheckoutInner() {
           fulfillmentType: fulfillmentMode,
           address: fulfillmentMode === "delivery" ? address : undefined,
           deliveryInstruction:
-            fulfillmentMode === "delivery" ? deliveryInstruction : undefined,
+            fulfillmentMode === "delivery"
+              ? DELIVERY_INSTRUCTIONS.find(
+                  (i) => i.id === deliveryInstructionId
+                )?.[locale] ?? DELIVERY_INSTRUCTIONS[0][locale]
+              : undefined,
           lockerId: fulfillmentMode === "locker" ? selectedLockerId : undefined,
           takeawayCounterId:
             fulfillmentMode === "takeaway" ? selectedCounterId : undefined,
@@ -298,11 +302,11 @@ function CheckoutInner() {
                     </label>
                     <select
                       id="del-inst"
-                      value={deliveryInstruction}
-                      onChange={(e) => setDeliveryInstruction(e.target.value)}
+                      value={deliveryInstructionId}
+                      onChange={(e) => setDeliveryInstructionId(e.target.value)}
                     >
                       {DELIVERY_INSTRUCTIONS.map((inst) => (
-                        <option key={inst.id} value={inst[locale]}>
+                        <option key={inst.id} value={inst.id}>
                           {inst[locale]}
                         </option>
                       ))}
