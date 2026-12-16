@@ -15,8 +15,11 @@ const orderSchema = z.object({
   deliveryDate: z.string().min(4).max(32),
   deliverySlot: z.string().min(2).max(40),
   fulfillmentType: z.enum(["delivery", "locker", "takeaway"]).optional(),
+  fulfillmentMethod: z.enum(["delivery", "locker", "takeaway"]).optional(),
   address: z.string().max(200).optional(),
+  deliveryInstruction: z.string().max(120).optional(),
   lockerId: z.string().max(64).optional(),
+  takeawayCounterId: z.string().max(64).optional(),
   supermarketId: z.string().max(64).optional(),
 });
 

@@ -5,9 +5,9 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { MobileNav } from "@/components/MobileNav";
 
 export const metadata: Metadata = {
-  title: "Sorotte · Family Dinner Co-Decision & Surplus Meal Kits",
+  title: "Sorotte (そろって) · SIT Omiya B2B2C Ready-to-Cook Mockup",
   description:
-    "Choose dinner together with morning AI, rescue local farm & supermarket surplus, and pick up same-day chilled meal kits from evening lockers.",
+    "Choose dinner together with morning AI, rescue near-expiry supermarket/konbini & Minuma surplus around SIT Omiya Campus, and choose locker pickup, delivery, or supplier take-away.",
 };
 
 export default function RootLayout({
@@ -16,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -39,7 +39,7 @@ export default function RootLayout({
                 <span className="font-medium text-[var(--color-ink)]">
                   Sorotte (そろって) · CEP@SIT Group 10
                 </span>{" "}
-                — Family Dinner Co-Decision &amp; Surplus Meal Kits
+                — SIT Omiya Campus Pilot (Minuma-ku, Saitama · Higashi-Omiya)
               </div>
               <div className="text-xs">
                 Family Co-Decision · Surplus Matching · Evening Refrigerated Lockers

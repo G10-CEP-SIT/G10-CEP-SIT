@@ -16,13 +16,15 @@ import {
 } from "lucide-react";
 import {
   calcFulfillmentFeeJpy,
+  DELIVERY_INSTRUCTIONS,
   EVENING_LOCKER_SLOTS,
   FULFILLMENT_MODES,
   getKitSuppliers,
   getKitSupplyMeta,
   LOCKER_LOCATIONS,
   NASU_MEAL_KITS,
-  SUPERMARKET_COUNTERS,
+  TAKEAWAY_COUNTERS,
+  TAKEAWAY_SLOTS,
   type FulfillmentType,
 } from "@/data/nasu-catalog";
 import { useApp } from "@/components/AppProvider";
@@ -53,13 +55,13 @@ function CheckoutInner() {
   const [selectedIds, setSelectedIds] = useState<string[]>(initialKits);
   const [fulfillmentMode, setFulfillmentMode] =
     useState<FulfillmentType>("delivery");
-  const [selectedSupermarketId, setSelectedSupermarketId] = useState(
-    SUPERMARKET_COUNTERS[0].id
-  );
   const [selectedLockerId, setSelectedLockerId] = useState<string>(
     LOCKER_LOCATIONS[0].id
   );
-  const [customerName, setCustomerName] = useState("Tanaka Family / 田中ファミリー");
+  const [selectedCounterId, setSelectedCounterId] = useState<string>(
+    TAKEAWAY_COUNTERS[0].id
+  );
+  const [customerName, setCustomerName] = useState("Sato Family / 佐藤ファミリー");
   const [familyBudget, setFamilyBudget] = useState<number | null>(null);
   const [deliveryDate, setDeliveryDate] = useState(() =>
     new Date().toLocaleDateString("en-CA")
@@ -67,7 +69,10 @@ function CheckoutInner() {
   const [deliverySlot, setDeliverySlot] = useState<string>(
     EVENING_LOCKER_SLOTS[0]
   );
-  const [address, setAddress] = useState("Setagaya-ku, Tokyo 154-0004");
+  const [address, setAddress] = useState("Fukasaku 307, Minuma-ku, Saitama");
+  const [deliveryInstruction, setDeliveryInstruction] = useState<string>(
+    DELIVERY_INSTRUCTIONS[0].en
+  );
   const [familyNote, setFamilyNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,8 +91,17 @@ function CheckoutInner() {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [session?.familyId]);
+
+  const switchMode = (mode: FulfillmentType) => {
+    setFulfillmentMode(mode);
+    const nextSlots =
+      mode === "takeaway" ? TAKEAWAY_SLOTS : EVENING_LOCKER_SLOTS;
+    if (!(nextSlots as readonly string[]).includes(deliverySlot)) {
+      setDeliverySlot(nextSlots[0]);
+    }
+  };
 
   const chosenKits = useMemo(
     () =>
@@ -131,9 +145,11 @@ function CheckoutInner() {
           deliverySlot,
           fulfillmentType: fulfillmentMode,
           address: fulfillmentMode === "delivery" ? address : undefined,
+          deliveryInstruction:
+            fulfillmentMode === "delivery" ? deliveryInstruction : undefined,
           lockerId: fulfillmentMode === "locker" ? selectedLockerId : undefined,
-          supermarketId:
-            fulfillmentMode === "takeaway" ? selectedSupermarketId : undefined,
+          takeawayCounterId:
+            fulfillmentMode === "takeaway" ? selectedCounterId : undefined,
         }),
       });
       const data = await res.json();
@@ -153,39 +169,42 @@ function CheckoutInner() {
   const activeMode =
     FULFILLMENT_MODES.find((m) => m.id === fulfillmentMode) ??
     FULFILLMENT_MODES[0];
+
   const pickupCards =
     fulfillmentMode === "locker"
       ? LOCKER_LOCATIONS.map((loc) => ({
-          id: loc.id,
-          icon: loc.type === "station" ? TrainFront : Store,
-          badgeClass: "furrow-chip--green",
-          badgeText:
-            loc.type === "station"
-              ? locale === "ja"
-                ? "駅ロッカー"
-                : "Train station"
-              : locale === "ja"
-              ? "スーパーロッカー"
-              : "Market locker",
-          metaText: `${loc.hours} · ${loc.availableLockers} ${
-            locale === "ja" ? "枠空き" : "open"
+        id: loc.id,
+        icon: loc.type === "station" ? TrainFront : Store,
+        badgeClass: "furrow-chip--green",
+        badgeText:
+          loc.type === "station"
+            ? locale === "ja"
+              ? "駅ロッカー"
+              : "Train station"
+            : locale === "ja"
+              ? "店舗・大学ロッカー"
+              : "Market / Campus locker",
+        metaText: `${loc.hours} · ${loc.availableLockers} ${locale === "ja" ? "枠空き" : "open"
           }`,
-          name: t(loc.name, locale),
-          area: t(loc.area, locale),
-        }))
-      : SUPERMARKET_COUNTERS.map((sm) => ({
-          id: sm.id,
-          icon: Store,
-          badgeClass: "furrow-chip--soft",
-          badgeText: t(sm.surplusPartnerTag, locale),
-          metaText: sm.hours,
-          name: t(sm.name, locale),
-          area: t(sm.area, locale),
-        }));
+        name: t(loc.name, locale),
+        area: t(loc.area, locale),
+      }))
+      : TAKEAWAY_COUNTERS.map((ctr) => ({
+        id: ctr.id,
+        icon: Store,
+        badgeClass: "furrow-chip--soft",
+        badgeText: locale === "ja" ? "提携カウンター" : "Partner counter",
+        metaText: ctr.hours,
+        name: t(ctr.name, locale),
+        area: t(ctr.area, locale),
+      }));
+
   const selectedPickupId =
-    fulfillmentMode === "locker" ? selectedLockerId : selectedSupermarketId;
+    fulfillmentMode === "locker" ? selectedLockerId : selectedCounterId;
   const setSelectedPickupId =
-    fulfillmentMode === "locker" ? setSelectedLockerId : setSelectedSupermarketId;
+    fulfillmentMode === "locker" ? setSelectedLockerId : setSelectedCounterId;
+  const activeSlots =
+    fulfillmentMode === "takeaway" ? TAKEAWAY_SLOTS : EVENING_LOCKER_SLOTS;
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-10 space-y-6">
@@ -219,7 +238,7 @@ function CheckoutInner() {
         className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
       >
         <div className="lg:col-span-7 space-y-6">
-          {/* 1. Fulfillment Mode Toggle (Exact order: Delivery -> Locker -> Supermarket Take-away) */}
+          {/* 1. Fulfillment Mode Selector (Exact order: Delivery -> Locker -> Supermarket Take-away) */}
           <div className="furrow-entry">
             <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3 text-sm font-medium">
               {locale === "ja"
@@ -235,17 +254,16 @@ function CheckoutInner() {
                     m.id === "delivery"
                       ? Truck
                       : m.id === "locker"
-                      ? Lock
-                      : Store;
+                        ? Lock
+                        : Store;
                   return (
                     <button
                       key={m.id}
                       type="button"
                       data-testid={`fulfillment-${m.id}`}
-                      onClick={() => setFulfillmentMode(m.id)}
-                      className={`furrow-btn flex-col !items-start !text-left !h-auto py-3 px-3.5 ${
-                        active ? "furrow-btn--primary" : ""
-                      }`}
+                      onClick={() => switchMode(m.id)}
+                      className={`furrow-btn flex-col !items-start !text-left !h-auto py-3 px-3.5 ${active ? "furrow-btn--primary" : ""
+                        }`}
                     >
                       <span className="flex items-center gap-1.5 text-sm font-medium">
                         <Icon className="w-4 h-4 shrink-0" />
@@ -274,17 +292,33 @@ function CheckoutInner() {
                       onChange={(e) => setAddress(e.target.value)}
                     />
                   </div>
+                  <div className="furrow-field">
+                    <label htmlFor="del-inst">
+                      {locale === "ja" ? "受取方法・配達メモ" : "Delivery preference"}
+                    </label>
+                    <select
+                      id="del-inst"
+                      value={deliveryInstruction}
+                      onChange={(e) => setDeliveryInstruction(e.target.value)}
+                    >
+                      {DELIVERY_INSTRUCTIONS.map((inst) => (
+                        <option key={inst.id} value={inst[locale]}>
+                          {inst[locale]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               ) : (
                 <div className="space-y-3 pt-2">
                   <div className="text-xs font-medium text-[var(--color-muted)]">
                     {fulfillmentMode === "locker"
                       ? locale === "ja"
-                        ? "最寄りの駅・スーパー冷蔵ロッカーを選択"
-                        : "Select nearest station or supermarket refrigerated locker"
+                        ? "最寄りの駅・キャンパス冷蔵ロッカーを選択"
+                        : "Select nearest station or partner refrigerated locker"
                       : locale === "ja"
-                      ? "ご自身で受け取る提携スーパーを選択（手数料¥0）"
-                      : "Select a partner supermarket counter to pick up in person (¥0 fee)"}
+                        ? "ご自身で受け取る提携スーパー・拠点を選択（手数料¥0）"
+                        : "Select a partner supermarket or campus counter to pick up in person (¥0 fee)"}
                   </div>
 
                   <div className="space-y-2.5">
@@ -296,11 +330,10 @@ function CheckoutInner() {
                           key={opt.id}
                           type="button"
                           onClick={() => setSelectedPickupId(opt.id)}
-                          className={`w-full text-left p-3.5 rounded-[10px] border transition-colors cursor-pointer flex items-start justify-between gap-3 ${
-                            active
-                              ? "bg-[var(--color-accent-soft)]/70 border-[var(--color-ink)] ring-1 ring-[var(--color-ink)]"
-                              : "bg-[var(--color-paper)] border-[var(--color-rule)] hover:border-[var(--color-ink)]"
-                          }`}
+                          className={`w-full text-left p-3.5 rounded-[10px] border transition-colors cursor-pointer flex items-start justify-between gap-3 ${active
+                            ? "bg-[var(--color-accent-soft)]/70 border-[var(--color-ink)] ring-1 ring-[var(--color-ink)]"
+                            : "bg-[var(--color-paper)] border-[var(--color-rule)] hover:border-[var(--color-ink)]"
+                            }`}
                         >
                           <div className="flex items-start gap-3 min-w-0">
                             <span className="w-9 h-9 rounded-[6px] bg-[var(--color-sheet)] border border-[var(--color-ink)] flex items-center justify-center shrink-0 mt-0.5">
@@ -327,9 +360,8 @@ function CheckoutInner() {
                             </div>
                           </div>
                           <span
-                            className={`w-5 h-5 rounded-full border border-[var(--color-ink)] flex items-center justify-center shrink-0 mt-1 ${
-                              active ? "bg-[var(--color-accent)]" : "bg-white"
-                            }`}
+                            className={`w-5 h-5 rounded-full border border-[var(--color-ink)] flex items-center justify-center shrink-0 mt-1 ${active ? "bg-[var(--color-accent)]" : "bg-white"
+                              }`}
                           >
                             {active && <Check className="w-3 h-3" />}
                           </span>
@@ -361,15 +393,15 @@ function CheckoutInner() {
                         ? "配送時間帯"
                         : "Delivery window"
                       : locale === "ja"
-                      ? "夕方受取時間帯"
-                      : "Evening pickup window"}
+                        ? "夕方受取時間帯"
+                        : "Evening pickup window"}
                   </label>
                   <select
                     id="del-slot"
                     value={deliverySlot}
                     onChange={(e) => setDeliverySlot(e.target.value)}
                   >
-                    {EVENING_LOCKER_SLOTS.map((slot) => (
+                    {activeSlots.map((slot) => (
                       <option key={slot} value={slot}>
                         {slot}
                       </option>
@@ -422,11 +454,10 @@ function CheckoutInner() {
                     key={kit.id}
                     type="button"
                     onClick={() => toggleKit(kit.id)}
-                    className={`w-full text-left py-3 px-2.5 flex items-center justify-between gap-3 cursor-pointer transition-colors ${
-                      active
-                        ? "bg-[var(--color-accent-soft)]/55"
-                        : "hover:bg-[var(--color-paper)]"
-                    }`}
+                    className={`w-full text-left py-3 px-2.5 flex items-center justify-between gap-3 cursor-pointer transition-colors ${active
+                      ? "bg-[var(--color-accent-soft)]/55"
+                      : "hover:bg-[var(--color-paper)]"
+                      }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <img
@@ -445,11 +476,10 @@ function CheckoutInner() {
                       </div>
                     </div>
                     <span
-                      className={`w-6 h-6 rounded-[5px] border border-[var(--color-ink)] flex items-center justify-center shrink-0 ${
-                        active
-                          ? "bg-[var(--color-accent)] text-[var(--color-ink)]"
-                          : "bg-[var(--color-sheet)]"
-                      }`}
+                      className={`w-6 h-6 rounded-[5px] border border-[var(--color-ink)] flex items-center justify-center shrink-0 ${active
+                        ? "bg-[var(--color-accent)] text-[var(--color-ink)]"
+                        : "bg-[var(--color-sheet)]"
+                        }`}
                     >
                       {active && <Check className="w-4 h-4" />}
                     </span>
@@ -502,9 +532,8 @@ function CheckoutInner() {
                 <span>
                   {fulfillmentMode === "delivery"
                     ? t(UI_COPY.checkout.chilledFee, locale)
-                    : `${t(activeMode.label, locale)} (${
-                        pickupCards.find((p) => p.id === selectedPickupId)?.name ?? ""
-                      })`}
+                    : `${t(activeMode.label, locale)} (${pickupCards.find((p) => p.id === selectedPickupId)?.name ?? ""
+                    })`}
                 </span>
                 <span className="furrow-num">¥{deliveryFee.toLocaleString()}</span>
               </div>
@@ -525,9 +554,8 @@ function CheckoutInner() {
                   {locale === "ja" ? "ご家族の夕食予算" : "Family dinner budget"}
                 </span>
                 <span
-                  className={`furrow-chip !py-0.5 text-[11px] ${
-                    total <= familyBudget ? "furrow-chip--green" : "furrow-chip--soft"
-                  }`}
+                  className={`furrow-chip !py-0.5 text-[11px] ${total <= familyBudget ? "furrow-chip--green" : "furrow-chip--soft"
+                    }`}
                 >
                   ¥{familyBudget.toLocaleString()} ·{" "}
                   {total <= familyBudget
@@ -535,8 +563,8 @@ function CheckoutInner() {
                       ? "予算内"
                       : "Within budget"
                     : locale === "ja"
-                    ? "超過"
-                    : "Over budget"}
+                      ? "超過"
+                      : "Over budget"}
                 </span>
               </div>
             )}
@@ -556,8 +584,8 @@ function CheckoutInner() {
               {submitting
                 ? t(UI_COPY.checkout.submitting, locale)
                 : locale === "ja"
-                ? `${t(activeMode.label, locale)}を確定`
-                : `Confirm ${t(activeMode.label, locale).toLowerCase()}`}
+                  ? `${t(activeMode.label, locale)}を確定`
+                  : `Confirm ${t(activeMode.label, locale).toLowerCase()}`}
             </button>
           </div>
         </div>

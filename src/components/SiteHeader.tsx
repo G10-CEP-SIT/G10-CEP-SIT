@@ -26,6 +26,7 @@ export function SiteHeader() {
   const navLinks = [
     { href: "/", label: locale === "ja" ? "今日" : "Today" },
     { href: "/family", label: locale === "ja" ? "家族" : "Family" },
+    { href: "/supply", label: locale === "ja" ? "余剰在庫" : "Supply" },
     { href: "/planner", label: locale === "ja" ? "AI献立" : "Menu AI" },
     { href: "/checkout", label: locale === "ja" ? "配送・受取" : "Order" },
     { href: "/kitchen", label: t(UI_COPY.nav.kitchen, locale) },
@@ -73,11 +74,10 @@ export function SiteHeader() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`px-3 py-1.5 rounded-[6px] text-sm font-medium transition-colors ${
-                      active
-                        ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)] border border-[var(--color-ink)]"
-                        : "text-[var(--color-ink-2)] hover:bg-[var(--color-paper-3)]"
-                    }`}
+                    className={`px-3 py-1.5 rounded-[6px] text-sm font-medium transition-colors ${active
+                      ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)] border border-[var(--color-ink)]"
+                      : "text-[var(--color-ink-2)] hover:bg-[var(--color-paper-3)]"
+                      }`}
                   >
                     {item.label}
                   </Link>
@@ -104,22 +104,20 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={() => setLocale("en")}
-                className={`px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
-                  locale === "en"
-                    ? "bg-[var(--color-accent)] text-[var(--color-ink)]"
-                    : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-                }`}
+                className={`px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${locale === "en"
+                  ? "bg-[var(--color-accent)] text-[var(--color-ink)]"
+                  : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+                  }`}
               >
                 EN
               </button>
               <button
                 type="button"
                 onClick={() => setLocale("ja")}
-                className={`px-2.5 py-1 text-xs font-medium cursor-pointer border-l border-[var(--color-rule)] transition-colors ${
-                  locale === "ja"
-                    ? "bg-[var(--color-accent)] text-[var(--color-ink)]"
-                    : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-                }`}
+                className={`px-2.5 py-1 text-xs font-medium cursor-pointer border-l border-[var(--color-rule)] transition-colors ${locale === "ja"
+                  ? "bg-[var(--color-accent)] text-[var(--color-ink)]"
+                  : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+                  }`}
               >
                 日本語
               </button>

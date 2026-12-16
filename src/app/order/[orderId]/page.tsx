@@ -21,7 +21,7 @@ import {
   getKitSuppliers,
   getLockerById,
   getOrderDestinationLabel,
-  getSupermarketById,
+  getTakeawayCounterById,
   resolveFulfillmentType,
 } from "@/data/nasu-catalog";
 import { useApp } from "@/components/AppProvider";
@@ -56,7 +56,7 @@ export default function OrderDinnerStoryPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center text-sm text-[var(--color-muted)]">
-        {locale === "ja" ? "注文記録を読み込み中..." : "Loading your Nasu kit sheet..."}
+        {locale === "ja" ? "注文記録を読み込み中..." : "Loading your kit sheet..."}
       </div>
     );
   }
@@ -82,60 +82,115 @@ export default function OrderDinnerStoryPage() {
 
   const mode = resolveFulfillmentType(order);
   const locker = order.lockerId ? getLockerById(order.lockerId) : undefined;
-  const supermarket = order.supermarketId
-    ? getSupermarketById(order.supermarketId)
-    : undefined;
+  const counterId = order.takeawayCounterId ?? order.supermarketId;
+  const counter = counterId ? getTakeawayCounterById(counterId) : undefined;
   const destinationLabel = getOrderDestinationLabel(order, locale);
 
-  const finalStage =
-    mode === "delivery"
-      ? {
-          key: "dispatched" as const,
-          label: { en: "Chilled courier on the way", ja: "クール冷蔵便で配送中" },
-          icon: Truck,
-        }
-      : mode === "locker"
-      ? {
-          key: "in_locker" as const,
-          label: { en: "Ready in refrigerated locker", ja: "冷蔵ロッカーで受取可能" },
-          icon: Lock,
-        }
-      : {
-          key: "in_locker" as const,
-          label: { en: "Ready at supermarket counter", ja: "スーパー店頭で受取可能" },
-          icon: Store,
-        };
-
-  const stages = [
-    {
-      key: "received",
-      label: { en: "Order received", ja: "注文受付済" },
-      icon: CheckCircle2,
-    },
-    {
-      key: "collected",
-      label: { en: "Farmers & markets sourced", ja: "農家・スーパーから食材回収" },
-      icon: ShoppingBasket,
-    },
-    {
-      key: "packing",
-      label: { en: "Same-day factory packing", ja: "当日工場で梱包・下ごしらえ" },
-      icon: Package,
-    },
-    finalStage,
-  ] as const;
+  const stages: {
+    key: OrderStatus;
+    label: { en: string; ja: string };
+    icon: typeof CheckCircle2;
+  }[] =
+    mode === "locker"
+      ? [
+          {
+            key: "received",
+            label: { en: "Order received", ja: "注文受付済" },
+            icon: CheckCircle2,
+          },
+          {
+            key: "collected",
+            label: { en: "Farmers & markets sourced", ja: "農家・スーパーから食材回収" },
+            icon: ShoppingBasket,
+          },
+          {
+            key: "packing",
+            label: { en: "Prepped at Omiya Hub", ja: "大宮拠点で梱包・下ごしらえ" },
+            icon: Package,
+          },
+          {
+            key: "in_locker",
+            label: { en: "Ready in refrigerated locker", ja: "冷蔵ロッカーで受取可能" },
+            icon: Lock,
+          },
+        ]
+      : mode === "takeaway"
+      ? [
+          {
+            key: "received",
+            label: { en: "Order received", ja: "注文受付済" },
+            icon: CheckCircle2,
+          },
+          {
+            key: "collected",
+            label: { en: "Farmers & markets sourced", ja: "農家・スーパーから食材回収" },
+            icon: ShoppingBasket,
+          },
+          {
+            key: "packing",
+            label: { en: "Prepped at Omiya Hub", ja: "大宮拠点で梱包・下ごしらえ" },
+            icon: Package,
+          },
+          {
+            key: "ready_pickup",
+            label: { en: "Ready at supermarket counter", ja: "スーパー・拠点で受取可能" },
+            icon: Store,
+          },
+        ]
+      : [
+          {
+            key: "received",
+            label: { en: "Order received", ja: "注文受付済" },
+            icon: CheckCircle2,
+          },
+          {
+            key: "collected",
+            label: { en: "Farmers & markets sourced", ja: "農家・スーパーから食材回収" },
+            icon: ShoppingBasket,
+          },
+          {
+            key: "packing",
+            label: { en: "Prepped at Omiya Hub", ja: "大宮拠点で梱包・下ごしらえ" },
+            icon: Package,
+          },
+          {
+            key: "dispatched",
+            label: { en: "Chilled courier on the way", ja: "クール冷蔵便で配送中" },
+            icon: Truck,
+          },
+          {
+            key: "delivered",
+            label: { en: "Delivered to door", ja: "ご自宅へ配達完了" },
+            icon: CheckCircle2,
+          },
+        ];
 
   const matchedIdx = stages.findIndex((s) => s.key === order.status);
   const activeStageIdx =
     matchedIdx >= 0
       ? matchedIdx
-      : order.status === "dispatched" || order.status === "in_locker"
+      : order.status === "in_locker" ||
+        order.status === "ready_pickup" ||
+        order.status === "delivered"
       ? stages.length - 1
       : 0;
 
+  const isLockerReady =
+    mode === "locker" && order.status === "in_locker" && Boolean(order.lockerPin);
+  const isTakeawayReady =
+    mode === "takeaway" &&
+    (order.status === "ready_pickup" || order.status === "in_locker") &&
+    Boolean(order.pickupCode || order.lockerPin);
+  const displayPassCode = isLockerReady
+    ? order.lockerPin
+    : order.pickupCode ?? order.lockerPin;
+  const displayBoxLabel = isLockerReady
+    ? order.lockerBoxCode
+    : order.lockerBoxCode ?? "COUNTER";
+
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-      {/* Live Chilled Delivery Tracker */}
+      {/* Live Tracker & Self-Pickup Pass */}
       <section className="furrow-entry">
         <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -163,12 +218,13 @@ export default function OrderDinnerStoryPage() {
             <div>
               <h1 className="text-2xl sm:text-3xl">
                 {locale === "ja"
-                  ? `${order.customerName}様の那須ボックスを受け付けました`
-                  : `Nasu box confirmed for ${order.customerName}`}
+                  ? `${order.customerName}様の半調理ボックスを受け付けました`
+                  : `Ready-to-cook box confirmed for ${order.customerName}`}
               </h1>
               <p className="furrow-num text-xs text-[var(--color-muted)] mt-1">
                 {order.deliveryDate} · {order.deliverySlot} · ¥
                 {order.totalJpy.toLocaleString()} ({destinationLabel})
+                {order.deliveryInstruction ? ` · ${order.deliveryInstruction}` : ""}
               </p>
               {typeof order.wasteSavedG === "number" && (
                 <span className="furrow-chip furrow-chip--green mt-2 text-xs">
@@ -192,19 +248,22 @@ export default function OrderDinnerStoryPage() {
             </div>
           </div>
 
-          {/* 4-Step Live Progress Synced with /kitchen */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {/* Live Progress Stages Synced with /kitchen */}
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 ${
+              stages.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"
+            } gap-3`}
+          >
             {stages.map((st, idx) => {
               const Icon = st.icon;
               const done = idx <= activeStageIdx;
               return (
                 <div
                   key={st.key}
-                  className={`p-3.5 rounded-[8px] border flex items-center gap-3 ${
-                    done
-                      ? "bg-[var(--color-green-soft)] border-[var(--color-green)] text-[var(--color-ink)]"
-                      : "bg-[var(--color-paper)] border-[var(--color-rule)] text-[var(--color-muted)]"
-                  }`}
+                  className={`p-3.5 rounded-[8px] border flex items-center gap-3 ${done
+                    ? "bg-[var(--color-green-soft)] border-[var(--color-green)] text-[var(--color-ink)]"
+                    : "bg-[var(--color-paper)] border-[var(--color-rule)] text-[var(--color-muted)]"
+                    }`}
                 >
                   <Icon className="w-5 h-5 shrink-0" />
                   <span className="text-sm font-medium">{t(st.label, locale)}</span>
@@ -227,52 +286,43 @@ export default function OrderDinnerStoryPage() {
                       ? "2. 冷蔵ロッカー受取"
                       : "2. Locker pickup service"
                     : locale === "ja"
-                    ? "3. スーパー店頭受取"
+                    ? "3. スーパー・店頭受取"
                     : "3. Supermarket take-away"}
                 </span>
-                {(locker || supermarket) && (
+                {(locker || counter) && (
                   <span className="furrow-num text-xs text-[var(--color-muted)]">
-                    {(locker ?? supermarket)!.hours}
+                    {(locker ?? counter)!.hours}
                   </span>
                 )}
               </div>
-              <h2 className="text-lg sm:text-xl font-medium">
-                {locker
-                  ? t(locker.name, locale)
-                  : supermarket
-                  ? t(supermarket.name, locale)
-                  : order.address}
-              </h2>
+              <h2 className="text-lg sm:text-xl font-medium">{destinationLabel}</h2>
               <p className="text-xs text-[var(--color-muted)] flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 shrink-0" />
                 {locker
                   ? t(locker.area, locale)
-                  : supermarket
-                  ? t(supermarket.area, locale)
+                  : counter
+                  ? t(counter.area, locale)
                   : locale === "ja"
                   ? "クール冷蔵便でお届け先住所へ直接配送します。"
                   : "Delivered chilled straight to your home address."}
               </p>
 
-              {mode !== "delivery" &&
-                (order.status !== "in_locker" || !order.lockerPin) && (
+              {mode !== "delivery" && !isLockerReady && !isTakeawayReady && (
                 <p className="text-xs text-[var(--color-ink-2)] pt-1">
                   {locale === "ja"
-                    ? "梱包後にキッチン画面で「冷蔵ロッカー収納／店頭準備完了」にすると、受取用QRと6桁番号が表示されます。"
-                    : "Your 6-digit pickup code and QR unlock pass will appear once Kitchen ops marks the order ready."}
+                    ? "梱包後にキッチン画面で「冷蔵ロッカー収納／店頭受取準備完了」にすると、受取用QRと番号が表示されます。"
+                    : "Your unlock code and QR pickup pass will appear once Kitchen ops marks the order ready."}
                 </p>
               )}
             </div>
 
-            {mode !== "delivery" &&
-              order.status === "in_locker" &&
-              order.lockerPin && (
+            {(isLockerReady || isTakeawayReady) && displayPassCode && (
               <div
                 data-testid="pickup-pass-card"
                 className="flex items-center gap-4 p-3.5 rounded-[8px] bg-[var(--color-sheet)] border border-[var(--color-ink)] shrink-0"
               >
                 <QRCodeSVG
-                  value={`sorotte:${order.orderCode}:${order.lockerPin}`}
+                  value={`sorotte:${order.orderCode}:${displayPassCode}`}
                   size={84}
                   bgColor="#fdfcf9"
                   fgColor="#26221e"
@@ -285,18 +335,17 @@ export default function OrderDinnerStoryPage() {
                         ? "ロッカー番号 / 解錠PIN"
                         : "Locker Box / Unlock PIN"
                       : locale === "ja"
-                      ? "カウンター / 受取番号"
+                      ? "店頭カウンター受取番号"
                       : "Counter / Pickup Code"}
                   </div>
                   <div className="furrow-num text-sm font-medium">
-                    {order.lockerBoxCode}
+                    {displayBoxLabel}
                   </div>
                   <div className="furrow-num text-2xl font-medium tracking-wider text-[var(--color-ink)]">
-                    {order.lockerPin}
+                    {displayPassCode}
                   </div>
                 </div>
-              </div>
-            )}
+              )}
           </div>
         </div>
       </section>
@@ -305,114 +354,114 @@ export default function OrderDinnerStoryPage() {
       {kits.map((kit) => {
         const suppliers = getKitSuppliers(kit.id);
         return (
-        <section key={kit.id} className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Dinner Table Producer Story Card */}
-          <div className="lg:col-span-5 furrow-entry">
-            <div className="bg-[var(--color-accent)] text-[var(--color-accent-ink)] px-5 py-2.5 border-b border-[var(--color-ink)] text-xs font-medium">
-              {locale === "ja" ? "食卓ストーリーカード" : "Dinner table producer story"}
-            </div>
-            <div className="furrow-notebook p-5 space-y-4">
-              <img
-                src={kit.image}
-                alt={t(kit.name, locale)}
-                className="w-full h-40 object-cover rounded-[8px] border border-[var(--color-ink)]"
-              />
-              <h2 className="text-xl">{t(kit.dinnerTalk.storyTitle, locale)}</h2>
-              <p className="text-sm text-[var(--color-ink-2)] leading-relaxed">
-                {t(kit.dinnerTalk.storyBody, locale)}
-              </p>
-              <div className="furrow-sheet p-4 flex items-start gap-2.5">
-                <MessageCircle className="w-5 h-5 shrink-0 text-[var(--color-green)] mt-0.5" />
-                <div>
-                  <div className="text-xs font-medium text-[var(--color-muted)]">
-                    {locale === "ja"
-                      ? "今夜の親子トークテーマ"
-                      : "Dinner talk prompt for kids"}
+          <section key={kit.id} className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {/* Dinner Table Producer Story Card */}
+            <div className="lg:col-span-5 furrow-entry">
+              <div className="bg-[var(--color-accent)] text-[var(--color-accent-ink)] px-5 py-2.5 border-b border-[var(--color-ink)] text-xs font-medium">
+                {locale === "ja" ? "食卓ストーリーカード" : "Dinner table producer story"}
+              </div>
+              <div className="furrow-notebook p-5 space-y-4">
+                <img
+                  src={kit.image}
+                  alt={t(kit.name, locale)}
+                  className="w-full h-40 object-cover rounded-[8px] border border-[var(--color-ink)]"
+                />
+                <h2 className="text-xl">{t(kit.dinnerTalk.storyTitle, locale)}</h2>
+                <p className="text-sm text-[var(--color-ink-2)] leading-relaxed">
+                  {t(kit.dinnerTalk.storyBody, locale)}
+                </p>
+                <div className="furrow-sheet p-4 flex items-start gap-2.5">
+                  <MessageCircle className="w-5 h-5 shrink-0 text-[var(--color-green)] mt-0.5" />
+                  <div>
+                    <div className="text-xs font-medium text-[var(--color-muted)]">
+                      {locale === "ja"
+                        ? "今夜の親子トークテーマ"
+                        : "Dinner talk prompt for kids"}
+                    </div>
+                    <p className="text-sm font-medium text-[var(--color-ink)] mt-0.5">
+                      {t(kit.dinnerTalk.questionForKids, locale)}
+                    </p>
                   </div>
-                  <p className="text-sm font-medium text-[var(--color-ink)] mt-0.5">
-                    {t(kit.dinnerTalk.questionForKids, locale)}
-                  </p>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Pre-Portioned Ingredients & 4-Step Recipe Sheet */}
-          <div className="lg:col-span-7 furrow-sheet p-5 sm:p-6 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-2xl">{t(kit.name, locale)}</h2>
-              <span className="furrow-num text-xs px-2.5 py-1 rounded bg-[var(--color-paper-3)]">
-                {kit.prepMinutes} min · {kit.servings} serv
-              </span>
-            </div>
+            {/* Pre-Portioned Ingredients & 4-Step Recipe Sheet */}
+            <div className="lg:col-span-7 furrow-sheet p-5 sm:p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-2xl">{t(kit.name, locale)}</h2>
+                <span className="furrow-num text-xs px-2.5 py-1 rounded bg-[var(--color-paper-3)]">
+                  {kit.prepMinutes} min · {kit.servings} serv
+                </span>
+              </div>
 
-            {suppliers.length > 0 && (
+              {suppliers.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-medium text-[var(--color-muted)] mb-2">
+                    {locale === "ja"
+                      ? "食材の連携元（農家・スーパー）"
+                      : "Sourced from local farmers & supermarkets"}
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {suppliers.map((sup) => (
+                      <span
+                        key={sup.id}
+                        className={`furrow-chip text-xs ${
+                          sup.sourceType === "supermarket"
+                            ? "furrow-chip--soft"
+                            : "furrow-chip--green"
+                        }`}
+                      >
+                        {t(sup.sourceName, locale)} · {t(sup.name, locale)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div>
                 <h3 className="text-sm font-medium text-[var(--color-muted)] mb-2">
-                  {locale === "ja"
-                    ? "食材の連携元（農家・スーパー）"
-                    : "Sourced from local farmers & supermarkets"}
+                  {locale === "ja" ? "同梱されている食材" : "Included in your chilled box"}
                 </h3>
-                <div className="flex flex-wrap gap-2">
-                  {suppliers.map((sup) => (
-                    <span
-                      key={sup.id}
-                      className={`furrow-chip text-xs ${
-                        sup.sourceType === "supermarket"
-                          ? "furrow-chip--soft"
-                          : "furrow-chip--green"
-                      }`}
+                <div className="furrow-ruled">
+                  {kit.ingredientsIncluded.map((ing, i) => (
+                    <div
+                      key={i}
+                      className="py-2 flex items-center justify-between gap-2 text-sm"
                     >
-                      {t(sup.sourceName, locale)} · {t(sup.name, locale)}
-                    </span>
+                      <span>
+                        {t(ing.item, locale)}
+                        {ing.origin && (
+                          <span className="ml-2 furrow-chip furrow-chip--green !py-0 text-[11px]">
+                            {t(ing.origin, locale)}
+                          </span>
+                        )}
+                      </span>
+                      <span className="furrow-num text-xs text-[var(--color-muted)] shrink-0">
+                        {ing.amount}
+                      </span>
+                    </div>
                   ))}
                 </div>
               </div>
-            )}
 
-            <div>
-              <h3 className="text-sm font-medium text-[var(--color-muted)] mb-2">
-                {locale === "ja" ? "同梱されている那須食材" : "Included in your chilled box"}
-              </h3>
-              <div className="furrow-ruled">
-                {kit.ingredientsIncluded.map((ing, i) => (
-                  <div
-                    key={i}
-                    className="py-2 flex items-center justify-between gap-2 text-sm"
-                  >
-                    <span>
-                      {t(ing.item, locale)}
-                      {ing.origin && (
-                        <span className="ml-2 furrow-chip furrow-chip--green !py-0 text-[11px]">
-                          {t(ing.origin, locale)}
-                        </span>
-                      )}
-                    </span>
-                    <span className="furrow-num text-xs text-[var(--color-muted)] shrink-0">
-                      {ing.amount}
-                    </span>
-                  </div>
-                ))}
+              <div>
+                <h3 className="text-sm font-medium text-[var(--color-muted)] mb-2">
+                  {locale === "ja" ? "作り方（4ステップ）" : "4-step cooking guide"}
+                </h3>
+                <ol className="space-y-2.5">
+                  {kit.steps.map((step, i) => (
+                    <li key={i} className="flex items-start gap-3 text-sm">
+                      <span className="furrow-num text-xs w-6 h-6 rounded-[4px] bg-[var(--color-ink)] text-[var(--color-paper-2)] flex items-center justify-center shrink-0 mt-0.5">
+                        {i + 1}
+                      </span>
+                      <span className="text-[var(--color-ink-2)]">{t(step, locale)}</span>
+                    </li>
+                  ))}
+                </ol>
               </div>
             </div>
-
-            <div>
-              <h3 className="text-sm font-medium text-[var(--color-muted)] mb-2">
-                {locale === "ja" ? "作り方（4ステップ）" : "4-step cooking guide"}
-              </h3>
-              <ol className="space-y-2.5">
-                {kit.steps.map((step, i) => (
-                  <li key={i} className="flex items-start gap-3 text-sm">
-                    <span className="furrow-num text-xs w-6 h-6 rounded-[4px] bg-[var(--color-ink)] text-[var(--color-paper-2)] flex items-center justify-center shrink-0 mt-0.5">
-                      {i + 1}
-                    </span>
-                    <span className="text-[var(--color-ink-2)]">{t(step, locale)}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </section>
+          </section>
         );
       })}
     </div>

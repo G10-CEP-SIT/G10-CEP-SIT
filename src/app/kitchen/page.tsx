@@ -2,12 +2,24 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, CheckCircle2, Lock, Package, ShoppingBasket, Store, Truck } from "lucide-react";
 import {
+  Bell,
+  CheckCircle2,
+  Lock,
+  Package,
+  ShoppingBasket,
+  Sprout,
+  Store,
+  Truck,
+} from "lucide-react";
+import {
+  DEFAULT_SUPPLY_ITEMS,
   getKitById,
   getKitSuppliers,
+  getKitSupplyMeta,
   getOrderDestinationLabel,
   resolveFulfillmentType,
+  type SupplyItem,
 } from "@/data/nasu-catalog";
 import { useApp } from "@/components/AppProvider";
 import { t, UI_COPY } from "@/lib/i18n";
@@ -27,6 +39,12 @@ export default function KitchenBoardPage() {
         if (d.ok) {
           setOrders(d.orders ?? []);
           setNotifications(d.notifications ?? []);
+        }
+      }
+      if (supRes.ok) {
+        const s = await supRes.json();
+        if (s.ok && Array.isArray(s.items)) {
+          setSupplyItems(s.items);
         }
       }
     } catch {
@@ -58,6 +76,36 @@ export default function KitchenBoardPage() {
     }
   };
 
+  // Aggregate confirmed active orders into Partner Store vs Farmer sourcing picklists
+  const picklists = useMemo(() => {
+    const counts = new Map<string, number>();
+    const activeOrders = orders.filter(
+      (o) =>
+        o.status === "received" ||
+        o.status === "collected" ||
+        o.status === "packing"
+    );
+    activeOrders.forEach((ord) => {
+      ord.kitIds.forEach((kid) => {
+        getKitSupplyMeta(kid).supplyIds.forEach((sid) => {
+          counts.set(sid, (counts.get(sid) ?? 0) + 1);
+        });
+      });
+    });
+
+    const farmerList: { item: SupplyItem; qty: number }[] = [];
+    const storeList: { item: SupplyItem; qty: number }[] = [];
+
+    counts.forEach((qty, sid) => {
+      const item = supplyItems.find((s) => s.id === sid);
+      if (!item) return;
+      if (item.sourceType === "farmer_surplus") farmerList.push({ item, qty });
+      else storeList.push({ item, qty });
+    });
+
+    return { farmerList, storeList };
+  }, [orders, supplyItems]);
+
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10 space-y-8">
       <div className="furrow-sheet p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -80,6 +128,67 @@ export default function KitchenBoardPage() {
           {locale === "ja" ? "テスト注文を作成" : "Place test order"}
         </Link>
       </div>
+
+      {/* Aggregated Sourcing Picklists (Stores vs Farmers) */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {[
+          {
+            titleEn: "Supermarket & Konbini Pickup (Near-Expiry)",
+            titleJa: "スーパー・コンビニ回収リスト（期限間近）",
+            emptyEn: "No active store items queued.",
+            emptyJa: "現在回収待ちの店舗食材はありません。",
+            icon: Store,
+            rows: picklists.storeList,
+          },
+          {
+            titleEn: "Local Farmer Surplus Pickup",
+            titleJa: "地元農家・直売所からの規格外野菜回収",
+            emptyEn: "No active farm surplus items queued.",
+            emptyJa: "現在回収待ちの農家食材はありません。",
+            icon: Sprout,
+            rows: picklists.farmerList,
+          },
+        ].map((panel) => {
+          const Icon = panel.icon;
+          return (
+            <div key={panel.titleEn} className="furrow-entry">
+              <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-4 py-2.5 flex items-center justify-between text-xs font-medium">
+                <span className="flex items-center gap-1.5">
+                  <Icon className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                  {locale === "ja" ? panel.titleJa : panel.titleEn}
+                </span>
+                <span className="furrow-num">{panel.rows.length} items</span>
+              </div>
+              <div className="p-4 bg-[var(--color-sheet)] furrow-ruled text-xs">
+                {panel.rows.length === 0 ? (
+                  <p className="text-[var(--color-muted)]">
+                    {locale === "ja" ? panel.emptyJa : panel.emptyEn}
+                  </p>
+                ) : (
+                  panel.rows.map(({ item, qty }) => (
+                    <div
+                      key={item.id}
+                      className="py-2 flex items-center justify-between gap-2"
+                    >
+                      <div>
+                        <span className="font-medium text-[var(--color-ink)]">
+                          {t(item.name, locale)}
+                        </span>
+                        <span className="block text-[11px] text-[var(--color-muted)]">
+                          {t(item.sourceName, locale)} · {item.unit}
+                        </span>
+                      </div>
+                      <span className="furrow-chip furrow-chip--accent furrow-num">
+                        ×{qty} {locale === "ja" ? "パック" : "packs"}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 space-y-4">
@@ -125,7 +234,7 @@ export default function KitchenBoardPage() {
                 <article key={ord.id} className="furrow-entry">
                   <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="furrow-num text-sm font-medium bg-[var(--color-accent)] text-[var(--color-ink)] px-2 py-0.5 rounded-[4px]">
+                      <span className="furrow-num text-sm font-medium bg-[var(--color-accent)] text-[var(--color-ink)] px-2 py-0.5 rounded-[4px] whitespace-nowrap">
                         {ord.orderCode}
                       </span>
                       <span className="text-sm font-medium">{ord.customerName}</span>
@@ -157,10 +266,16 @@ export default function KitchenBoardPage() {
                       </span>
                       <span className="text-[var(--color-muted)]">
                         {destinationLabel}
+                        {ord.deliveryInstruction ? ` (${ord.deliveryInstruction})` : ""}
                       </span>
                       {ord.lockerPin && (
                         <span className="furrow-num font-medium px-2 py-0.5 rounded bg-[var(--color-accent-soft)] border border-[var(--color-ink)]">
                           {ord.lockerBoxCode} · PIN {ord.lockerPin}
+                        </span>
+                      )}
+                      {ord.pickupCode && (
+                        <span className="furrow-num font-medium px-2 py-0.5 rounded bg-[var(--color-accent-soft)] border border-[var(--color-ink)]">
+                          {ord.pickupCode}
                         </span>
                       )}
                     </div>
@@ -174,11 +289,10 @@ export default function KitchenBoardPage() {
                       {suppliers.map((sup) => (
                         <span
                           key={sup.id}
-                          className={`furrow-chip !py-0.5 ${
-                            sup.sourceType === "supermarket"
-                              ? "furrow-chip--soft"
-                              : "furrow-chip--green"
-                          }`}
+                          className={`furrow-chip !py-0.5 ${sup.sourceType === "supermarket"
+                            ? "furrow-chip--soft"
+                            : "furrow-chip--green"
+                            }`}
                         >
                           {t(sup.sourceName, locale)} ({t(sup.name, locale)})
                         </span>
@@ -209,9 +323,8 @@ export default function KitchenBoardPage() {
                           type="button"
                           disabled={updatingId === ord.id}
                           onClick={() => setStatus(ord.id, "collected")}
-                          className={`furrow-btn furrow-btn--sm ${
-                            ord.status === "collected" ? "furrow-btn--primary" : ""
-                          }`}
+                          className={`furrow-btn furrow-btn--sm ${ord.status === "collected" ? "furrow-btn--primary" : ""
+                            }`}
                         >
                           <ShoppingBasket className="w-3.5 h-3.5" />
                           {locale === "ja" ? "食材回収済" : "Sourced"}
@@ -220,26 +333,38 @@ export default function KitchenBoardPage() {
                           type="button"
                           disabled={updatingId === ord.id}
                           onClick={() => setStatus(ord.id, "packing")}
-                          className={`furrow-btn furrow-btn--sm ${
-                            ord.status === "packing" ? "furrow-btn--primary" : ""
-                          }`}
+                          className={`furrow-btn furrow-btn--sm ${ord.status === "packing" ? "furrow-btn--primary" : ""
+                            }`}
                         >
                           <Package className="w-3.5 h-3.5" />
                           {locale === "ja" ? "小分け梱包中" : "Packing"}
                         </button>
                         {mode === "delivery" ? (
-                          <button
-                            type="button"
-                            disabled={updatingId === ord.id}
-                            onClick={() => setStatus(ord.id, "dispatched")}
-                            className={`furrow-btn furrow-btn--sm ${
-                              ord.status === "dispatched" ? "furrow-btn--primary" : ""
-                            }`}
-                          >
-                            <Truck className="w-3.5 h-3.5" />
-                            {locale === "ja" ? "クール便発送済" : "Dispatch courier"}
-                          </button>
-                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              disabled={updatingId === ord.id}
+                              onClick={() => setStatus(ord.id, "dispatched")}
+                              className={`furrow-btn furrow-btn--sm ${
+                                ord.status === "dispatched" ? "furrow-btn--primary" : ""
+                              }`}
+                            >
+                              <Truck className="w-3.5 h-3.5" />
+                              {locale === "ja" ? "クール便発送済" : "Dispatch courier"}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={updatingId === ord.id}
+                              onClick={() => setStatus(ord.id, "delivered")}
+                              className={`furrow-btn furrow-btn--sm ${
+                                ord.status === "delivered" ? "furrow-btn--primary" : ""
+                              }`}
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              {locale === "ja" ? "配達完了" : "Delivered"}
+                            </button>
+                          </>
+                        ) : mode === "locker" ? (
                           <button
                             type="button"
                             disabled={updatingId === ord.id}
@@ -248,18 +373,22 @@ export default function KitchenBoardPage() {
                               ord.status === "in_locker" ? "furrow-btn--primary" : ""
                             }`}
                           >
-                            {mode === "locker" ? (
-                              <Lock className="w-3.5 h-3.5" />
-                            ) : (
-                              <Store className="w-3.5 h-3.5" />
-                            )}
-                            {mode === "locker"
-                              ? locale === "ja"
-                                ? "冷蔵ロッカー収納"
-                                : "Load locker"
-                              : locale === "ja"
-                              ? "店頭受取準備完了"
-                              : "Ready at counter"}
+                            <Lock className="w-3.5 h-3.5" />
+                            {locale === "ja" ? "冷蔵ロッカー収納" : "Load locker"}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={updatingId === ord.id}
+                            onClick={() => setStatus(ord.id, "ready_pickup")}
+                            className={`furrow-btn furrow-btn--sm ${
+                              ord.status === "ready_pickup" || ord.status === "in_locker"
+                                ? "furrow-btn--primary"
+                                : ""
+                            }`}
+                          >
+                            <Store className="w-3.5 h-3.5" />
+                            {locale === "ja" ? "店頭受取準備完了" : "Ready at counter"}
                           </button>
                         )}
                       </div>

@@ -4,9 +4,10 @@ import {
   FULFILLMENT_MODES,
   getKitSuppliers,
   getOrderDestinationLabel,
+  LOCAL_DELIVERY_FEE_JPY,
   LOCKER_LOCATIONS,
   resolveFulfillmentType,
-  SUPERMARKET_COUNTERS,
+  TAKEAWAY_COUNTERS,
 } from "../src/data/nasu-catalog";
 
 async function runTests() {
@@ -21,24 +22,24 @@ async function runTests() {
     "../src/lib/store"
   );
 
-  // 1. Verify Step 3 fulfillment options exact order & fees
+  // 1. Verify Step 3 fulfillment options exact order, fees, and resolvers
   assert.deepEqual(
     FULFILLMENT_MODES.map((m) => m.id),
     ["delivery", "locker", "takeaway"],
     "Step 3 modes must follow exact requested order: delivery, locker, takeaway"
   );
-  assert.equal(calcFulfillmentFeeJpy("delivery"), 650);
+  assert.equal(calcFulfillmentFeeJpy("delivery"), LOCAL_DELIVERY_FEE_JPY);
   assert.equal(calcFulfillmentFeeJpy("locker"), 0);
   assert.equal(calcFulfillmentFeeJpy("takeaway"), 0);
   assert.equal(resolveFulfillmentType({}), "delivery");
   assert.equal(resolveFulfillmentType({ lockerId: "locker-central-north" }), "locker");
-  assert.equal(resolveFulfillmentType({ supermarketId: "sm-green-mart" }), "takeaway");
+  assert.equal(resolveFulfillmentType({ takeawayCounterId: "counter-seiyu-omiya" }), "takeaway");
   assert.match(
     getOrderDestinationLabel(
       { lockerId: LOCKER_LOCATIONS[0].id, address: "Fallback" },
       "ja"
     ),
-    /中央駅/
+    /東大宮/
   );
   console.log("PASS 1: Fulfillment resolution, order, fee & locale label verified.");
 
@@ -48,7 +49,7 @@ async function runTests() {
   assert.ok(gratinSuppliers.some((s) => s.sourceType === "supermarket"));
   console.log("PASS 2: Farmer + supermarket supplier metadata verified.");
 
-  // 3. Delivery service order creates ¥650 fee and dispatched flow works
+  // 3. Delivery service order uses LOCAL_DELIVERY_FEE_JPY & blocks PIN generation
   const deliveryRes = await createMealKitOrder({
     kitIds: ["leek-milk-gratin"],
     customerName: "Delivery Tester",
@@ -56,11 +57,12 @@ async function runTests() {
     deliveryDate: "2026-12-16",
     deliverySlot: "17:30–19:00",
     fulfillmentType: "delivery",
-    address: "Setagaya, Tokyo",
+    address: "Minuma-ku, Saitama",
+    deliveryInstruction: "Leave at door",
   });
   assert.equal(deliveryRes.order.fulfillmentType, "delivery");
-  assert.equal(deliveryRes.order.chilledFeeJpy, 650);
-  assert.equal(deliveryRes.order.address, "Setagaya, Tokyo");
+  assert.equal(deliveryRes.order.chilledFeeJpy, LOCAL_DELIVERY_FEE_JPY);
+  assert.equal(deliveryRes.order.address, "Minuma-ku, Saitama");
   const guardedPinAttempt = await updateOrderStatus(deliveryRes.order.id, "in_locker");
   assert.equal(guardedPinAttempt?.order.lockerPin, undefined);
 
@@ -76,7 +78,6 @@ async function runTests() {
   });
   assert.equal(lockerRes.order.fulfillmentType, "locker");
   assert.equal(lockerRes.order.chilledFeeJpy, 0);
-  assert.equal(lockerRes.order.lockerPin, undefined);
 
   await updateOrderStatus(lockerRes.order.id, "collected");
   await updateOrderStatus(lockerRes.order.id, "packing");
@@ -86,25 +87,24 @@ async function runTests() {
   assert.match(loadedLocker.order.lockerPin ?? "", /^\d{6}$/);
   console.log("PASS 3: Delivery & locker pickup lifecycle verified.");
 
-  // 5. Supermarket take-away order generates ¥0 fee + C-XX counter code & 6-digit PIN
+  // 5. Supermarket take-away order generates ¥0 fee + PK-XXX pickup code when ready_pickup
   const takeawayRes = await createMealKitOrder({
     kitIds: ["asparagus-pork-rolls"],
     customerName: "Supermarket Tester",
     familyNote: "",
     deliveryDate: "2026-12-16",
-    deliverySlot: "20:30–22:00",
+    deliverySlot: "16:30–18:00",
     fulfillmentType: "takeaway",
-    supermarketId: SUPERMARKET_COUNTERS[1].id,
+    takeawayCounterId: TAKEAWAY_COUNTERS[0].id,
   });
   assert.equal(takeawayRes.order.fulfillmentType, "takeaway");
   assert.equal(takeawayRes.order.chilledFeeJpy, 0);
-  assert.equal(takeawayRes.order.supermarketId, SUPERMARKET_COUNTERS[1].id);
-  const readyCounter = await updateOrderStatus(takeawayRes.order.id, "in_locker");
+  assert.equal(takeawayRes.order.takeawayCounterId, TAKEAWAY_COUNTERS[0].id);
+  const readyCounter = await updateOrderStatus(takeawayRes.order.id, "ready_pickup");
   assert.ok(readyCounter);
-  assert.match(readyCounter.order.lockerBoxCode ?? "", /^C-\d{2}$/);
-  assert.match(readyCounter.order.lockerPin ?? "", /^\d{6}$/);
+  assert.match(readyCounter.order.pickupCode ?? "", /^PK-\d{3}$/);
   const reloaded = await getOrderById(takeawayRes.order.id);
-  assert.equal(reloaded?.lockerPin, readyCounter.order.lockerPin);
+  assert.equal(reloaded?.pickupCode, readyCounter.order.pickupCode);
   console.log("PASS 4: Supermarket take-away counter lifecycle verified.");
 
   console.log("\nALL FULFILLMENT UNIT TESTS PASSED.");

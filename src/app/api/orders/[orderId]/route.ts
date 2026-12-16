@@ -5,7 +5,15 @@ import { getOrderById, updateOrderStatus } from "@/lib/store";
 export const dynamic = "force-dynamic";
 
 const patchSchema = z.object({
-  status: z.enum(["received", "collected", "packing", "dispatched", "in_locker"]),
+  status: z.enum([
+    "received",
+    "collected",
+    "packing",
+    "dispatched",
+    "delivered",
+    "in_locker",
+    "ready_pickup",
+  ]),
 });
 
 export async function GET(

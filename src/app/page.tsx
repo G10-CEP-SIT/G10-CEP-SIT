@@ -76,7 +76,7 @@ export default function HomePage() {
         en: "Matches supermarket stock & farmer imperfect produce.",
         ja: "スーパー在庫と農家の規格外野菜をリアルタイム連携。",
       },
-      href: "/#local-hubs",
+      href: "/supply",
     },
     {
       num: "03",
@@ -124,8 +124,8 @@ export default function HomePage() {
               {locale === "ja"
                 ? "人登録済"
                 : family.members.length === 1
-                ? "member"
-                : "members"}
+                  ? "member"
+                  : "members"}
             </span>
           </div>
 

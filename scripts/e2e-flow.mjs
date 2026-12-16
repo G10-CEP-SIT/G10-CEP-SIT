@@ -152,9 +152,9 @@ async function run() {
 
   // Preview Supermarket take-away first, then select Locker pickup
   await btnTakeaway.click();
-  await page.waitForSelector("text=Green Mart Supermarket");
+  await page.waitForSelector("text=Seiyu Higashi-Omiya");
   await btnLocker.click();
-  await page.waitForSelector("text=Central Station North Exit");
+  await page.waitForSelector("text=Higashi-Omiya Station East Exit");
   await page.screenshot({ path: path.join(OUT_DIR, "09-checkout-pickup.png") });
   console.log("09 OK: All 3 Step-3 fulfillment options verified in order");
 

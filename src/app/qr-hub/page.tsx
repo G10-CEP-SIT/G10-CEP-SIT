@@ -52,13 +52,13 @@ export default function QrHubPage() {
           </span>
           <h1 className="text-3xl sm:text-4xl mt-3">
             {locale === "ja"
-              ? "那須直売所 印刷用QRフィールドタグ"
-              : "Printable Nasu QR field tags"}
+              ? "大宮エリア店舗・直売所 印刷用QRタグ"
+              : "Printable Omiya store & farm QR tags"}
           </h1>
           <p className="text-sm text-[var(--color-muted)] mt-2 max-w-2xl">
             {locale === "ja"
-              ? "友愛の森や南ヶ丘牧場の売場にそのまま置けるQRカードです。発表スライドに貼れば、審査員が自分のスマホから即座にレシピとAI相談を体験できます。"
-              : "Designed to sit beside fresh vegetable crates at Yuai no Mori and Minamigaoka Farm—or drop straight onto your pitch slides so judges can scan live."}
+              ? "東大宮の提携スーパーや見沼田んぼの直売所にそのまま置けるQRカードです。発表スライドに貼れば、審査員が自分のスマホから即座にレシピとAI相談を体験できます。"
+              : "Designed to sit beside near-expiry shelves at Higashi-Omiya stores and Minuma farm stands—or drop onto pitch slides so judges can scan live."}
           </p>
         </div>
         <button
@@ -120,8 +120,8 @@ export default function QrHubPage() {
       <section className="space-y-4">
         <h2 className="text-xl sm:text-2xl">
           {locale === "ja"
-            ? "売場用・那須野菜＆乳製品QRカード"
-            : "Market crate QR cards (Yuai no Mori & Minamigaoka)"}
+            ? "売場用・大宮＆見沼食材QRカード"
+            : "Store shelf & market crate QR cards (Omiya & Minuma)"}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {NASU_PRODUCE.map((p) => {
