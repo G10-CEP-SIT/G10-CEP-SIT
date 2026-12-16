@@ -269,7 +269,7 @@ export function SiteHeader() {
                 onClick={() => setDrawerOpen(false)}
                 className="furrow-btn furrow-btn--primary w-full"
               >
-                {locale === "ja" ? "シェアキッチン通知ボードを開く" : "Open Nasu Kitchen board"}
+                {locale === "ja" ? "大宮シェアキッチンを開く" : "Open Omiya Kitchen board"}
               </Link>
             </div>
           </div>

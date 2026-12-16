@@ -76,72 +76,72 @@ export interface NasuMealKit {
 
 export const NASU_FARMS: NasuFarm[] = [
   {
-    id: "yuai-no-mori",
-    pinShape: "disc",
-    mapX: 0.34,
-    mapY: 0.56,
-    elevationM: 480,
+    id: "kuroiso-growers",
+    pinShape: "triangle",
+    mapX: 0.5,
+    mapY: 0.5,
+    elevationM: 14,
     name: {
-      en: "Yuai no Mori Farmers' Market",
-      ja: "道の駅 那須高原友愛の森",
+      en: "SIT Omiya Campus · Shared Prep Hub",
+      ja: "芝浦工業大学 大宮キャンパス・調理拠点",
     },
     area: {
-      en: "Takaku-Otsu, Nasu Town",
-      ja: "栃木県那須町高久乙",
+      en: "Fukasaku 307, Minuma-ku, Saitama",
+      ja: "埼玉県さいたま市見沼区深作307",
     },
     role: {
-      en: "On-site QR produce hub & morning harvest collection",
-      ja: "現地QRレシピ案内・朝採れ野菜集荷ハブ",
+      en: "Central B2B2C ready-to-cook prep & campus pickup hub",
+      ja: "ミールキット小分け調理・キャンパス受取拠点",
     },
     summary: {
-      en: "Over 90 local Nasu growers deliver morning-picked highland vegetables here daily. QR field tags beside each crate remove cooking hesitation on site.",
-      ja: "90軒以上の那須生産者が朝採れ高原野菜を毎日出荷。売場のQRタグで調理の迷いをその場で解消します。",
+      en: "Central hub at Shibaura Institute of Technology (Omiya Campus). Aggregates near-expiry supermarket/konbini stock and Minuma surplus produce into same-day ready-to-cook packs.",
+      ja: "芝浦工大・大宮キャンパスを中心拠点とし、周辺スーパー・コンビニの期限間近品と見沼の余剰野菜を当日中に半調理パックへ加工します。",
+    },
+  },
+  {
+    id: "yuai-no-mori",
+    pinShape: "disc",
+    mapX: 0.25,
+    mapY: 0.64,
+    elevationM: 12,
+    name: {
+      en: "Minuma Tanbo Farmers' Co-op",
+      ja: "見沼田んぼ 地元農家直売ハブ",
+    },
+    area: {
+      en: "Minuma / Shimin-no-Mori, Saitama",
+      ja: "さいたま市見沼区・市民の森周辺",
+    },
+    role: {
+      en: "Morning harvest & imperfect local produce partner",
+      ja: "朝採れ野菜・規格外農産物パートナー",
+    },
+    summary: {
+      en: "Local growers across Minuma Tanbo greenbelt supply freshly picked imperfect vegetables directly to the SIT Omiya prep hub with zero long-haul waste.",
+      ja: "大宮キャンパスに隣接する見沼田んぼ周辺の生産者が、味はそのままで形が不揃いな朝採れ野菜を毎日直送します。",
     },
   },
   {
     id: "minamigaoka-farm",
     pinShape: "diamond",
-    mapX: 0.67,
-    mapY: 0.31,
-    elevationM: 850,
+    mapX: 0.72,
+    mapY: 0.36,
+    elevationM: 16,
     name: {
-      en: "Minamigaoka Farm",
-      ja: "那須高原 南ヶ丘牧場",
+      en: "Higashi-Omiya & Fukasaku Chilled Partners",
+      ja: "東大宮・深作 スーパー＆乳製品パートナー",
     },
     area: {
-      en: "Yumoto Highland, Nasu Town",
-      ja: "栃木県那須町湯本",
+      en: "Higashi-Omiya / Haruoka, Minuma-ku",
+      ja: "さいたま市見沼区東大宮・春岡エリア",
     },
     role: {
-      en: "Rare Guernsey dairy & chilled specialty partner",
-      ja: "希少ガーンジィ乳製品・チルド食材パートナー",
+      en: "Near-expiry (≤2–3 days) dairy, meat & konbini surplus",
+      ja: "期限2〜3日以内の乳製品・精肉・コンビニ余剰連携",
     },
     summary: {
-      en: "Home to Japan's rarest Guernsey dairy herd (~200 cows nationwide). Rich golden milk and cultured butter turn everyday vegetables into kid-favorite dinners.",
-      ja: "国内わずか約200頭の希少なガーンジィ牛を飼育。濃厚なミルクとバターが野菜料理を子ども好みの味に変えます。",
-    },
-  },
-  {
-    id: "kuroiso-growers",
-    pinShape: "triangle",
-    mapX: 0.54,
-    mapY: 0.72,
-    elevationM: 560,
-    name: {
-      en: "Nasu Shared Kitchen & Growers",
-      ja: "那須シェアキッチン・生産者組合",
-    },
-    area: {
-      en: "Nasu Foothills, Tochigi",
-      ja: "栃木県那須山麓エリア",
-    },
-    role: {
-      en: "Pre-portioned chilled meal kit packing & dispatch",
-      ja: "ミールキット小分け梱包・チルド発送拠点",
-    },
-    summary: {
-      en: "Pairs fresh market vegetables with Minamigaoka dairy, pre-washed and portioned with printed dinner story cards for nationwide chilled delivery.",
-      ja: "友愛の森の野菜と南ヶ丘牧場の乳製品を組み合わせ、下ごしらえ済みで生産者ストーリーカードと共に冷蔵発送します。",
+      en: "Supermarkets and convenience stores around Higashi-Omiya and Fukasaku share near-expiry dairy and chilled proteins so we rescue them into tonight's ready-to-cook packs.",
+      ja: "東大宮駅・深作周辺のスーパーやコンビニから賞味・消費期限が近い乳製品・精肉を回収し、その日の夕食キットとして消費します。",
     },
   },
 ];
@@ -150,49 +150,49 @@ export const NASU_PRODUCE: NasuProduce[] = [
   {
     slug: "nasu-white-leek",
     farmId: "yuai-no-mori",
-    code: "NS-01",
+    code: "OM-01",
     name: {
-      en: "Nasu White Leek (Shirobijin)",
-      ja: "那須白美人ねぎ",
+      en: "Minuma White Leek (Shirobijin)",
+      ja: "見沼 白美人ねぎ",
     },
     subtitle: {
-      en: "Sweet highland leek with crisp snow-white stalks",
-      ja: "寒暖差で甘みが増す肉厚な白ねぎ",
+      en: "Sweet Saitama leek with crisp snow-white stalks from Minuma Tanbo",
+      ja: "見沼田んぼの土で育つ肉厚で甘い白ねぎ",
     },
     unit: {
       en: "3 stalks · 320 g",
       ja: "3本 · 320 g",
     },
-    priceJpy: 380,
+    priceJpy: 320,
     seasonTag: {
-      en: "In season",
-      ja: "旬の朝採れ",
+      en: "Local surplus",
+      ja: "見沼の朝採れ",
     },
     harvestNote: {
-      en: "Picked 06:00 · 480 m",
-      ja: "朝6時収穫 · 標高480 m",
+      en: "Picked 06:00 · Minuma-ku",
+      ja: "朝6時収穫 · 見沼区深作",
     },
     cookingBarrier: {
-      en: "Tourists often worry thick leeks taste spicy or stringy for young children.",
-      ja: "「太くて辛そう」「子どもが噛みにくいかも」と買い控えられがちです。",
+      en: "Busy families worry curved or thick leeks take too long to prep or taste spicy for kids.",
+      ja: "「太くて辛そう」「下処理が面倒」と平日の夕食では敬遠されがちです。",
     },
     image: "/images/produce-leek.jpg",
     producerStory: {
       farmerName: {
-        en: "Kenji Takahashi · Takaku Field #4",
-        ja: "高橋 健司さん・高久第4圃場",
+        en: "Kenji Takahashi · Minuma Field #4 (Fukasaku)",
+        ja: "高橋 健司さん・見沼区深作 第4圃場",
       },
       headline: {
-        en: "Cold Nasu mornings turn starch into natural sugar",
-        ja: "那須の冷え込みが、ねぎの甘みを引き出します",
+        en: "Winter morning frost in Minuma turns starch into natural sugar",
+        ja: "見沼の朝の冷え込みが、ねぎの甘みを引き出します",
       },
       body: {
-        en: "We mound volcanic Nasu soil high around each stalk four times a season so the white stem stays tender and sweet—like warm corn when pan-seared gently.",
-        ja: "那須の火山灰土を4回に分けて丁寧に土寄せし、光を遮ることで芯まで柔らかく甘く育てています。弱火でじっくり焼くと、とうもろこしのように甘くなります。",
+        en: "We mound dark Minuma loam high around each stalk four times a season so the white stem stays tender and sweet—already washed and pre-cut at the SIT Omiya prep hub.",
+        ja: "見沼の肥沃な土を4回に分けて丁寧に土寄せし、芯まで柔らかく甘く育てています。大宮キャンパスの拠点でカット済みだから手間なく使えます。",
       },
       dinnerTalkPrompt: {
-        en: "Ask at dinner: Why do farmers bury the bottom of the leek under soil?",
-        ja: "食卓の話題：「どうして農家さんはねぎに土をかぶせるのかな？」",
+        en: "Ask at dinner: How close is Minuma Tanbo Farm to SIT Omiya Campus?",
+        ja: "食卓の話題：「このねぎを育てた見沼の畑、芝浦工大のすぐ近くにあるんだよ！」",
       },
     },
     quickRecipes: [
@@ -254,56 +254,56 @@ export const NASU_PRODUCE: NasuProduce[] = [
   {
     slug: "minamigaoka-ganjii-milk",
     farmId: "minamigaoka-farm",
-    code: "NS-02",
+    code: "OM-02",
     name: {
-      en: "Ganjii Golden Milk",
-      ja: "ガーンジィゴールデンミルク",
+      en: "Saitama Rich Pasture Milk",
+      ja: "埼玉県産 リッチミルク",
     },
     subtitle: {
-      en: "Golden-hued milk from rare highland Guernsey cows",
-      ja: "希少なガーンジィ牛の濃厚ゴールデンミルク",
+      en: "Creamy local milk rescued within 2 days of store best-by date",
+      ja: "スーパーの期限2日以内在庫を活用した濃厚ミルク",
     },
     unit: {
       en: "1 bottle · 500 ml",
       ja: "1本 · 500 ml",
     },
-    priceJpy: 680,
+    priceJpy: 480,
     seasonTag: {
-      en: "Fresh chilled",
-      ja: "牧場直送チルド",
+      en: "Near-expiry rescue",
+      ja: "期限間近レスキュー",
     },
     harvestNote: {
-      en: "Pasteurized 07:30 · 850 m",
-      ja: "朝7時半殺菌 · 標高850 m",
+      en: "Seiyu Higashi-Omiya · ≤2d date",
+      ja: "西友 東大宮店連携 · 期限2日以内",
     },
     cookingBarrier: {
-      en: "Visitors enjoy it as a drink on site, rarely realizing it makes instant restaurant-grade family sauces.",
-      ja: "現地で飲むお土産として人気ですが、家庭料理のソースに使うと格別なことはあまり知られていません。",
+      en: "Near-expiry cartons are often left on shelves, yet cooking them into evening gratin or soup uses every drop safely.",
+      ja: "賞味期限が近い牛乳は売れ残りがちですが、その日のグラタンやスープに使えば無駄なく美味しく消費できます。",
     },
     image: "/images/produce-milk.jpg",
     producerStory: {
       farmerName: {
-        en: "Minamigaoka Dairy Team · Pasture North",
-        ja: "南ヶ丘牧場 酪農チーム・北牧草地",
+        en: "Higashi-Omiya Supermarket & Saitama Dairy Co-op",
+        ja: "東大宮パートナー店舗・埼玉酪農組合",
       },
       headline: {
-        en: "Naturally rich beta-carotene gives a golden creaminess",
-        ja: "自然なβカロテンが生む、やさしい黄金色のコク",
+        en: "Turning 2-day store surplus into creamy 15-minute sauces",
+        ja: "賞味期限2日前の牛乳が、15分で濃厚な夕食ソースに",
       },
       body: {
-        en: "Guernsey cows produce less volume than Holsteins, but their milk carries higher protein and natural golden cream—so a simple gratin or chowder needs no heavy roux.",
-        ja: "ホルスタインより搾乳量は少ないものの、乳脂肪とたんぱく質が豊富。市販のルーに頼らず野菜と煮るだけで、深いコクのあるシチューやグラタンに仕上がります。",
+        en: "Collected each morning from Seiyu Higashi-Omiya and partner chilled shelves, this fresh Saitama milk is portioned for tonight's dinner so zero cartons expire unsold.",
+        ja: "西友 東大宮店などの冷蔵棚から毎朝回収し、今夜の夕食分だけ小分けにして配送するため、店舗での廃棄ロスをゼロにします。",
       },
       dinnerTalkPrompt: {
-        en: "Ask at dinner: How many Guernsey cows live in all of Japan? (About 200!)",
-        ja: "食卓の話題：「日本にガーンジィ牛は何頭いるか知ってる？（約200頭なんだよ！）」",
+        en: "Ask at dinner: How does cooking near-expiry milk into soup help local Omiya stores?",
+        ja: "食卓の話題：「賞味期限が近い牛乳を今夜スープにすると、どうしてお店が助かるのかな？」",
       },
     },
     quickRecipes: [
       {
         id: "milk-quick-chowder",
         title: {
-          en: "No-Roux Golden Milk Corn Soup",
+          en: "No-Roux Rich Milk Corn Soup",
           ja: "ルーいらずの濃厚ミルクコーンチャウダー",
         },
         minutes: 12,
@@ -317,8 +317,8 @@ export const NASU_PRODUCE: NasuProduce[] = [
             ja: "玉ねぎとベーコンを鍋で3分炒めます。",
           },
           {
-            en: "Pour in 350 ml Ganjii milk and 150 g sweet corn; simmer gently 7 min.",
-            ja: "ガーンジィミルク350mlとコーン150gを加え、弱火で7分温めます。",
+            en: "Pour in 350 ml Saitama milk and 150 g sweet corn; simmer gently 7 min.",
+            ja: "ミルク350mlとコーン150gを加え、弱火で7分温めます。",
           },
           {
             en: "Season lightly with salt and a pinch of butter.",
@@ -332,45 +332,45 @@ export const NASU_PRODUCE: NasuProduce[] = [
   {
     slug: "nasu-highland-asparagus",
     farmId: "yuai-no-mori",
-    code: "NS-03",
+    code: "OM-03",
     name: {
-      en: "Nasu Highland Asparagus",
-      ja: "那須高原アスパラガス",
+      en: "Saitama Minuma Asparagus",
+      ja: "さいたま・見沼アスパラガス",
     },
     subtitle: {
-      en: "Juicy, crisp green spears grown in cool mountain air",
-      ja: "みずみずしく歯切れの良い高原アスパラ",
+      en: "Crisp green spears (mixed lengths) from Haruoka & Minuma",
+      ja: "春岡・見沼産のみずみずしいサイズ不揃いアスパラ",
     },
     unit: {
       en: "1 bunch · 180 g",
       ja: "1束 · 180 g",
     },
-    priceJpy: 460,
+    priceJpy: 380,
     seasonTag: {
-      en: "In season",
-      ja: "旬の朝採れ",
+      en: "Imperfect size",
+      ja: "サイズ不揃い活用",
     },
     harvestNote: {
-      en: "Picked 05:45 · 520 m",
-      ja: "朝5時45分収穫 · 標高520 m",
+      en: "Picked 05:45 · Haruoka",
+      ja: "朝5時45分収穫 · 見沼区春岡",
     },
     cookingBarrier: {
-      en: "Shoppers hesitate over peeling woody ends or overcooking it mushy.",
-      ja: "「根元が硬そう」「茹ですぎて水っぽくなりそう」と迷われやすい野菜です。",
+      en: "Odd-length stalks don't fit standard supermarket trays, even though they cook just as crisp and sweet.",
+      ja: "長さが不揃いだとスーパーの規格パックに入らず余りがちですが、味も食感も変わりません。",
     },
     image: "/images/produce-asparagus.jpg",
     producerStory: {
       farmerName: {
-        en: "Yumi Sato · Nasu Spring Ridge",
-        ja: "佐藤 由美さん・那須高原ハウス",
+        en: "Yumi Sato · Haruoka Greenhouse (Minuma-ku)",
+        ja: "佐藤 由美さん・春岡ハウス農園",
       },
       headline: {
-        en: "Snap once, cook 3 minutes—no boiling pot needed",
-        ja: "根元をポキッと折って3分焼くだけ。茹でなくて大丈夫",
+        en: "Pre-trimmed at our Omiya hub—pan-roast in 3 minutes",
+        ja: "大宮拠点で下処理済みだから、茹でずに3分焼くだけ",
       },
       body: {
-        en: "Because we harvest before sunrise while sugar sits in the tip, pan-roasting in a little oil keeps every drop of juice inside.",
-        ja: "日の出前の糖度が高いうちに収穫しています。茹でずに少量の油で蒸し焼きにすれば、旨みが逃げず甘く仕上がります。",
+        en: "Harvested before sunrise just 10 minutes from SIT Omiya Campus, mixed-length spears are trimmed to uniform ready-to-cook bites.",
+        ja: "芝浦工大 大宮キャンパスから車で10分の春岡ハウスで朝採れ。不揃いな穂先も工場で食べやすく揃えてお届けします。",
       },
       dinnerTalkPrompt: {
         en: "Ask at dinner: Did you know asparagus can grow 5 cm in a single warm day?",
@@ -410,45 +410,45 @@ export const NASU_PRODUCE: NasuProduce[] = [
   {
     slug: "nasu-forest-shiitake",
     farmId: "kuroiso-growers",
-    code: "NS-04",
+    code: "OM-04",
     name: {
-      en: "Nasu Log-Grown Shiitake",
-      ja: "那須原木しいたけ",
+      en: "Iwatsuki Log-Grown Shiitake",
+      ja: "岩槻・深作 原木しいたけ",
     },
     subtitle: {
       en: "Thick-capped oak-log mushrooms packed with natural umami",
-      ja: "ナラ原木で育つ肉厚・旨みたっぷりのしいたけ",
+      ja: "さいたま市岩槻・深作で育つ肉厚・旨みたっぷりのしいたけ",
     },
     unit: {
       en: "1 tray · 200 g",
       ja: "1パック · 200 g",
     },
-    priceJpy: 420,
+    priceJpy: 360,
     seasonTag: {
-      en: "In season",
-      ja: "旬の朝採れ",
+      en: "Cosmetic surplus",
+      ja: "傘欠けレスキュー",
     },
     harvestNote: {
-      en: "Forest shade · 560 m",
-      ja: "林間栽培 · 標高560 m",
+      en: "Fukasaku & Iwatsuki Woods",
+      ja: "深作・岩槻エリア林間栽培",
     },
     cookingBarrier: {
-      en: "Kids often pick mushrooms out when sliced large; finely dicing unlocks savory sweetness.",
-      ja: "大きく切ると子どもが避けがちですが、細かく刻むと極上の出汁になります。",
+      en: "Caps with small cosmetic chips are rejected by retail shelves, even though they're ideal diced for curry or gyoza.",
+      ja: "傘が少し欠けただけで売場に出にくいですが、カレーや餃子に刻めば極上の出汁になります。",
     },
     image: "/images/produce-shiitake.jpg",
     producerStory: {
       farmerName: {
-        en: "Hideo Watanabe · Nasu Oak Woods",
-        ja: "渡辺 秀雄さん・那須ナラ林",
+        en: "Hideo Watanabe · Iwatsuki & Fukasaku Woods",
+        ja: "渡辺 秀雄さん・岩槻・深作原木農園",
       },
       headline: {
-        en: "Two winters on local oak logs build real forest aroma",
-        ja: "那須のナラ原木で2冬じっくり育てた森の旨み",
+        en: "Oak-log umami grown right beside Omiya's greenbelt",
+        ja: "大宮の緑地帯そばで育てた、濃厚な原木しいたけの旨み",
       },
       body: {
-        en: "We never wash log-grown shiitake under running water—just brush the cap gently so the deep aroma stays intact for curries and gyoza.",
-        ja: "原木しいたけは水洗いせず軽く拭くだけ。カレーや餃子に刻んで入れると、お肉が少なくても満足感のある旨みが出ます。",
+        en: "We pre-dice chipped caps at our SIT Omiya Campus prep kitchen so kids enjoy deep savory flavor in curries and gyoza with zero prep hassle.",
+        ja: "大宮キャンパスのキッチンで傘欠けしいたけを細かく下処理するため、ご家庭での包丁いらずで旨みたっぷりに仕上がります。",
       },
       dinnerTalkPrompt: {
         en: "Ask at dinner: Mushrooms don't need sunlight like veggies—what do they grow on?",
@@ -488,45 +488,45 @@ export const NASU_PRODUCE: NasuProduce[] = [
   {
     slug: "nasu-sweet-tomato",
     farmId: "yuai-no-mori",
-    code: "NS-05",
+    code: "OM-05",
     name: {
-      en: "Nasu Highland Sweet Tomato",
-      ja: "那須高原完熟トマト",
+      en: "Minuma Vine-Ripened Tomato",
+      ja: "見沼 完熟トマト",
     },
     subtitle: {
-      en: "Vine-ripened red tomatoes with balanced acidity and juice",
-      ja: "樹上完熟で甘みと酸味のバランスが良い高原トマト",
+      en: "Fully ripe red tomatoes ideal for same-day simmering",
+      ja: "加熱調理にぴったりな樹上完熟のさいたまトマト",
     },
     unit: {
       en: "4 pieces · 400 g",
       ja: "4個 · 400 g",
     },
-    priceJpy: 520,
+    priceJpy: 420,
     seasonTag: {
-      en: "In season",
-      ja: "旬の朝採れ",
+      en: "Same-day ripe",
+      ja: "当日完熟レスキュー",
     },
     harvestNote: {
-      en: "Vine-ripened · 490 m",
-      ja: "樹上完熟 · 標高490 m",
+      en: "Shimin-no-Mori · Minuma",
+      ja: "市民の森・見沼直売所",
     },
     cookingBarrier: {
-      en: "Great raw, yet simmering them whole melts into a gentle curry base with zero sourness.",
-      ja: "生食だけでなく、加熱すると酸味が抜けて子ども向けのまろやかカレーに最適です。",
+      en: "Slightly soft vine-ripened tomatoes don't last days on store shelves, yet melt into sweet curry or soup in minutes.",
+      ja: "完熟で少し柔らかいトマトは日持ちしにくいですが、煮込むと砂糖いらずの甘いソースになります。",
     },
     image: "/images/produce-tomato.jpg",
     producerStory: {
       farmerName: {
-        en: "Aoi Nakamura · Takaku Greenhouse",
-        ja: "中村 葵さん・高久ハウス",
+        en: "Aoi Nakamura · Minuma Greenhouse",
+        ja: "中村 葵さん・見沼ハウス",
       },
       headline: {
-        en: "Nasu spring water keeps every fruit dense and sweet",
-        ja: "那須の湧き水と太陽がぎゅっと詰まった完熟トマト",
+        en: "Picked at peak ripeness for tonight's curry & chowder",
+        ja: "一番甘い完熟のタイミングで、その日の食卓へ",
       },
       body: {
-        en: "We wait until the shoulders blush crimson on the vine before picking, giving natural sweetness that replaces sugar in kids' sauces.",
-        ja: "ヘタの近くまで真っ赤になるのを待ってから収穫。砂糖を足さなくても自然な甘みで料理がまとまります。",
+        en: "Because our ready-to-cook packs are prepped the very same day near SIT Omiya, we can rescue fully ripe tomatoes that retail chains normally skip.",
+        ja: "大宮キャンパス周辺で当日中に調理パック化するため、流通に乗りにくい完熟トマトの甘みをそのまま活かせます。",
       },
       dinnerTalkPrompt: {
         en: "Ask at dinner: Does heating a tomato make it sweeter or more sour?",
@@ -537,8 +537,8 @@ export const NASU_PRODUCE: NasuProduce[] = [
       {
         id: "tomato-egg-stir",
         title: {
-          en: "Fluffy Nasu Tomato & Egg Skillet",
-          ja: "ふわとろ那須トマトの卵炒め",
+          en: "Fluffy Tomato & Egg Skillet",
+          ja: "ふわとろ完熟トマトの卵炒め",
         },
         minutes: 8,
         kidTip: {
@@ -551,7 +551,7 @@ export const NASU_PRODUCE: NasuProduce[] = [
             ja: "卵3個に少しの牛乳を混ぜて半熟に炒め、一度取り出します。",
           },
           {
-            en: "Cook wedged Nasu tomatoes 2 min with a pinch of salt and butter.",
+            en: "Cook wedged tomatoes 2 min with a pinch of salt and butter.",
             ja: "くし切りトマトをバターと塩少々で2分炒めます。",
           },
           {
@@ -566,45 +566,45 @@ export const NASU_PRODUCE: NasuProduce[] = [
   {
     slug: "minamigaoka-farm-butter",
     farmId: "minamigaoka-farm",
-    code: "NS-06",
+    code: "OM-06",
     name: {
-      en: "Minamigaoka Cultured Butter",
-      ja: "南ヶ丘 牧場手作りバター",
+      en: "Saitama Cultured Butter",
+      ja: "埼玉フレッシュバター",
     },
     subtitle: {
-      en: "Small-batch golden butter churned from Guernsey cream",
-      ja: "ガーンジィ生クリームから少量ずつ練り上げたバター",
+      en: "Portioned chilled butter from Higashi-Omiya dairy partners",
+      ja: "東大宮パートナー店舗と連携した使い切りバター",
     },
     unit: {
       en: "1 tub · 120 g",
       ja: "1個 · 120 g",
     },
-    priceJpy: 940,
+    priceJpy: 760,
     seasonTag: {
-      en: "Small batch",
-      ja: "少量手作り",
+      en: "Pre-portioned",
+      ja: "使い切り小分け",
     },
     harvestNote: {
-      en: "Churned daily · 850 m",
-      ja: "毎日仕込み · 標高850 m",
+      en: "Higashi-Omiya Chilled Hub",
+      ja: "東大宮チルド連携",
     },
     cookingBarrier: {
-      en: "Often saved only for toast, though 10 g finishes any stir-fried Nasu veggie effortlessly.",
-      ja: "パン専用と思われがちですが、10g加えるだけで那須野菜炒めが一気にごちそうになります。",
+      en: "Buying a full block often goes half-unused; 20 g pre-portioned packs finish weeknight veggies effortlessly.",
+      ja: "1箱買うと余らせがちなバターも、20g小分けなら平日の野菜炒めにちょうどよく使い切れます。",
     },
     image: "/images/produce-butter.jpg",
     producerStory: {
       farmerName: {
-        en: "Minamigaoka Creamery · Nasu Highland",
-        ja: "南ヶ丘牧場 バター工房",
+        en: "Higashi-Omiya Chilled & Dairy Team",
+        ja: "東大宮 チルド＆乳製品パートナー",
       },
       headline: {
-        en: "Clean highland aroma that melts lightly on vegetables",
-        ja: "重くならず野菜の香りを引き立てる高原バター",
+        en: "Exact 20 g portions—zero leftover butter in the fridge",
+        ja: "1回分の20g小分けで、冷蔵庫に余らせない",
       },
       body: {
-        en: "Slow-churned cream leaves a bright, clean finish—just one teaspoon over roasted Nasu leek or corn chowder brings the ranch straight to your dining table.",
-        ja: "ゆっくり練り上げたクリームは後味が軽やか。焼きねぎやチャウダーにひとさじ落とすだけで、那須の牧場の風味が広がります。",
+        en: "Paired with Minuma leeks or sweet corn, pre-measured butter packs let families finish dinner in 15 minutes with zero wasted dairy.",
+        ja: "見沼ねぎやコーンチャウダーに必要な20gだけをパックに同梱。計量の手間も使い残しもありません。",
       },
       dinnerTalkPrompt: {
         en: "Ask at dinner: How do you think liquid milk turns into solid butter?",
@@ -615,8 +615,8 @@ export const NASU_PRODUCE: NasuProduce[] = [
       {
         id: "butter-veggie-skillet",
         title: {
-          en: "10-Min Nasu Veggie Butter Toss",
-          ja: "那須野菜の牧場バター蒸し焼き",
+          en: "10-Min Saitama Veggie Butter Toss",
+          ja: "見沼野菜のバター蒸し焼き",
         },
         minutes: 10,
         kidTip: {
@@ -625,16 +625,16 @@ export const NASU_PRODUCE: NasuProduce[] = [
         },
         steps: [
           {
-            en: "Cut seasonal Nasu veggies into bite-size pieces.",
-            ja: "旬の那須野菜を一口大に切ります。",
+            en: "Cut seasonal Saitama veggies into bite-size pieces.",
+            ja: "旬の見沼野菜を一口大に切ります。",
           },
           {
             en: "Steam-sauté with 2 tbsp water in a covered pan for 5 min.",
             ja: "水大さじ2を加えてフタをし、5分蒸し焼きにします。",
           },
           {
-            en: "Turn off heat and toss with 10 g Minamigaoka butter and a pinch of salt.",
-            ja: "火を止めて牧場バター10gと塩少々を絡めて完成。",
+            en: "Turn off heat and toss with 10 g butter and a pinch of salt.",
+            ja: "火を止めてバター10gと塩少々を絡めて完成。",
           },
         ],
       },
@@ -648,14 +648,14 @@ export const NASU_MEAL_KITS: NasuMealKit[] = [
     id: "leek-milk-gratin",
     code: "KIT-01",
     name: {
-      en: "Creamy Nasu Leek & Ganjii Milk Gratin",
-      ja: "那須白美人ねぎとガーンジィミルクのグラタン",
+      en: "Creamy Minuma Leek & Saitama Milk Gratin Pack",
+      ja: "見沼白美人ねぎと埼玉ミルクのグラタンキット",
     },
     shortPitch: {
-      en: "Sweet seared white leeks baked in velvety Minamigaoka golden milk sauce.",
-      ja: "甘く焼いた白美人ねぎを南ヶ丘の濃厚ミルクソースで焼き上げる人気No.1キット。",
+      en: "Sweet seared Minuma leeks baked in rescued Seiyu Higashi-Omiya milk sauce.",
+      ja: "見沼の白美人ねぎと東大宮連携ミルクの濃厚ホワイトソースで焼く人気No.1パック。",
     },
-    priceJpy: 2480,
+    priceJpy: 1980,
     prepMinutes: 20,
     servings: 4,
     kidScore: 5,
@@ -668,30 +668,30 @@ export const NASU_MEAL_KITS: NasuMealKit[] = [
     farmIds: ["yuai-no-mori", "minamigaoka-farm"],
     image: "/images/kit-gratin.jpg",
     ingredientsIncluded: [
-      { item: { en: "Nasu White Leek (washed & sliced)", ja: "那須白美人ねぎ（カット済）" }, amount: "240 g", origin: { en: "Yuai no Mori", ja: "友愛の森" } },
-      { item: { en: "Ganjii Golden Milk", ja: "ガーンジィゴールデンミルク" }, amount: "300 ml", origin: { en: "Minamigaoka Farm", ja: "南ヶ丘牧場" } },
-      { item: { en: "Minamigaoka Cultured Butter", ja: "牧場手作りバター" }, amount: "20 g", origin: { en: "Minamigaoka Farm", ja: "南ヶ丘牧場" } },
+      { item: { en: "Minuma White Leek (washed & sliced)", ja: "見沼白美人ねぎ（カット済）" }, amount: "240 g", origin: { en: "Minuma Farms", ja: "見沼田んぼ農家" } },
+      { item: { en: "Saitama Rich Milk (2-day store rescue)", ja: "埼玉県産リッチミルク（期限間近）" }, amount: "300 ml", origin: { en: "Seiyu Higashi-Omiya", ja: "西友 東大宮店" } },
+      { item: { en: "Saitama Cultured Butter", ja: "埼玉フレッシュバター" }, amount: "20 g", origin: { en: "Higashi-Omiya Hub", ja: "東大宮チルド" } },
       { item: { en: "Chicken thigh cubes & macaroni", ja: "鶏もも肉・早ゆでマカロニ" }, amount: "320 g" },
       { item: { en: "Mild shredded gouda cheese", ja: "まろやかチーズ" }, amount: "80 g" },
     ],
     steps: [
-      { en: "Sauté pre-cut Nasu white leeks and chicken in Minamigaoka butter for 5 min.", ja: "牧場バターで白美人ねぎと鶏肉を5分炒めます。" },
-      { en: "Sprinkle included flour, stir 1 min, then pour in 300 ml Ganjii milk and macaroni.", ja: "付属の小麦粉を絡め、ガーンジィミルク300mlとマカロニを加えます。" },
+      { en: "Sauté pre-cut Minuma white leeks and chicken in butter for 5 min.", ja: "付属バターで白美人ねぎと鶏肉を5分炒めます。" },
+      { en: "Sprinkle included flour, stir 1 min, then pour in 300 ml Saitama milk and macaroni.", ja: "付属の小麦粉を絡め、ミルク300mlとマカロニを加えます。" },
       { en: "Simmer gently 6 min until thick and creamy—no separate boiling pot needed.", ja: "弱中火で6分煮てとろみをつけます（別茹で不要）。" },
       { en: "Top with cheese and bake or broil 7 min until golden brown.", ja: "チーズをのせてトースターまたはオーブンで7分焼いて完成。" },
     ],
     dinnerTalk: {
       storyTitle: {
-        en: "Two Nasu neighbors in one warm dish",
-        ja: "友愛の森と南ヶ丘牧場が出会った一皿",
+        en: "Minuma fields meet Higashi-Omiya supermarkets in one dish",
+        ja: "見沼の畑と東大宮のスーパーがつながった一皿",
       },
       storyBody: {
-        en: "Kenji Takahashi's frost-sweetened white leeks from 480 m meet Minamigaoka's rare Guernsey milk from 850 m up the mountain.",
-        ja: "標高480mの高橋さんの白美人ねぎと、標高850mの南ヶ丘牧場のガーンジィミルクが食卓で出会います。",
+        en: "Kenji Takahashi's curved white leeks from Fukasaku meet 2-day near-expiry milk rescued from Seiyu Higashi-Omiya—prepped same day at our SIT Omiya hub.",
+        ja: "深作の高橋さんの規格外ねぎと、西友 東大宮店の期限間近ミルクを芝浦工大・大宮拠点で当日パック化しました。",
       },
       questionForKids: {
-        en: "Did the Nasu leek taste sweet or spicy? Guess why the milk looks slightly golden!",
-        ja: "「白美人ねぎ、甘かった？ミルクがほんのり金色なのはなぜだと思う？」",
+        en: "Did the Minuma leek taste sweet or spicy? Notice how rescuing near-expiry milk made it extra creamy!",
+        ja: "「見沼のねぎ、甘かった？お家の近くのスーパーから救ったミルクのお味はどう？」",
       },
     },
   },
@@ -699,14 +699,14 @@ export const NASU_MEAL_KITS: NasuMealKit[] = [
     id: "asparagus-pork-rolls",
     code: "KIT-02",
     name: {
-      en: "Crispy Nasu Asparagus & Cheese Pork Rolls",
-      ja: "那須アスパラのチーズ肉巻きキット",
+      en: "Crispy Minuma Asparagus & Cheese Pork Rolls",
+      ja: "見沼アスパラのチーズ肉巻きパック",
     },
     shortPitch: {
-      en: "Juicy highland asparagus wrapped in tender pork with sweet-savory glaze—kids help roll.",
-      ja: "みずみずしい高原アスパラを豚肉とチーズで巻いて焼くだけ。親子で巻く楽しさも。",
+      en: "Odd-length Haruoka asparagus wrapped in near-expiry Maruetsu pork with sweet glaze.",
+      ja: "春岡の不揃いアスパラを提携スーパーの豚肉＆チーズで巻いて焼く15分パック。",
     },
-    priceJpy: 2280,
+    priceJpy: 1880,
     prepMinutes: 15,
     servings: 4,
     kidScore: 5,
@@ -719,8 +719,8 @@ export const NASU_MEAL_KITS: NasuMealKit[] = [
     farmIds: ["yuai-no-mori", "kuroiso-growers"],
     image: "/images/kit-asparagus.jpg",
     ingredientsIncluded: [
-      { item: { en: "Nasu Highland Asparagus (trimmed)", ja: "那須高原アスパラガス（下処理済）" }, amount: "180 g", origin: { en: "Yuai no Mori", ja: "友愛の森" } },
-      { item: { en: "Tochigi thin-sliced pork loin", ja: "栃木県産 豚ロース薄切り" }, amount: "280 g", origin: { en: "Nasu Growers", ja: "那須生産者" } },
+      { item: { en: "Minuma Asparagus (pre-trimmed)", ja: "見沼・春岡アスパラガス（下処理済）" }, amount: "180 g", origin: { en: "Haruoka Farm", ja: "春岡農園" } },
+      { item: { en: "Saitama thin-sliced pork loin (2-day rescue)", ja: "埼玉県産 豚ロース薄切り（店舗余剰）" }, amount: "280 g", origin: { en: "Maruetsu Higashi-Omiya", ja: "マルエツ東大宮" } },
       { item: { en: "Mild cheddar strips", ja: "チェダーチーズスティック" }, amount: "80 g" },
       { item: { en: "Sweet soy-apple glaze pouch", ja: "特製りんご甘辛ダレ" }, amount: "60 ml" },
     ],
@@ -732,12 +732,12 @@ export const NASU_MEAL_KITS: NasuMealKit[] = [
     ],
     dinnerTalk: {
       storyTitle: {
-        en: "Picked before sunrise on Nasu Spring Ridge",
-        ja: "日の出前に収穫されるアスパラのひみつ",
+        en: "Picked 10 minutes from SIT Omiya Campus",
+        ja: "芝浦工大・大宮キャンパスから車で10分の朝採れ",
       },
       storyBody: {
-        en: "Farmer Yumi Sato picks every spear at 5:45 AM when morning dew locks sweetness inside the stalks.",
-        ja: "佐藤さんは毎朝5時45分に収穫。朝露をまとったアスパラは穂先まで甘みが詰まっています。",
+        en: "Farmer Yumi Sato picks odd-length spears at 5:45 AM in Haruoka, paired with same-day pork from Maruetsu Higashi-Omiya.",
+        ja: "春岡の佐藤さんが朝5時45分に収穫した不揃いアスパラと、マルエツ東大宮の当日精肉を組み合わせました。",
       },
       questionForKids: {
         en: "Count the green rings when we slice your roll—how tall can asparagus grow in one day?",
@@ -749,14 +749,14 @@ export const NASU_MEAL_KITS: NasuMealKit[] = [
     id: "tomato-shiitake-curry",
     code: "KIT-03",
     name: {
-      en: "Sweet Nasu Tomato & Shiitake Mild Kid Curry",
-      ja: "那須トマトとしいたけのまろやかキッズカレー",
+      en: "Minuma Tomato & Iwatsuki Shiitake Mild Curry Pack",
+      ja: "見沼トマトと岩槻しいたけのまろやかカレー",
     },
     shortPitch: {
-      en: "Dairy-free, gentle vegetable curry naturally sweetened by vine-ripened Nasu tomatoes.",
-      ja: "乳製品不使用。完熟トマトの甘みと原木しいたけの旨みだけで仕上げるやさしいカレー。",
+      en: "Dairy-free, gentle vegetable curry sweetened by same-day ripe Minuma tomatoes.",
+      ja: "乳製品不使用。見沼の完熟トマトと岩槻しいたけの旨みだけで仕上げる時短カレー。",
     },
-    priceJpy: 2180,
+    priceJpy: 1780,
     prepMinutes: 20,
     servings: 4,
     kidScore: 5,
@@ -766,28 +766,28 @@ export const NASU_MEAL_KITS: NasuMealKit[] = [
     farmIds: ["yuai-no-mori", "kuroiso-growers"],
     image: "/images/kit-curry.jpg",
     ingredientsIncluded: [
-      { item: { en: "Nasu Highland Sweet Tomatoes (diced)", ja: "那須高原完熟トマト（ダイス）" }, amount: "350 g", origin: { en: "Yuai no Mori", ja: "友愛の森" } },
-      { item: { en: "Nasu Log-Grown Shiitake (finely minced)", ja: "那須原木しいたけ（みじん切）" }, amount: "140 g", origin: { en: "Nasu Growers", ja: "那須生産者" } },
+      { item: { en: "Minuma Ripe Tomatoes (pre-diced)", ja: "見沼完熟トマト（ダイス済）" }, amount: "350 g", origin: { en: "Shimin-no-Mori Hub", ja: "市民の森直売" } },
+      { item: { en: "Iwatsuki Log Shiitake (finely minced)", ja: "岩槻・深作 原木しいたけ（みじん切）" }, amount: "140 g", origin: { en: "Fukasaku Woods", ja: "深作農園" } },
       { item: { en: "Ground pork & diced sweet carrot", ja: "豚ひき肉・甘み人参" }, amount: "300 g" },
       { item: { en: "Mild dairy-free spice & apple roux", ja: "乳不使用・甘口りんごカレールー" }, amount: "90 g" },
     ],
     steps: [
       { en: "Brown minced pork, carrot, and finely diced shiitake in one pot for 4 min.", ja: "鍋で豚ひき肉・人参・みじん切りしいたけを4分炒めます。" },
-      { en: "Add juicy Nasu tomatoes and 250 ml water; simmer 10 min until tomatoes melt.", ja: "完熟トマトと水250mlを加え、トマトがとろけるまで10分煮込みます。" },
+      { en: "Add juicy Minuma tomatoes and 250 ml water; simmer 10 min until tomatoes melt.", ja: "完熟トマトと水250mlを加え、トマトがとろけるまで10分煮込みます。" },
       { en: "Turn heat low, stir in mild apple curry roux until smooth (5 min).", ja: "弱火にして甘口ルーを溶かし、5分とろみをつけます。" },
-      { en: "Serve over warm rice—zero spicy heat, full forest umami.", ja: "温かいごはんにかけて完成。きのこが苦手な子も気付きません。" },
+      { en: "Serve over warm rice—zero spicy heat, full local umami.", ja: "温かいごはんにかけて完成。きのこが苦手な子も気付きません。" },
     ],
     dinnerTalk: {
       storyTitle: {
-        en: "Hidden forest umami from Nasu oak logs",
-        ja: "森の原木しいたけが隠れたおいしさの秘密",
+        en: "Hidden forest umami from Fukasaku & Iwatsuki oak logs",
+        ja: "深作・岩槻の原木しいたけが隠れたおいしさの秘密",
       },
       storyBody: {
-        en: "Hideo Watanabe's log-grown shiitake melt right into Aoi Nakamura's ripe tomatoes for natural savory richness.",
-        ja: "渡辺さんの原木しいたけと中村さんの完熟トマトが溶け合い、砂糖なしでも深いコクが生まれます。",
+        en: "Hideo Watanabe's odd-cap shiitake melt right into Aoi Nakamura's same-day ripe tomatoes—rescuing 520 g of local food in one pot.",
+        ja: "渡辺さんの傘欠けしいたけと中村さんの完熟トマトが溶け合い、ひと鍋で520gの食品ロスを削減します。",
       },
       questionForKids: {
-        en: "Can you spot the secret forest ingredient hiding inside tonight's sweet curry?",
+        en: "Can you spot the secret mushroom umami hiding inside tonight's sweet curry?",
         ja: "「今日の甘いカレーの中に、森で育ったひみつの食材が隠れているよ。どれかな？」",
       },
     },
@@ -796,14 +796,14 @@ export const NASU_MEAL_KITS: NasuMealKit[] = [
     id: "leek-teriyaki-bowl",
     code: "KIT-04",
     name: {
-      en: "Sweet Nasu Leek Teriyaki Chicken Bowl",
-      ja: "白美人ねぎの甘辛照り焼きチキン丼キット",
+      en: "Seared Minuma Leek Teriyaki Chicken Bowl",
+      ja: "見沼ねぎの甘辛照り焼きチキン丼パック",
     },
     shortPitch: {
-      en: "15-minute weeknight hero: seared golden Nasu leeks & tender glazed chicken over rice.",
-      ja: "平日15分の味方。とろ甘に焼いた白美人ねぎと照り焼きチキンのボリューム丼。",
+      en: "15-minute weeknight hero: seared Minuma leeks & rescued konbini/market chicken over rice.",
+      ja: "平日15分の味方。見沼の白美人ねぎと提携店チキンのボリューム丼。",
     },
-    priceJpy: 2080,
+    priceJpy: 1680,
     prepMinutes: 15,
     servings: 4,
     kidScore: 5,
@@ -816,28 +816,28 @@ export const NASU_MEAL_KITS: NasuMealKit[] = [
     farmIds: ["yuai-no-mori", "kuroiso-growers"],
     image: "/images/kit-teriyaki.jpg",
     ingredientsIncluded: [
-      { item: { en: "Nasu White Leek (3 cm coins)", ja: "那須白美人ねぎ（3cmカット）" }, amount: "260 g", origin: { en: "Yuai no Mori", ja: "友愛の森" } },
-      { item: { en: "Bite-size chicken thigh", ja: "ひと口大 鶏もも肉" }, amount: "340 g" },
-      { item: { en: "Nasu honey-teriyaki sauce", ja: "那須はちみつ照り焼きダレ" }, amount: "80 ml" },
+      { item: { en: "Minuma White Leek (3 cm coins)", ja: "見沼白美人ねぎ（3cmカット）" }, amount: "260 g", origin: { en: "Minuma Farms", ja: "見沼田んぼ農家" } },
+      { item: { en: "Pre-cut chicken thigh (near-expiry rescue)", ja: "ひと口大 鶏もも肉（店舗期限間近）" }, amount: "340 g", origin: { en: "7-Eleven & Maruetsu", ja: "深作・東大宮店舗" } },
+      { item: { en: "Honey-teriyaki glaze pouch", ja: "特製はちみつ照り焼きダレ" }, amount: "80 ml" },
       { item: { en: "Toasted sesame & nori topping", ja: "煎りごま・刻みのり" }, amount: "15 g" },
     ],
     steps: [
       { en: "Sear chicken skin-side down in a skillet for 4 min until golden.", ja: "フライパンで鶏肉を皮目から4分こんがり焼きます。" },
-      { en: "Add Nasu white leek coins beside the chicken; cover and cook 4 min.", ja: "空いたところに白美人ねぎを並べ、フタをして4分蒸し焼きにします。" },
+      { en: "Add Minuma white leek coins beside the chicken; cover and cook 4 min.", ja: "空いたところに白美人ねぎを並べ、フタをして4分蒸し焼きにします。" },
       { en: "Pour in honey-teriyaki sauce and bubble 2 min until glossy.", ja: "はちみつ照り焼きダレを加え、照りが出るまで2分絡めます。" },
       { en: "Pile onto bowls of rice and let kids sprinkle sesame and nori.", ja: "ごはんにのせ、ごまとのりを散らして完成。" },
     ],
     dinnerTalk: {
       storyTitle: {
-        en: "Why Nasu leeks sear like sweet marshmallows",
-        ja: "焼くととろける白美人ねぎの秘密",
+        en: "Zero-chop 15-minute dinner prepped at SIT Omiya",
+        ja: "包丁いらず15分！大宮キャンパス拠点でカット済み",
       },
       storyBody: {
-        en: "Grown in soft volcanic soil at Takaku Field #4, these stalks caramelize quickly without turning tough.",
-        ja: "高久第4圃場のふかふか火山灰土で育った白美人ねぎは、焼くだけで中がとろとろになります。",
+        en: "Curved leeks from Fukasaku caramelize quickly in the skillet while saving busy parents 25 minutes of shopping and chopping.",
+        ja: "深作の曲がりねぎは焼くだけでとろ甘に。買い物と下ごしらえの時間を丸ごと節約します。",
       },
       questionForKids: {
-        en: "Which piece got sweeter in the pan—the chicken or the caramelized Nasu leek?",
+        en: "Which piece got sweeter in the pan—the chicken or the caramelized Minuma leek?",
         ja: "「フライパンで焼いたねぎとお肉、どっちが甘くなったかな？」",
       },
     },
@@ -846,14 +846,14 @@ export const NASU_MEAL_KITS: NasuMealKit[] = [
     id: "golden-milk-chowder",
     code: "KIT-05",
     name: {
-      en: "Minamigaoka Milk Corn & Veggie Chowder Kit",
-      ja: "南ヶ丘ミルクの濃厚コーンチャウダーキット",
+      en: "Saitama Milk Corn & Veggie Chowder Pack",
+      ja: "埼玉ミルクの濃厚コーンチャウダーパック",
     },
     shortPitch: {
-      en: "Velvety ranch milk chowder with sweet Nasu tomatoes, corn, and warm buttered rolls.",
-      ja: "ガーンジィミルクと牧場バターで煮込む濃厚チャウダー。焼きたて風ロールパン付き。",
+      en: "Velvety chowder turning 2-day near-expiry milk & ripe Minuma tomatoes into a cozy meal.",
+      ja: "期限2日以内の店舗ミルクと完熟トマトを濃厚チャウダーに変える温活パック。",
     },
-    priceJpy: 1980,
+    priceJpy: 1620,
     prepMinutes: 15,
     servings: 4,
     kidScore: 5,
@@ -866,29 +866,29 @@ export const NASU_MEAL_KITS: NasuMealKit[] = [
     farmIds: ["minamigaoka-farm", "yuai-no-mori"],
     image: "/images/kit-chowder.jpg",
     ingredientsIncluded: [
-      { item: { en: "Ganjii Golden Milk", ja: "ガーンジィゴールデンミルク" }, amount: "400 ml", origin: { en: "Minamigaoka Farm", ja: "南ヶ丘牧場" } },
-      { item: { en: "Minamigaoka Cultured Butter", ja: "牧場手作りバター" }, amount: "20 g", origin: { en: "Minamigaoka Farm", ja: "南ヶ丘牧場" } },
-      { item: { en: "Sweet corn, diced potato & Nasu tomato", ja: "スイートコーン・じゃがいも・那須トマト" }, amount: "320 g", origin: { en: "Yuai no Mori", ja: "友愛の森" } },
-      { item: { en: "4 soft highland milk rolls", ja: "高原ミルクパン（4個）" }, amount: "180 g" },
+      { item: { en: "Saitama Rich Milk (2-day store rescue)", ja: "埼玉県産ミルク（期限間近）" }, amount: "400 ml", origin: { en: "Seiyu Higashi-Omiya", ja: "西友 東大宮店" } },
+      { item: { en: "Saitama Cultured Butter", ja: "埼玉フレッシュバター" }, amount: "20 g", origin: { en: "Higashi-Omiya Hub", ja: "東大宮チルド" } },
+      { item: { en: "Sweet corn, diced potato & Minuma tomato", ja: "スイートコーン・じゃがいも・見沼トマト" }, amount: "320 g", origin: { en: "Minuma Farms", ja: "見沼田んぼ農家" } },
+      { item: { en: "4 soft bakery milk rolls", ja: "ふんわりミルクパン（4個）" }, amount: "180 g" },
     ],
     steps: [
-      { en: "Melt half the Minamigaoka butter; sauté diced potato, onion, and corn 4 min.", ja: "牧場バター半量でじゃがいも・玉ねぎ・コーンを4分炒めます。" },
+      { en: "Melt half the butter; sauté diced potato, onion, and corn 4 min.", ja: "バター半量でじゃがいも・玉ねぎ・コーンを4分炒めます。" },
       { en: "Add 150 ml water and simmer 5 min until potatoes are tender.", ja: "水150mlを加えて5分煮てじゃがいもを柔らかくします。" },
-      { en: "Pour in 400 ml Ganjii Golden Milk and diced tomato; warm gently 4 min (do not boil).", ja: "ガーンジィミルク400mlとトマトを加え、沸騰させずに4分温めます。" },
+      { en: "Pour in 400 ml Saitama milk and diced tomato; warm gently 4 min (do not boil).", ja: "ミルク400mlとトマトを加え、沸騰させずに4分温めます。" },
       { en: "Warm the rolls with remaining butter and serve together.", ja: "残りのバターで温めたミルクパンを添えて完成。" },
     ],
     dinnerTalk: {
       storyTitle: {
-        en: "Direct from 850 m up the Nasu mountain pasture",
-        ja: "標高850m・南ヶ丘牧場の朝の味",
+        en: "Rescued from Higashi-Omiya shelves before expiration",
+        ja: "東大宮のスーパー棚から無駄なく救出したミルクの一杯",
       },
       storyBody: {
-        en: "The same golden milk families sip after visiting Minamigaoka Farm arrives chilled to anchor a cozy weeknight soup.",
-        ja: "旅行先で飲んだあの濃厚ミルクが、平日の夜に家族を温めるスープとして自宅に届きます。",
+        en: "By matching near-expiry milk from Seiyu Higashi-Omiya with same-day orders, families save money while cutting neighborhood store waste.",
+        ja: "西友 東大宮店の期限間近ミルクを注文分だけその日に届けることで、家計にも地域にもやさしい夕食になります。",
       },
       questionForKids: {
-        en: "Remember the cows at Nasu? What color are Guernsey cows compared to black-and-white cows?",
-        ja: "「南ヶ丘牧場のガーンジィ牛は、白黒じゃなくて何色の牛さんだったかな？」",
+        en: "How much food waste did our family save tonight by choosing this chowder?",
+        ja: "「このチャウダーを選んで、今夜は何グラムの食品ロスを減らせたかな？」",
       },
     },
   },
@@ -896,14 +896,14 @@ export const NASU_MEAL_KITS: NasuMealKit[] = [
     id: "nasu-rainbow-gyoza",
     code: "KIT-06",
     name: {
-      en: "Nasu Veggie Rainbow Gyoza Kit",
-      ja: "那須野菜の彩りぎょうざキット",
+      en: "Omiya Veggie Rainbow Gyoza Pack",
+      ja: "大宮・見沼野菜の彩りぎょうざパック",
     },
     shortPitch: {
-      en: "Interactive weekend family cooking: pre-chopped Nasu leek, shiitake, asparagus & crispy wrappers.",
-      ja: "週末に家族で包む体験型キット。刻み済みの那須野菜3種で手軽にパリパリ餃子。",
+      en: "Pre-chopped Minuma leek, Iwatsuki shiitake & Haruoka asparagus—fold together in 15 min.",
+      ja: "刻み済みの見沼ねぎ・岩槻しいたけ・春岡アスパラを家族で楽しく包む餃子パック。",
     },
-    priceJpy: 2380,
+    priceJpy: 1920,
     prepMinutes: 25,
     servings: 4,
     kidScore: 4,
@@ -916,25 +916,25 @@ export const NASU_MEAL_KITS: NasuMealKit[] = [
     farmIds: ["yuai-no-mori", "kuroiso-growers"],
     image: "/images/kit-gyoza.jpg",
     ingredientsIncluded: [
-      { item: { en: "Finely chopped Nasu leek, shiitake & asparagus", ja: "刻み那須野菜ミックス（ねぎ・しいたけ・アスパラ）" }, amount: "260 g", origin: { en: "Yuai no Mori", ja: "友愛の森" } },
-      { item: { en: "Seasoned Tochigi pork filling base", ja: "味付け済み栃木豚あん" }, amount: "260 g", origin: { en: "Nasu Growers", ja: "那須生産者" } },
+      { item: { en: "Finely chopped Minuma leek, shiitake & asparagus", ja: "刻み見沼野菜ミックス（ねぎ・しいたけ・アスパラ）" }, amount: "260 g", origin: { en: "Minuma Farms", ja: "見沼田んぼ農家" } },
+      { item: { en: "Seasoned Saitama pork filling base", ja: "味付け済み埼玉県産豚あん" }, amount: "260 g", origin: { en: "Higashi-Omiya Market", ja: "東大宮提携店" } },
       { item: { en: "32 crisp gyoza wrappers", ja: "パリッと餃子の皮（32枚）" }, amount: "200 g" },
       { item: { en: "Mild citrus-soy dipping sauce", ja: "まろやか柚子ぽん酢" }, amount: "60 ml" },
     ],
     steps: [
-      { en: "Knead the pre-chopped Nasu veggies into the seasoned pork in one bowl (2 min).", ja: "ボウルで刻み那須野菜と味付け豚あんを2分よく混ぜます。" },
+      { en: "Knead the pre-chopped Minuma veggies into the seasoned pork in one bowl (2 min).", ja: "ボウルで刻み見沼野菜と味付け豚あんを2分よく混ぜます。" },
       { en: "Gather the family at the table to fold 32 gyoza together (10 min).", ja: "家族みんなで食卓を囲み、32個の皮に包みます（約10分）。" },
       { en: "Arrange in an oiled skillet, brown 2 min, add 80 ml water, cover and steam 5 min.", ja: "フライパンに並べて2分焼き、水80mlを加えてフタをし5分蒸し焼き。" },
       { en: "Uncover 2 min until bottoms turn crispy golden brown.", ja: "フタを外して2分水分を飛ばし、羽根パリパリで完成。" },
     ],
     dinnerTalk: {
       storyTitle: {
-        en: "Three Tochigi farms folded into every bite",
-        ja: "3つの那須生産者の野菜をひと包みに",
+        en: "Three Minuma-ku neighbors folded into every bite",
+        ja: "見沼区・東大宮の3つの恵みをひと包みに",
       },
       storyBody: {
-        en: "Tochigi is famous for gyoza—this kit fills every wrapper with Nasu highland veggies so kids taste the harvest they folded themselves.",
-        ja: "餃子どころ栃木ならではの体験キット。自分で包んだ那須野菜なら、いつもより美味しく感じられます。",
+        en: "Imperfect leeks, odd-cap shiitake, and mixed-length asparagus all find a delicious home when chopped together at our SIT Omiya hub.",
+        ja: "曲がりねぎ・傘欠けしいたけ・不揃いアスパラも、大宮キャンパス拠点で刻んで混ぜれば家族みんなで楽しめる餃子になります。",
       },
       questionForKids: {
         en: "Whose folded gyoza has the funniest shape? Can you taste the crunchy green asparagus inside?",
@@ -1118,80 +1118,86 @@ export const DEFAULT_SUPPLY_ITEMS: SupplyItem[] = [
   {
     id: "sup-leek",
     sourceType: "farmer_surplus",
-    sourceName: { en: "Takaku Local Farm", ja: "高久 地元農家" },
-    name: { en: "Curved Nasu White Leeks", ja: "曲がり那須白美人ねぎ（規格外）" },
+    sourceName: { en: "Minuma Tanbo Growers (Fukasaku)", ja: "見沼田んぼ 地元農家（深作）" },
+    name: { en: "Curved Saitama White Leeks", ja: "見沼産 曲がり白ねぎ（規格外）" },
     unit: "240 g",
     reasonTag: { en: "Imperfect shape", ja: "規格外・曲がり" },
     discountPct: 30,
     wasteSavedG: 240,
     stock: "in_stock",
-    mapX: 0.28,
-    mapY: 0.52,
+    mapX: 0.25,
+    mapY: 0.64,
   },
   {
     id: "sup-asparagus",
     sourceType: "farmer_surplus",
-    sourceName: { en: "Spring Ridge Grower", ja: "那須高原ハウス農家" },
-    name: { en: "Mixed-Length Highland Asparagus", ja: "サイズ不揃いアスパラガス" },
+    sourceName: { en: "Haruoka Greenhouse Co-op", ja: "春岡 ハウス農園" },
+    name: { en: "Mixed-Length Saitama Asparagus", ja: "さいたま産 サイズ不揃いアスパラ" },
     unit: "180 g",
     reasonTag: { en: "Mixed size surplus", ja: "サイズ不揃い" },
     discountPct: 25,
     wasteSavedG: 180,
     stock: "in_stock",
-    mapX: 0.38,
-    mapY: 0.36,
+    mapX: 0.36,
+    mapY: 0.3,
   },
   {
     id: "sup-tomato",
     sourceType: "farmer_surplus",
-    sourceName: { en: "Yuai no Mori Co-op", ja: "友愛の森 生産者直売" },
-    name: { en: "Ripe Vine Tomatoes (Slightly Soft)", ja: "完熟トマト（加熱調理向け）" },
+    sourceName: { en: "Shimin no Mori Agri-Hub", ja: "市民の森・見沼直売所" },
+    name: { en: "Ripe Vine Tomatoes (Same-Day Surplus)", ja: "見沼 完熟トマト（当日余剰）" },
     unit: "350 g",
     reasonTag: { en: "Same-day ripe surplus", ja: "当日完熟ロス削減" },
     discountPct: 35,
     wasteSavedG: 350,
     stock: "in_stock",
-    mapX: 0.34,
-    mapY: 0.62,
+    mapX: 0.29,
+    mapY: 0.76,
   },
   {
     id: "sup-shiitake",
     sourceType: "farmer_surplus",
-    sourceName: { en: "Nasu Oak Woods Farm", ja: "那須原木しいたけ農園" },
+    sourceName: { en: "Iwatsuki Woods Mushroom Farm", ja: "岩槻・深作 原木しいたけ園" },
     name: { en: "Odd-Cap Log Shiitake", ja: "傘欠け原木しいたけ" },
     unit: "140 g",
     reasonTag: { en: "Cosmetic cap chip", ja: "傘の欠け（味同等）" },
     discountPct: 30,
     wasteSavedG: 140,
     stock: "in_stock",
-    mapX: 0.52,
-    mapY: 0.72,
+    mapX: 0.79,
+    mapY: 0.68,
   },
   {
     id: "sup-milk",
     sourceType: "supermarket",
-    sourceName: { en: "Green Mart Supermarket", ja: "グリーンマート スーパー" },
-    name: { en: "Ganjii Golden Milk (2-Day Date)", ja: "ガーンジィミルク（賞味期限間近）" },
+    sourceName: { en: "Seiyu Higashi-Omiya (24h)", ja: "西友 東大宮店（24時間）" },
+    name: { en: "Saitama Fresh Milk (2-Day Near-Expiry)", ja: "埼玉県産ミルク（賞味期限2日以内）" },
     unit: "400 ml",
-    reasonTag: { en: "Supermarket surplus", ja: "スーパー在庫活用" },
+    reasonTag: { en: "Near-expiry ≤2 days", ja: "期限2日以内の店舗在庫" },
     discountPct: 25,
     wasteSavedG: 400,
     stock: "in_stock",
     mapX: 0.66,
-    mapY: 0.34,
+    mapY: 0.28,
   },
   {
     id: "sup-pork",
     sourceType: "supermarket",
-    sourceName: { en: "Station Fresh Mart", ja: "駅前フレッシュマート" },
-    name: { en: "Tochigi Pork & Chicken Packs", ja: "栃木県産 豚・鶏肉（当日余剰）" },
+    sourceName: {
+      en: "7-Eleven Fukasaku & Maruetsu Higashi-Omiya",
+      ja: "セブン-イレブン深作・マルエツ東大宮",
+    },
+    name: {
+      en: "Chilled Pork & Chicken Packs (2–3 Day Expiry)",
+      ja: "豚・鶏肉パック（消費期限2〜3日以内）",
+    },
     unit: "300 g",
-    reasonTag: { en: "Same-day inventory", ja: "当日スーパー在庫" },
+    reasonTag: { en: "Konbini & market near-expiry", ja: "コンビニ・スーパー期限間近" },
     discountPct: 20,
     wasteSavedG: 300,
     stock: "in_stock",
-    mapX: 0.74,
-    mapY: 0.58,
+    mapX: 0.58,
+    mapY: 0.68,
   },
 ];
 
@@ -1211,40 +1217,49 @@ export const LOCKER_LOCATIONS: LockerLocation[] = [
     id: "locker-central-north",
     type: "station",
     name: {
-      en: "Central Station North Exit Refrigerated Locker",
-      ja: "中央駅 北口 冷蔵セルフピックアップロッカー",
+      en: "Higashi-Omiya Station East Exit Refrigerated Locker",
+      ja: "東大宮駅 東口 冷蔵セルフピックアップロッカー",
     },
-    area: { en: "Beside Ticket Gate B · 1 min walk", ja: "北口改札すぐ横・徒歩1分" },
+    area: {
+      en: "JR Utsunomiya Line · SIT Shuttle Stop",
+      ja: "JR宇都宮線・芝浦工大スクールバス乗場横",
+    },
     hours: "17:00–23:00",
     availableLockers: 14,
-    mapX: 0.78,
-    mapY: 0.44,
+    mapX: 0.68,
+    mapY: 0.2,
   },
   {
     id: "locker-west-station",
     type: "station",
     name: {
-      en: "West Gate Commuter Station Locker",
-      ja: "西口 駅前通勤ロッカー（冷蔵）",
+      en: "Omiya Station Concourse Refrigerated Locker",
+      ja: "大宮駅 コンコース 冷蔵ロッカー",
     },
-    area: { en: "Bus Rotary Entrance · 2 min walk", ja: "バスロータリー入口・徒歩2分" },
+    area: {
+      en: "JR Omiya Hub · Commuter Transfer Gate",
+      ja: "JR大宮駅 乗換改札付近・帰宅動線",
+    },
     hours: "17:00–22:30",
     availableLockers: 9,
-    mapX: 0.22,
-    mapY: 0.38,
+    mapX: 0.15,
+    mapY: 0.44,
   },
   {
     id: "locker-green-mart",
     type: "supermarket",
     name: {
-      en: "Green Mart Supermarket Pickup Locker",
-      ja: "グリーンマート 店頭冷蔵ロッカー",
+      en: "Seiyu Higashi-Omiya & SIT Omiya Gate Locker",
+      ja: "西友 東大宮店・芝浦工大キャンパス受取",
     },
-    area: { en: "Parking Lot Side · Drive-by pickup", ja: "駐車場側入口・車でも受取可" },
-    hours: "16:30–22:00",
+    area: {
+      en: "Higashi-Omiya 5-44-2 / Fukasaku 307 · Bike & Car OK",
+      ja: "東大宮5-44-2／深作307・自転車・車受取可",
+    },
+    hours: "16:30–22:30",
     availableLockers: 18,
-    mapX: 0.66,
-    mapY: 0.34,
+    mapX: 0.54,
+    mapY: 0.36,
   },
 ];
 
@@ -1253,6 +1268,68 @@ export const EVENING_LOCKER_SLOTS = [
   "19:00–20:30",
   "20:30–22:00",
 ] as const;
+
+export const TAKEAWAY_SLOTS = [
+  "16:30–18:00",
+  "17:30–19:00",
+  "19:00–20:30",
+] as const;
+
+export const DELIVERY_INSTRUCTIONS = [
+  { id: "drop_door", en: "Leave at door (Oki-hai)", ja: "置き配（玄関前）" },
+  { id: "hand_to_me", en: "Hand directly to me", ja: "対面で受け取る" },
+  { id: "call_arrival", en: "Call / intercom on arrival", ja: "到着時にインターホン・電話" },
+] as const;
+
+export const LOCAL_DELIVERY_FEE_JPY = 380;
+
+export type FulfillmentMethod = "locker" | "delivery" | "takeaway";
+
+export interface TakeawayCounter {
+  id: string;
+  name: LocalizedText;
+  area: LocalizedText;
+  hours: string;
+}
+
+export const TAKEAWAY_COUNTERS: TakeawayCounter[] = [
+  {
+    id: "counter-sit-hub",
+    name: {
+      en: "SIT Omiya Campus · Shared Prep Hub",
+      ja: "芝浦工大 大宮キャンパス・調理拠点カウンター",
+    },
+    area: {
+      en: "Fukasaku 307, Minuma-ku · Central Gate",
+      ja: "見沼区深作307・正門受取窓口",
+    },
+    hours: "16:30–21:00",
+  },
+  {
+    id: "counter-seiyu-omiya",
+    name: {
+      en: "Seiyu Higashi-Omiya · Partner Counter",
+      ja: "西友 東大宮店・提携サービスカウンター",
+    },
+    area: {
+      en: "Higashi-Omiya 5-44-2 · 3 min from East Exit",
+      ja: "見沼区東大宮5-44-2・東口徒歩3分",
+    },
+    hours: "16:30–22:00",
+  },
+  {
+    id: "counter-minuma-stand",
+    name: {
+      en: "Minuma Tanbo Farmers' Direct Stand",
+      ja: "見沼田んぼ 地元農家直売スタンド",
+    },
+    area: {
+      en: "Shimin-no-Mori / Minuma Greenbelt",
+      ja: "見沼区・市民の森直売コーナー",
+    },
+    hours: "16:00–19:30",
+  },
+];
 
 export const KIT_SUPPLY_META: Record<
   string,
@@ -1302,6 +1379,10 @@ export function getKitSupplyMeta(kitId: string) {
 
 export function getLockerById(id: string): LockerLocation | undefined {
   return LOCKER_LOCATIONS.find((l) => l.id === id);
+}
+
+export function getTakeawayCounterById(id: string): TakeawayCounter | undefined {
+  return TAKEAWAY_COUNTERS.find((c) => c.id === id);
 }
 
 /**
