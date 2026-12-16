@@ -6,11 +6,11 @@ import { useParams, useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import {
   AlertTriangle,
+  ArrowRight,
   Check,
   Copy,
   Heart,
   Leaf,
-  Lock,
   RefreshCw,
   Share2,
   ShieldCheck,
@@ -208,22 +208,12 @@ export default function FamilyVoteRoomPage() {
               </span>
             </div>
             <h1 className="text-2xl sm:text-4xl mt-3">{room.title}</h1>
-          </div>
-
-          {topKit && (
-            <button
-              type="button"
-              onClick={() =>
-                router.push(`/checkout?kits=${topKit.id}&room=${room.id}`)
-              }
-              className="furrow-btn furrow-btn--primary w-full sm:w-auto"
-            >
-              <Lock className="w-4 h-4" />
+            <p className="text-xs sm:text-sm text-[var(--color-muted)] mt-1">
               {locale === "ja"
-                ? "1位の夕食でロッカー予約 →"
-                : "Confirm winner → Pick locker"}
-            </button>
-          )}
+                ? "家族メンバーを選んで料理に投票し、ページ下部から Step 3（受取・配送選択）へ進みます。"
+                : "Select a family member below to vote on dinner, then confirm your choice at the bottom of the page."}
+            </p>
+          </div>
         </div>
 
         {/* Dynamic Registered Family Member Selector */}
@@ -364,7 +354,7 @@ export default function FamilyVoteRoomPage() {
                     href={`/checkout?kits=${kit.id}&room=${room.id}`}
                     className="furrow-btn furrow-btn--sm !min-h-[48px]"
                   >
-                    {locale === "ja" ? "ロッカー" : "Locker"}
+                    {locale === "ja" ? "選ぶ" : "Order"}
                   </Link>
                 </div>
               </article>
@@ -430,6 +420,55 @@ export default function FamilyVoteRoomPage() {
           </div>
         </aside>
       </div>
+
+      {/* Bottom Next-Step CTA (after family decides tonight's meal) */}
+      {topKit && (
+        <section className="furrow-entry" aria-label="Next step after voting">
+          <div className="p-5 sm:p-6 bg-[var(--color-paper-2)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="furrow-chip furrow-chip--accent text-xs">
+                  {totalVotes > 0
+                    ? locale === "ja"
+                      ? "現在の1位（投票で決定）"
+                      : "Leading dinner choice"
+                    : locale === "ja"
+                    ? "おすすめの候補"
+                    : "Ready to order"}
+                </span>
+                <span className="furrow-num text-xs text-[var(--color-muted)]">
+                  ¥{topKit.priceJpy.toLocaleString()} · {(room.votes[topKit.id] ?? []).length}{" "}
+                  {locale === "ja"
+                    ? t(UI_COPY.vote.votesUnit, locale)
+                    : (room.votes[topKit.id] ?? []).length === 1
+                    ? "vote"
+                    : "votes"}
+                </span>
+              </div>
+              <h2 className="text-xl sm:text-2xl">{t(topKit.name, locale)}</h2>
+              <p className="text-xs text-[var(--color-muted)]">
+                {locale === "ja"
+                  ? "次のステップで「宅配・冷蔵ロッカー・スーパー店頭受取」から受取方法を選べます。"
+                  : "Next step: choose Delivery service, Locker pickup, or Supermarket take-away."}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              data-testid="vote-next-step-btn"
+              onClick={() =>
+                router.push(`/checkout?kits=${topKit.id}&room=${room.id}`)
+              }
+              className="furrow-btn furrow-btn--primary w-full sm:w-auto shrink-0"
+            >
+              <ArrowRight className="w-4 h-4" />
+              {locale === "ja"
+                ? "この献立で受取・配送を選ぶ →"
+                : "Confirm dinner → Choose delivery or pickup"}
+            </button>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

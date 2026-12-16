@@ -1263,6 +1263,11 @@ export const LOCKER_LOCATIONS: LockerLocation[] = [
   },
 ];
 
+export type FulfillmentType = "delivery" | "locker" | "takeaway";
+export type FulfillmentMethod = FulfillmentType;
+
+export const LOCAL_DELIVERY_FEE_JPY = 380;
+
 export const EVENING_LOCKER_SLOTS = [
   "17:30–19:00",
   "19:00–20:30",
@@ -1281,9 +1286,83 @@ export const DELIVERY_INSTRUCTIONS = [
   { id: "call_arrival", en: "Call / intercom on arrival", ja: "到着時にインターホン・電話" },
 ] as const;
 
-export const LOCAL_DELIVERY_FEE_JPY = 380;
+export const FULFILLMENT_MODES: ReadonlyArray<{
+  id: FulfillmentType;
+  label: LocalizedText;
+  subLabel: LocalizedText;
+  feeJpy: number;
+}> = [
+  {
+    id: "delivery",
+    label: { en: "Delivery service", ja: "宅配サービス（クール便）" },
+    subLabel: {
+      en: "Chilled home delivery straight to your door",
+      ja: "ご自宅の玄関先まで冷蔵配送でお届け",
+    },
+    feeJpy: LOCAL_DELIVERY_FEE_JPY,
+  },
+  {
+    id: "locker",
+    label: { en: "Locker pickup service", ja: "冷蔵ロッカー受取" },
+    subLabel: {
+      en: "Self-pickup at a nearby station or campus locker (¥0 fee)",
+      ja: "駅やキャンパス・店舗の冷蔵ロッカーで受取（送料¥0）",
+    },
+    feeJpy: 0,
+  },
+  {
+    id: "takeaway",
+    label: { en: "Take away from supermarket", ja: "スーパー・店頭受取（セルフ）" },
+    subLabel: {
+      en: "Pick up yourself from a nearby partner supermarket or hub counter (¥0 fee)",
+      ja: "提携スーパーや農産直売・拠点カウンターで直接受取（送料¥0）",
+    },
+    feeJpy: 0,
+  },
+];
 
-export type FulfillmentMethod = "locker" | "delivery" | "takeaway";
+export function calcFulfillmentFeeJpy(type: FulfillmentType): number {
+  return FULFILLMENT_MODES.find((m) => m.id === type)?.feeJpy ?? 0;
+}
+
+export function resolveFulfillmentType(input: {
+  fulfillmentType?: FulfillmentType;
+  fulfillmentMethod?: FulfillmentType;
+  lockerId?: string;
+  takeawayCounterId?: string;
+  supermarketId?: string;
+}): FulfillmentType {
+  if (input.fulfillmentType) return input.fulfillmentType;
+  if (input.fulfillmentMethod) return input.fulfillmentMethod;
+  if (input.takeawayCounterId || input.supermarketId) return "takeaway";
+  if (input.lockerId) return "locker";
+  return "delivery";
+}
+
+export function getOrderDestinationLabel(
+  order: {
+    lockerId?: string;
+    takeawayCounterId?: string;
+    supermarketId?: string;
+    lockerName?: string;
+    takeawayCounterName?: string;
+    supermarketName?: string;
+    address: string;
+  },
+  locale: Locale
+): string {
+  const locker = order.lockerId ? getLockerById(order.lockerId) : undefined;
+  if (locker) return locker.name[locale];
+  const counterId = order.takeawayCounterId ?? order.supermarketId;
+  const counter = counterId ? getTakeawayCounterById(counterId) : undefined;
+  if (counter) return counter.name[locale];
+  return (
+    order.lockerName ??
+    order.takeawayCounterName ??
+    order.supermarketName ??
+    order.address
+  );
+}
 
 export interface TakeawayCounter {
   id: string;
@@ -1293,6 +1372,18 @@ export interface TakeawayCounter {
 }
 
 export const TAKEAWAY_COUNTERS: TakeawayCounter[] = [
+  {
+    id: "counter-seiyu-omiya",
+    name: {
+      en: "Seiyu Higashi-Omiya · Supermarket Counter",
+      ja: "西友 東大宮店・スーパー提携カウンター",
+    },
+    area: {
+      en: "Higashi-Omiya 5-44-2 · 3 min from East Exit",
+      ja: "見沼区東大宮5-44-2・東口徒歩3分",
+    },
+    hours: "16:30–22:00",
+  },
   {
     id: "counter-sit-hub",
     name: {
@@ -1304,18 +1395,6 @@ export const TAKEAWAY_COUNTERS: TakeawayCounter[] = [
       ja: "見沼区深作307・正門受取窓口",
     },
     hours: "16:30–21:00",
-  },
-  {
-    id: "counter-seiyu-omiya",
-    name: {
-      en: "Seiyu Higashi-Omiya · Partner Counter",
-      ja: "西友 東大宮店・提携サービスカウンター",
-    },
-    area: {
-      en: "Higashi-Omiya 5-44-2 · 3 min from East Exit",
-      ja: "見沼区東大宮5-44-2・東口徒歩3分",
-    },
-    hours: "16:30–22:00",
   },
   {
     id: "counter-minuma-stand",
@@ -1375,6 +1454,13 @@ export function getKitSupplyMeta(kitId: string) {
       allergenIds: [],
     }
   );
+}
+
+export function getKitSuppliers(kitId: string): SupplyItem[] {
+  const { supplyIds } = getKitSupplyMeta(kitId);
+  return supplyIds
+    .map((id) => DEFAULT_SUPPLY_ITEMS.find((s) => s.id === id))
+    .filter((s): s is SupplyItem => Boolean(s));
 }
 
 export function getLockerById(id: string): LockerLocation | undefined {

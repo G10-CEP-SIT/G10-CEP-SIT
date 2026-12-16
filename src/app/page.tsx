@@ -43,7 +43,7 @@ export default function HomePage() {
       .then((d) => {
         if (d.ok && d.family) setFamily(d.family);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [session]);
 
   if (!sessionReady || !session) {
@@ -89,10 +89,10 @@ export default function HomePage() {
     },
     {
       num: "04",
-      title: { en: "Evening locker", ja: "夕方の冷蔵ロッカー" },
+      title: { en: "Step 3 · Receive dinner", ja: "Step 3・配送／受取" },
       desc: {
-        en: "Same-day prep delivered to station or market lockers.",
-        ja: "当日工場調理し、駅やスーパーの冷蔵ロッカーへ。",
+        en: "Choose delivery, refrigerated locker pickup, or supermarket take-away.",
+        ja: "宅配・駅や店舗の冷蔵ロッカー・スーパー店頭受取から選択。",
       },
       href: "/checkout",
     },
@@ -120,20 +120,25 @@ export default function HomePage() {
                 : `${(totalRescuableG / 1000).toFixed(1)} kg local surplus ready today`}
             </span>
             <span className="furrow-chip">
-              {family.members.length} {locale === "ja" ? "人登録済" : "members"}
+              {family.members.length}{" "}
+              {locale === "ja"
+                ? "人登録済"
+                : family.members.length === 1
+                  ? "member"
+                  : "members"}
             </span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl max-w-2xl">
             {locale === "ja"
-              ? "家族みんなで今夜の夕食を決めて、駅ロッカーで受け取る。"
-              : "Choose dinner together, rescue local surplus, pick up on your way home."}
+              ? "家族みんなで今夜の夕食を決めて、好きな方法で受け取る。"
+              : "Choose dinner together, rescue local surplus, receive it your way."}
           </h1>
 
           <p className="text-sm sm:text-base text-[var(--color-muted)] max-w-2xl">
             {locale === "ja"
-              ? "毎朝AIが家族の好み・アレルギーと地元スーパー＆農家の余剰食材をマッチング。投票で決まった分だけ当日調理し、夕方の冷蔵ロッカーにお届けします。"
-              : "Every morning AI matches your family's preferences and budget with local surplus produce, everyone votes, and your kit waits in a chilled station or market locker by evening."}
+              ? "毎朝AIが家族の好み・アレルギーと地元スーパー＆農家の余剰食材をマッチング。投票で決まった分だけ当日調理し、宅配・駅や店舗の冷蔵ロッカー・スーパー店頭受取でお届けします。"
+              : "Every morning AI matches your family's preferences and budget with local surplus produce, everyone votes, and your same-day kit arrives via home delivery, refrigerated locker pickup, or supermarket take-away."}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
@@ -152,8 +157,8 @@ export default function HomePage() {
                   ? "家族・予算設定"
                   : "Family & budget"
                 : locale === "ja"
-                ? "ログイン / 好み診断"
-                : "Sign in / Quiz"}
+                  ? "ログイン / 好み診断"
+                  : "Sign in / Quiz"}
             </Link>
           </div>
         </div>
@@ -208,8 +213,8 @@ export default function HomePage() {
             </h2>
             <p className="text-xs sm:text-sm text-[var(--color-muted)] mt-0.5">
               {locale === "ja"
-                ? "注文確定分のみ当日製造 · 冷蔵ロッカー受取（送料¥0）"
-                : "Made-to-order same day · ¥0 refrigerated locker pickup"}
+                ? "注文確定分のみ当日製造 · 宅配／冷蔵ロッカー（¥0）／スーパー受取"
+                : "Made-to-order same day · Delivery, ¥0 locker pickup, or supermarket take-away"}
             </p>
           </div>
         </div>
@@ -265,7 +270,7 @@ export default function HomePage() {
                     className="furrow-btn furrow-btn--sm"
                   >
                     <Lock className="w-3.5 h-3.5" />
-                    {locale === "ja" ? "ロッカー選択" : "Pick locker"}
+                    {locale === "ja" ? "配送・受取を選ぶ" : "Order"}
                   </Link>
                 </div>
               </article>
@@ -275,7 +280,7 @@ export default function HomePage() {
       </section>
 
       {/* 4. Local Supply & Pickup Locker Survey Map */}
-      <section className="space-y-3">
+      <section id="local-hubs" className="space-y-3 scroll-mt-20">
         <h2 className="text-xl sm:text-2xl">
           {locale === "ja"
             ? "地元農家・スーパー・受取ロッカー拠点"

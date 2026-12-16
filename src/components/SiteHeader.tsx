@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Menu, QrCode, Sparkles, X } from "lucide-react";
+import { Bell, Menu, PackageCheck, Sparkles, X } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { t, UI_COPY } from "@/lib/i18n";
 
@@ -24,9 +24,11 @@ export function SiteHeader() {
   const showAppNav = Boolean(session) && pathname !== "/login";
 
   const navLinks = [
-    { href: "/", label: t(UI_COPY.nav.home, locale) },
-    { href: "/planner", label: t(UI_COPY.nav.planner, locale) },
-    { href: "/qr-hub", label: t(UI_COPY.nav.qrHub, locale) },
+    { href: "/", label: locale === "ja" ? "今日" : "Today" },
+    { href: "/family", label: locale === "ja" ? "家族" : "Family" },
+    { href: "/supply", label: locale === "ja" ? "余剰在庫" : "Supply" },
+    { href: "/planner", label: locale === "ja" ? "AI献立" : "Menu AI" },
+    { href: "/checkout", label: locale === "ja" ? "配送・受取" : "Order" },
     { href: "/kitchen", label: t(UI_COPY.nav.kitchen, locale) },
   ];
 
@@ -72,11 +74,10 @@ export function SiteHeader() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`px-3 py-1.5 rounded-[6px] text-sm font-medium transition-colors ${
-                      active
-                        ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)] border border-[var(--color-ink)]"
-                        : "text-[var(--color-ink-2)] hover:bg-[var(--color-paper-3)]"
-                    }`}
+                    className={`px-3 py-1.5 rounded-[6px] text-sm font-medium transition-colors ${active
+                      ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)] border border-[var(--color-ink)]"
+                      : "text-[var(--color-ink-2)] hover:bg-[var(--color-paper-3)]"
+                      }`}
                   >
                     {item.label}
                   </Link>
@@ -103,22 +104,20 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={() => setLocale("en")}
-                className={`px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
-                  locale === "en"
-                    ? "bg-[var(--color-accent)] text-[var(--color-ink)]"
-                    : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-                }`}
+                className={`px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${locale === "en"
+                  ? "bg-[var(--color-accent)] text-[var(--color-ink)]"
+                  : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+                  }`}
               >
                 EN
               </button>
               <button
                 type="button"
                 onClick={() => setLocale("ja")}
-                className={`px-2.5 py-1 text-xs font-medium cursor-pointer border-l border-[var(--color-rule)] transition-colors ${
-                  locale === "ja"
-                    ? "bg-[var(--color-accent)] text-[var(--color-ink)]"
-                    : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-                }`}
+                className={`px-2.5 py-1 text-xs font-medium cursor-pointer border-l border-[var(--color-rule)] transition-colors ${locale === "ja"
+                  ? "bg-[var(--color-accent)] text-[var(--color-ink)]"
+                  : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+                  }`}
               >
                 日本語
               </button>
@@ -176,12 +175,12 @@ export function SiteHeader() {
                 {locale === "ja" ? "AI献立" : "AI Planner"}
               </Link>
               <Link
-                href="/qr-hub"
+                href="/checkout"
                 onClick={() => setMobileNavOpen(false)}
                 className="furrow-btn furrow-btn--sm"
               >
-                <QrCode className="w-4 h-4" />
-                {locale === "ja" ? "QRタグ" : "QR Tags"}
+                <PackageCheck className="w-4 h-4" />
+                {locale === "ja" ? "配送・受取" : "Step 3 Order"}
               </Link>
             </div>
           </div>
@@ -269,7 +268,7 @@ export function SiteHeader() {
                 onClick={() => setDrawerOpen(false)}
                 className="furrow-btn furrow-btn--primary w-full"
               >
-                {locale === "ja" ? "大宮シェアキッチンを開く" : "Open Omiya Kitchen board"}
+                {locale === "ja" ? "シェアキッチン通知ボードを開く" : "Open Nasu Kitchen board"}
               </Link>
             </div>
           </div>
@@ -278,7 +277,7 @@ export function SiteHeader() {
 
       {/* Live Incoming System Notification Toast */}
       {latestToast && (
-        <div className="fixed bottom-4 right-4 z-50 max-w-sm w-[calc(100%-2rem)] furrow-entry">
+        <div className="fixed bottom-20 md:bottom-4 right-4 z-50 max-w-sm w-[calc(100%-2rem)] furrow-entry">
           <div className="bg-[var(--color-accent)] text-[var(--color-accent-ink)] px-4 py-2 flex items-center justify-between border-b border-[var(--color-ink)]">
             <span className="text-xs font-medium flex items-center gap-1.5">
               <Bell className="w-3.5 h-3.5" />
