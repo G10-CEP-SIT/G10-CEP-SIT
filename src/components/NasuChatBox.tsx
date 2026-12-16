@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Send, Sparkles, Vote, AlertTriangle } from "lucide-react";
-import { getKitById, NASU_MEAL_KITS } from "@/data/nasu-catalog";
+import { Send, Sparkles, Vote, AlertTriangle, Leaf } from "lucide-react";
+import { getKitById, getKitSupplyMeta, NASU_MEAL_KITS } from "@/data/nasu-catalog";
 import { useApp } from "@/components/AppProvider";
 import { t, UI_COPY } from "@/lib/i18n";
 
@@ -25,7 +25,7 @@ export function NasuChatBox({
   produceSlug,
   starterPrompts,
 }: NasuChatBoxProps) {
-  const { locale } = useApp();
+  const { locale, session } = useApp();
   const router = useRouter();
   const [messages, setMessages] = useState<MessageItem[]>([]);
   const [input, setInput] = useState("");
@@ -65,6 +65,7 @@ export function NasuChatBox({
           mode,
           locale,
           produceSlug,
+          familyId: session?.familyId,
           messages: nextHistory.map((m) => ({
             role: m.role,
             content: m.content,
@@ -124,8 +125,8 @@ export function NasuChatBox({
         body: JSON.stringify({
           title:
             locale === "ja"
-              ? "AI提案・今週の大宮ファミリー投票"
-              : "AI-Planned Omiya Family Vote",
+              ? "AI提案・今週の那須ファミリー投票"
+              : "AI-Planned Nasu Family Vote",
           locale,
           kitIds: ids,
         }),
@@ -151,23 +152,42 @@ export function NasuChatBox({
           </span>
         </div>
         <span className="text-xs opacity-75">
-          {locale === "ja" ? "EN / 日本語対応" : "Omiya Kitchen Chef"}
+          {locale === "ja" ? "EN / 日本語対応" : "Nasu Kitchen Chef"}
         </span>
       </div>
 
       <div className="furrow-notebook p-4 sm:p-5 space-y-4 min-h-[280px] max-h-[520px] overflow-y-auto">
         {messages.length === 0 && (
-          <div className="furrow-sheet p-4">
+          <div className="furrow-sheet p-4 space-y-3">
             <p className="text-sm font-medium text-[var(--color-ink)]">
               {mode === "onsite"
                 ? locale === "ja"
-                  ? "売場で見つけた大宮・見沼食材の食べ方を何でも聞いてください。"
-                  : "Ask how to cook this Omiya & Minuma specialty for busy weeknights or picky kids."
+                  ? "売場で見つけた那須食材の食べ方を何でも聞いてください。"
+                  : "Ask how to cook this specialty for busy weeknights or picky kids."
                 : locale === "ja"
-                ? "家族の人数・お子さまの年齢・苦手な食材・調理時間を教えてください。ぴったりの大宮パックを提案し、そのまま家族投票を開けます。"
-                : "Tell me your family size, kid ages, allergies, or time budget. I'll match Omiya ready-to-cook packs and launch Family Voting Mode in 1 tap."}
+                ? "家族の好み・アレルギー・予算と本日の余剰食材をもとに、今夜の夕食候補を提案します。"
+                : "Generate tonight's dinner options from your family's preferences, allergies, budget, and today's local surplus."}
             </p>
-            <div className="mt-3 flex flex-wrap gap-2">
+            {mode === "planner" && (
+              <button
+                type="button"
+                disabled={loading || cooldownSec > 0}
+                onClick={() =>
+                  sendMessage(
+                    locale === "ja"
+                      ? "登録済みの家族全員の好み・アレルギー・予算と、本日の余剰食材から今夜の献立候補を3〜4品提案して！"
+                      : "Generate today's morning dinner suggestions matching our family's preferences, allergies, budget, and today's surplus supply."
+                  )
+                }
+                className="furrow-btn furrow-btn--primary w-full"
+              >
+                <Sparkles className="w-4 h-4" />
+                {locale === "ja"
+                  ? "今朝のAI献立を自動生成"
+                  : "Generate today's morning menu"}
+              </button>
+            )}
+            <div className="flex flex-wrap gap-2">
               {starterPrompts.map((sp, i) => (
                 <button
                   key={i}
@@ -222,6 +242,7 @@ export function NasuChatBox({
                   {msg.suggestedKitIds.map((kid) => {
                     const kit = getKitById(kid);
                     if (!kit) return null;
+                    const meta = getKitSupplyMeta(kit.id);
                     return (
                       <div
                         key={kit.id}
@@ -237,8 +258,11 @@ export function NasuChatBox({
                             {t(kit.name, locale)}
                           </div>
                           <div className="furrow-num text-[11px] text-[var(--color-muted)]">
-                            ¥{kit.priceJpy.toLocaleString()} · {kit.prepMinutes} min ·{" "}
-                            {kit.servings} serv
+                            ¥{kit.priceJpy.toLocaleString()} · {kit.prepMinutes} min
+                          </div>
+                          <div className="inline-flex items-center gap-1 text-[11px] text-[var(--color-green)] font-medium">
+                            <Leaf className="w-3 h-3" />
+                            {meta.wasteSavedG} g {locale === "ja" ? "ロス削減" : "saved"}
                           </div>
                         </div>
                       </div>

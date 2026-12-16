@@ -6,12 +6,12 @@ export function t(text: LocalizedText, locale: Locale): string {
 
 export const UI_COPY = {
   brandTitle: {
-    en: "Omiya Family Tables",
-    ja: "大宮ファミリーテーブル",
+    en: "Sorotte",
+    ja: "そろって",
   },
   brandSub: {
     en: "SIT Omiya B2B2C ready-to-cook kits",
-    ja: "芝浦工大・大宮周辺 半調理ミールキット",
+    ja: "芝浦工大・大宮周辺 夕食・ロス削減キット",
   },
   nav: {
     home: { en: "Area map", ja: "大宮マップ" },

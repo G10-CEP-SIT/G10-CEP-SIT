@@ -5,9 +5,9 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { MobileNav } from "@/components/MobileNav";
 
 export const metadata: Metadata = {
-  title: "Omiya Family Tables · SIT Omiya B2B2C Ready-to-Cook Mockup",
+  title: "Sorotte (そろって) · SIT Omiya B2B2C Ready-to-Cook Mockup",
   description:
-    "Connecting families near SIT Omiya Campus with near-expiry supermarket/konbini stock, Minuma surplus produce, and evening refrigerated lockers.",
+    "Choose dinner together with morning AI, rescue near-expiry supermarket/konbini & Minuma surplus around SIT Omiya Campus, and choose locker pickup, delivery, or supplier take-away.",
 };
 
 export default function RootLayout({
@@ -37,7 +37,7 @@ export default function RootLayout({
             <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm text-[var(--color-muted)]">
               <div>
                 <span className="font-medium text-[var(--color-ink)]">
-                  CEP@SIT Group 10
+                  Sorotte (そろって) · CEP@SIT Group 10
                 </span>{" "}
                 — SIT Omiya Campus Pilot (Minuma-ku, Saitama · Higashi-Omiya)
               </div>

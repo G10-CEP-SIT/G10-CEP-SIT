@@ -125,10 +125,18 @@ export default function OrderDinnerStoryPage() {
                 {order.totalJpy.toLocaleString()} ({order.address})
               </p>
             </div>
-            <Link href="/planner" className="furrow-btn furrow-btn--primary furrow-btn--sm">
-              <Sparkles className="w-4 h-4" />
-              {locale === "ja" ? "来週の投票を始める" : "Start next week's vote"}
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href={`/feedback?kit=${encodeURIComponent(order.kitIds[0] ?? "")}&order=${order.id}`}
+                className="furrow-btn furrow-btn--primary furrow-btn--sm"
+              >
+                {locale === "ja" ? "食後の感想を送る →" : "Finished eating? Rate taste →"}
+              </Link>
+              <Link href="/planner" className="furrow-btn furrow-btn--sm">
+                <Sparkles className="w-4 h-4" />
+                {locale === "ja" ? "次の献立を相談" : "Plan next dinner"}
+              </Link>
+            </div>
           </div>
 
           {/* 3-Step Live Progress Synced with /kitchen */}
