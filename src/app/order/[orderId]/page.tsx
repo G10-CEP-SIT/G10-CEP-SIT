@@ -26,7 +26,7 @@ import {
 } from "@/data/nasu-catalog";
 import { useApp } from "@/components/AppProvider";
 import { t } from "@/lib/i18n";
-import type { MealKitOrder } from "@/lib/store";
+import type { MealKitOrder, OrderStatus } from "@/lib/store";
 
 export default function OrderDinnerStoryPage() {
   const params = useParams<{ orderId: string }>();
@@ -93,29 +93,29 @@ export default function OrderDinnerStoryPage() {
   }[] =
     mode === "locker"
       ? [
-          {
-            key: "received",
-            label: { en: "Order received", ja: "注文受付済" },
-            icon: CheckCircle2,
-          },
-          {
-            key: "collected",
-            label: { en: "Farmers & markets sourced", ja: "農家・スーパーから食材回収" },
-            icon: ShoppingBasket,
-          },
-          {
-            key: "packing",
-            label: { en: "Prepped at Omiya Hub", ja: "大宮拠点で梱包・下ごしらえ" },
-            icon: Package,
-          },
-          {
-            key: "in_locker",
-            label: { en: "Ready in refrigerated locker", ja: "冷蔵ロッカーで受取可能" },
-            icon: Lock,
-          },
-        ]
+        {
+          key: "received",
+          label: { en: "Order received", ja: "注文受付済" },
+          icon: CheckCircle2,
+        },
+        {
+          key: "collected",
+          label: { en: "Farmers & markets sourced", ja: "農家・スーパーから食材回収" },
+          icon: ShoppingBasket,
+        },
+        {
+          key: "packing",
+          label: { en: "Prepped at Omiya Hub", ja: "大宮拠点で梱包・下ごしらえ" },
+          icon: Package,
+        },
+        {
+          key: "in_locker",
+          label: { en: "Ready in refrigerated locker", ja: "冷蔵ロッカーで受取可能" },
+          icon: Lock,
+        },
+      ]
       : mode === "takeaway"
-      ? [
+        ? [
           {
             key: "received",
             label: { en: "Order received", ja: "注文受付済" },
@@ -137,7 +137,7 @@ export default function OrderDinnerStoryPage() {
             icon: Store,
           },
         ]
-      : [
+        : [
           {
             key: "received",
             label: { en: "Order received", ja: "注文受付済" },
@@ -172,8 +172,8 @@ export default function OrderDinnerStoryPage() {
       : order.status === "in_locker" ||
         order.status === "ready_pickup" ||
         order.status === "delivered"
-      ? stages.length - 1
-      : 0;
+        ? stages.length - 1
+        : 0;
 
   const isLockerReady =
     mode === "locker" && order.status === "in_locker" && Boolean(order.lockerPin);
@@ -250,9 +250,8 @@ export default function OrderDinnerStoryPage() {
 
           {/* Live Progress Stages Synced with /kitchen */}
           <div
-            className={`grid grid-cols-1 sm:grid-cols-2 ${
-              stages.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"
-            } gap-3`}
+            className={`grid grid-cols-1 sm:grid-cols-2 ${stages.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"
+              } gap-3`}
           >
             {stages.map((st, idx) => {
               const Icon = st.icon;
@@ -282,12 +281,12 @@ export default function OrderDinnerStoryPage() {
                       ? "1. 宅配サービス"
                       : "1. Delivery service"
                     : mode === "locker"
-                    ? locale === "ja"
-                      ? "2. 冷蔵ロッカー受取"
-                      : "2. Locker pickup service"
-                    : locale === "ja"
-                    ? "3. スーパー・店頭受取"
-                    : "3. Supermarket take-away"}
+                      ? locale === "ja"
+                        ? "2. 冷蔵ロッカー受取"
+                        : "2. Locker pickup service"
+                      : locale === "ja"
+                        ? "3. スーパー・店頭受取"
+                        : "3. Supermarket take-away"}
                 </span>
                 {(locker || counter) && (
                   <span className="furrow-num text-xs text-[var(--color-muted)]">
@@ -301,10 +300,10 @@ export default function OrderDinnerStoryPage() {
                 {locker
                   ? t(locker.area, locale)
                   : counter
-                  ? t(counter.area, locale)
-                  : locale === "ja"
-                  ? "クール冷蔵便でお届け先住所へ直接配送します。"
-                  : "Delivered chilled straight to your home address."}
+                    ? t(counter.area, locale)
+                    : locale === "ja"
+                      ? "クール冷蔵便でお届け先住所へ直接配送します。"
+                      : "Delivered chilled straight to your home address."}
               </p>
 
               {mode !== "delivery" && !isLockerReady && !isTakeawayReady && (
@@ -335,8 +334,8 @@ export default function OrderDinnerStoryPage() {
                         ? "ロッカー番号 / 解錠PIN"
                         : "Locker Box / Unlock PIN"
                       : locale === "ja"
-                      ? "店頭カウンター受取番号"
-                      : "Counter / Pickup Code"}
+                        ? "店頭カウンター受取番号"
+                        : "Counter / Pickup Code"}
                   </div>
                   <div className="furrow-num text-sm font-medium">
                     {displayBoxLabel}
@@ -345,8 +344,9 @@ export default function OrderDinnerStoryPage() {
                     {displayPassCode}
                   </div>
                 </div>
-              )}
-          </div>
+              </div>
+            )}
+              </div>
         </div>
       </section>
 
@@ -406,11 +406,10 @@ export default function OrderDinnerStoryPage() {
                     {suppliers.map((sup) => (
                       <span
                         key={sup.id}
-                        className={`furrow-chip text-xs ${
-                          sup.sourceType === "supermarket"
-                            ? "furrow-chip--soft"
-                            : "furrow-chip--green"
-                        }`}
+                        className={`furrow-chip text-xs ${sup.sourceType === "supermarket"
+                          ? "furrow-chip--soft"
+                          : "furrow-chip--green"
+                          }`}
                       >
                         {t(sup.sourceName, locale)} · {t(sup.name, locale)}
                       </span>

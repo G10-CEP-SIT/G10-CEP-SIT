@@ -40,7 +40,9 @@ export type OrderStatus =
   | "collected"
   | "packing"
   | "dispatched"
-  | "in_locker";
+  | "delivered"
+  | "in_locker"
+  | "ready_pickup";
 
 export interface MealKitOrder {
   id: string;
@@ -54,6 +56,7 @@ export interface MealKitOrder {
   fulfillmentType?: FulfillmentType;
   fulfillmentMethod?: FulfillmentType;
   address: string;
+  deliveryInstruction?: string;
   lockerId?: string;
   lockerName?: string;
   takeawayCounterId?: string;
@@ -472,6 +475,7 @@ export async function createMealKitOrder(input: {
   fulfillmentType?: FulfillmentType;
   fulfillmentMethod?: FulfillmentType;
   address?: string;
+  deliveryInstruction?: string;
   lockerId?: string;
   takeawayCounterId?: string;
   supermarketId?: string;

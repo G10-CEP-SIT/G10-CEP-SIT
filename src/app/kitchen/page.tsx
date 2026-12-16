@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Bell,
@@ -29,11 +29,15 @@ export default function KitchenBoardPage() {
   const { locale, markNotificationsRead, refreshNotifications } = useApp();
   const [orders, setOrders] = useState<MealKitOrder[]>([]);
   const [notifications, setNotifications] = useState<SystemNotification[]>([]);
+  const [supplyItems, setSupplyItems] = useState<SupplyItem[]>(DEFAULT_SUPPLY_ITEMS);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const loadAll = useCallback(async () => {
     try {
-      const ordRes = await fetch("/api/orders", { cache: "no-store" });
+      const [ordRes, supRes] = await Promise.all([
+        fetch("/api/orders", { cache: "no-store" }),
+        fetch("/api/supply", { cache: "no-store" }),
+      ]);
       if (ordRes.ok) {
         const d = await ordRes.json();
         if (d.ok) {
@@ -223,12 +227,12 @@ export default function KitchenBoardPage() {
                     ? "冷蔵ロッカー受取"
                     : "Locker pickup"
                   : mode === "takeaway"
-                  ? locale === "ja"
-                    ? "スーパー店頭受取"
-                    : "Supermarket take-away"
-                  : locale === "ja"
-                  ? "宅配サービス"
-                  : "Delivery service";
+                    ? locale === "ja"
+                      ? "スーパー店頭受取"
+                      : "Supermarket take-away"
+                    : locale === "ja"
+                      ? "宅配サービス"
+                      : "Delivery service";
 
               return (
                 <article key={ord.id} className="furrow-entry">
@@ -312,9 +316,8 @@ export default function KitchenBoardPage() {
                           type="button"
                           disabled={updatingId === ord.id}
                           onClick={() => setStatus(ord.id, "received")}
-                          className={`furrow-btn furrow-btn--sm ${
-                            ord.status === "received" ? "furrow-btn--primary" : ""
-                          }`}
+                          className={`furrow-btn furrow-btn--sm ${ord.status === "received" ? "furrow-btn--primary" : ""
+                            }`}
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           {locale === "ja" ? "受付済" : "Received"}
@@ -345,9 +348,8 @@ export default function KitchenBoardPage() {
                               type="button"
                               disabled={updatingId === ord.id}
                               onClick={() => setStatus(ord.id, "dispatched")}
-                              className={`furrow-btn furrow-btn--sm ${
-                                ord.status === "dispatched" ? "furrow-btn--primary" : ""
-                              }`}
+                              className={`furrow-btn furrow-btn--sm ${ord.status === "dispatched" ? "furrow-btn--primary" : ""
+                                }`}
                             >
                               <Truck className="w-3.5 h-3.5" />
                               {locale === "ja" ? "クール便発送済" : "Dispatch courier"}
@@ -356,9 +358,8 @@ export default function KitchenBoardPage() {
                               type="button"
                               disabled={updatingId === ord.id}
                               onClick={() => setStatus(ord.id, "delivered")}
-                              className={`furrow-btn furrow-btn--sm ${
-                                ord.status === "delivered" ? "furrow-btn--primary" : ""
-                              }`}
+                              className={`furrow-btn furrow-btn--sm ${ord.status === "delivered" ? "furrow-btn--primary" : ""
+                                }`}
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               {locale === "ja" ? "配達完了" : "Delivered"}
@@ -369,9 +370,8 @@ export default function KitchenBoardPage() {
                             type="button"
                             disabled={updatingId === ord.id}
                             onClick={() => setStatus(ord.id, "in_locker")}
-                            className={`furrow-btn furrow-btn--sm ${
-                              ord.status === "in_locker" ? "furrow-btn--primary" : ""
-                            }`}
+                            className={`furrow-btn furrow-btn--sm ${ord.status === "in_locker" ? "furrow-btn--primary" : ""
+                              }`}
                           >
                             <Lock className="w-3.5 h-3.5" />
                             {locale === "ja" ? "冷蔵ロッカー収納" : "Load locker"}
@@ -381,11 +381,10 @@ export default function KitchenBoardPage() {
                             type="button"
                             disabled={updatingId === ord.id}
                             onClick={() => setStatus(ord.id, "ready_pickup")}
-                            className={`furrow-btn furrow-btn--sm ${
-                              ord.status === "ready_pickup" || ord.status === "in_locker"
-                                ? "furrow-btn--primary"
-                                : ""
-                            }`}
+                            className={`furrow-btn furrow-btn--sm ${ord.status === "ready_pickup" || ord.status === "in_locker"
+                              ? "furrow-btn--primary"
+                              : ""
+                              }`}
                           >
                             <Store className="w-3.5 h-3.5" />
                             {locale === "ja" ? "店頭受取準備完了" : "Ready at counter"}
