@@ -988,6 +988,40 @@ export const DISLIKE_OPTIONS: { id: string; label: LocalizedText }[] = [
 
 export const PREP_TIME_OPTIONS = [15, 20, 25] as const;
 
+export type TasteFeedbackTag =
+  | "too_sweet"
+  | "sweet"
+  | "just_right"
+  | "salty"
+  | "too_salty"
+  | "mild"
+  | "kid_loved";
+
+export const TASTE_FEEDBACK_OPTIONS: {
+  id: TasteFeedbackTag;
+  label: LocalizedText;
+}[] = [
+  { id: "just_right", label: { en: "Just right", ja: "ちょうどいい味" } },
+  { id: "sweet", label: { en: "Sweet", ja: "甘め" } },
+  { id: "too_sweet", label: { en: "Too sweet", ja: "甘すぎた" } },
+  { id: "salty", label: { en: "Salty", ja: "塩気しっかり" } },
+  { id: "too_salty", label: { en: "Too salty", ja: "しょっぱすぎた" } },
+  { id: "mild", label: { en: "Mild & gentle", ja: "やさしい薄味" } },
+  { id: "kid_loved", label: { en: "Kids loved it", ja: "子どもが完食" } },
+];
+
+export interface MealFeedback {
+  id: string;
+  familyId: string;
+  memberName: string;
+  kitId: string;
+  orderId?: string;
+  tags: TasteFeedbackTag[];
+  cookAgain: boolean;
+  note: string;
+  createdAt: string;
+}
+
 export interface FamilyMember {
   id: string;
   name: string;

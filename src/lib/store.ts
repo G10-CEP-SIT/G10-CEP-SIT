@@ -9,8 +9,10 @@ import {
   NASU_MEAL_KITS,
   type FamilyProfile,
   type Locale,
+  type MealFeedback,
   type SupplyItem,
   type SupplyStockLevel,
+  type TasteFeedbackTag,
 } from "@/data/nasu-catalog";
 
 export interface VoteEntry {
@@ -78,6 +80,7 @@ interface AppState {
   rooms: Record<string, VoteRoom>;
   orders: MealKitOrder[];
   notifications: SystemNotification[];
+  feedbacks: MealFeedback[];
   orderSeq: number;
 }
 
@@ -114,6 +117,7 @@ function createInitialState(): AppState {
     },
     orders: [],
     notifications: [],
+    feedbacks: [],
     orderSeq: 41,
   };
 }
@@ -146,6 +150,7 @@ function ensureStateDefaults(state: AppState): AppState {
     state.families = { [state.family.id]: state.family };
   }
   if (!state.supply) state.supply = structuredClone(DEFAULT_SUPPLY_ITEMS);
+  if (!state.feedbacks) state.feedbacks = [];
   return state;
 }
 
@@ -597,4 +602,38 @@ export async function markAllNotificationsRead(): Promise<void> {
   const state = await loadState();
   state.notifications = state.notifications.map((n) => ({ ...n, read: true }));
   await saveState(state);
+}
+
+export async function listMealFeedbacks(
+  familyId?: string
+): Promise<MealFeedback[]> {
+  const state = await loadState();
+  if (!familyId) return state.feedbacks;
+  return state.feedbacks.filter((f) => f.familyId === familyId);
+}
+
+export async function addMealFeedback(input: {
+  familyId: string;
+  memberName: string;
+  kitId: string;
+  orderId?: string;
+  tags: TasteFeedbackTag[];
+  cookAgain: boolean;
+  note: string;
+}): Promise<MealFeedback> {
+  const state = await loadState();
+  const entry: MealFeedback = {
+    id: randomShortId("fb"),
+    familyId: input.familyId,
+    memberName: input.memberName.trim() || "Family Member",
+    kitId: input.kitId,
+    orderId: input.orderId,
+    tags: input.tags,
+    cookAgain: input.cookAgain,
+    note: input.note.trim(),
+    createdAt: new Date().toISOString(),
+  };
+  state.feedbacks = [entry, ...state.feedbacks].slice(0, 60);
+  await saveState(state);
+  return entry;
 }
