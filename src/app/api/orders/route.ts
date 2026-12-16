@@ -14,8 +14,10 @@ const orderSchema = z.object({
   familyNote: z.string().max(240).optional().default(""),
   deliveryDate: z.string().min(4).max(32),
   deliverySlot: z.string().min(2).max(40),
+  fulfillmentType: z.enum(["delivery", "locker", "takeaway"]).optional(),
   address: z.string().max(200).optional(),
   lockerId: z.string().max(64).optional(),
+  supermarketId: z.string().max(64).optional(),
 });
 
 export async function GET() {

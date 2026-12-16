@@ -265,7 +265,7 @@ async function invokeGemmaOnce(params: {
         thinkingConfig: { thinkingLevel: "MINIMAL" },
       },
     }),
-    signal: AbortSignal.timeout(25_000),
+    signal: AbortSignal.timeout(9_000),
   });
 
   const data = (await response.json()) as RawGeminiResponse;
@@ -470,7 +470,16 @@ export async function runGuardedGemmaChat(
       });
       await limiter.reconcile(gate.reservation, result.totalTokens);
       const { cleanText, kitIds } = extractSuggestedKits(result.text, req.mode);
-      return { ok: true, reply: cleanText, suggestedKitIds: kitIds };
+      const safeKitIds =
+        kitIds.length > 0 || req.mode !== "planner"
+          ? kitIds
+          : buildCatalogFallback(
+              req,
+              trimmedHistory[trimmedHistory.length - 1]?.content ?? "",
+              family,
+              supply
+            ).suggestedKitIds;
+      return { ok: true, reply: cleanText, suggestedKitIds: safeKitIds };
     } catch {
       await limiter.reconcile(gate.reservation, estimatedInputTokens);
     }

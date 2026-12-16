@@ -22,7 +22,10 @@ function FeedbackInner() {
 
   const [family, setFamily] = useState<FamilyProfile>(DEFAULT_FAMILY_PROFILE);
   const [kitId, setKitId] = useState<string>(
-    () => searchParams.get("kit") || NASU_MEAL_KITS[0].id
+    () =>
+      searchParams.get("kit") ||
+      searchParams.get("kits")?.split(",")[0]?.trim() ||
+      NASU_MEAL_KITS[0].id
   );
   const orderId = searchParams.get("order") ?? undefined;
 

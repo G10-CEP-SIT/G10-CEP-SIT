@@ -15,11 +15,15 @@ import {
   Truck,
 } from "lucide-react";
 import {
-  DEFAULT_SUPPLY_ITEMS,
+  calcFulfillmentFeeJpy,
   EVENING_LOCKER_SLOTS,
+  FULFILLMENT_MODES,
+  getKitSuppliers,
   getKitSupplyMeta,
   LOCKER_LOCATIONS,
   NASU_MEAL_KITS,
+  SUPERMARKET_COUNTERS,
+  type FulfillmentType,
 } from "@/data/nasu-catalog";
 import { useApp } from "@/components/AppProvider";
 import { t, UI_COPY } from "@/lib/i18n";
@@ -33,25 +37,32 @@ function CheckoutInner() {
     const raw = searchParams.get("kits");
     if (!raw) return ["leek-milk-gratin"];
     const valid = new Set(NASU_MEAL_KITS.map((k) => k.id));
-    const list = raw
-      .split(",")
-      .map((s) => s.trim())
-      .filter((id) => valid.has(id));
+    const list = Array.from(
+      new Set(
+        raw
+          .split(",")
+          .map((s) => s.trim())
+          .filter((id) => valid.has(id))
+      )
+    ).slice(0, 6);
     return list.length > 0 ? list : ["leek-milk-gratin"];
   }, [searchParams]);
 
   const roomId = searchParams.get("room") ?? undefined;
 
   const [selectedIds, setSelectedIds] = useState<string[]>(initialKits);
-  const [fulfillmentMode, setFulfillmentMode] = useState<"pickup" | "delivery">(
-    "pickup"
+  const [fulfillmentMode, setFulfillmentMode] =
+    useState<FulfillmentType>("delivery");
+  const [selectedSupermarketId, setSelectedSupermarketId] = useState(
+    SUPERMARKET_COUNTERS[0].id
   );
   const [selectedLockerId, setSelectedLockerId] = useState<string>(
     LOCKER_LOCATIONS[0].id
   );
   const [customerName, setCustomerName] = useState("Tanaka Family / 田中ファミリー");
+  const [familyBudget, setFamilyBudget] = useState<number | null>(null);
   const [deliveryDate, setDeliveryDate] = useState(() =>
-    new Date().toISOString().slice(0, 10)
+    new Date().toLocaleDateString("en-CA")
   );
   const [deliverySlot, setDeliverySlot] = useState<string>(
     EVENING_LOCKER_SLOTS[0]
@@ -68,8 +79,11 @@ function CheckoutInner() {
     })
       .then((r) => r.json())
       .then((d) => {
-        if (d.ok && d.family?.familyName) {
-          setCustomerName(d.family.familyName);
+        if (d.ok && d.family) {
+          if (d.family.familyName) setCustomerName(d.family.familyName);
+          if (typeof d.family.budgetJpy === "number") {
+            setFamilyBudget(d.family.budgetJpy);
+          }
         }
       })
       .catch(() => {});
@@ -84,7 +98,7 @@ function CheckoutInner() {
   );
 
   const subtotal = chosenKits.reduce((sum, k) => sum + k.priceJpy, 0);
-  const deliveryFee = fulfillmentMode === "pickup" ? 0 : 650;
+  const deliveryFee = calcFulfillmentFeeJpy(fulfillmentMode);
   const total = subtotal + deliveryFee;
   const totalWasteSavedG = chosenKits.reduce(
     (sum, k) => sum + getKitSupplyMeta(k.id).wasteSavedG,
@@ -96,7 +110,7 @@ function CheckoutInner() {
       if (prev.includes(id)) {
         return prev.length > 1 ? prev.filter((x) => x !== id) : prev;
       }
-      return [...prev, id];
+      return prev.length >= 6 ? prev : [...prev, id];
     });
   };
 
@@ -115,8 +129,11 @@ function CheckoutInner() {
           familyNote,
           deliveryDate,
           deliverySlot,
-          lockerId: fulfillmentMode === "pickup" ? selectedLockerId : undefined,
+          fulfillmentType: fulfillmentMode,
           address: fulfillmentMode === "delivery" ? address : undefined,
+          lockerId: fulfillmentMode === "locker" ? selectedLockerId : undefined,
+          supermarketId:
+            fulfillmentMode === "takeaway" ? selectedSupermarketId : undefined,
         }),
       });
       const data = await res.json();
@@ -133,9 +150,42 @@ function CheckoutInner() {
     }
   };
 
-  const activeLocker =
-    LOCKER_LOCATIONS.find((l) => l.id === selectedLockerId) ??
-    LOCKER_LOCATIONS[0];
+  const activeMode =
+    FULFILLMENT_MODES.find((m) => m.id === fulfillmentMode) ??
+    FULFILLMENT_MODES[0];
+  const pickupCards =
+    fulfillmentMode === "locker"
+      ? LOCKER_LOCATIONS.map((loc) => ({
+          id: loc.id,
+          icon: loc.type === "station" ? TrainFront : Store,
+          badgeClass: "furrow-chip--green",
+          badgeText:
+            loc.type === "station"
+              ? locale === "ja"
+                ? "駅ロッカー"
+                : "Train station"
+              : locale === "ja"
+              ? "スーパーロッカー"
+              : "Market locker",
+          metaText: `${loc.hours} · ${loc.availableLockers} ${
+            locale === "ja" ? "枠空き" : "open"
+          }`,
+          name: t(loc.name, locale),
+          area: t(loc.area, locale),
+        }))
+      : SUPERMARKET_COUNTERS.map((sm) => ({
+          id: sm.id,
+          icon: Store,
+          badgeClass: "furrow-chip--soft",
+          badgeText: t(sm.surplusPartnerTag, locale),
+          metaText: sm.hours,
+          name: t(sm.name, locale),
+          area: t(sm.area, locale),
+        }));
+  const selectedPickupId =
+    fulfillmentMode === "locker" ? selectedLockerId : selectedSupermarketId;
+  const setSelectedPickupId =
+    fulfillmentMode === "locker" ? setSelectedLockerId : setSelectedSupermarketId;
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-10 space-y-6">
@@ -143,8 +193,8 @@ function CheckoutInner() {
         <div className="flex flex-wrap items-center gap-2">
           <span className="furrow-chip furrow-chip--accent">
             {locale === "ja"
-              ? "Step 6 · 受取方法・ロッカー予約"
-              : "Step 6 · Pickup or delivery checkout"}
+              ? "Step 3 · 受取・配送方法の選択"
+              : "Step 3 · Delivery, locker, or supermarket"}
           </span>
           <span className="furrow-chip furrow-chip--green">
             <Leaf className="w-3.5 h-3.5" />
@@ -154,8 +204,8 @@ function CheckoutInner() {
 
         <h1 className="text-2xl sm:text-4xl">
           {locale === "ja"
-            ? "冷蔵ロッカー受取または自宅配送を選択"
-            : "Choose evening locker pickup or home delivery"}
+            ? "決まった献立の配送・受取方法を選ぶ"
+            : "Choose delivery, locker pickup, or supermarket take-away"}
         </h1>
 
         <div className="flex items-start gap-2.5 p-3 rounded-[8px] bg-[var(--color-accent-soft)] border border-[var(--color-ink)] text-xs text-[var(--color-ink)]">
@@ -169,64 +219,83 @@ function CheckoutInner() {
         className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
       >
         <div className="lg:col-span-7 space-y-6">
-          {/* 1. Fulfillment Mode Toggle: Locker Pickup vs Home Delivery */}
+          {/* 1. Fulfillment Mode Toggle (Exact order: Delivery -> Locker -> Supermarket Take-away) */}
           <div className="furrow-entry">
             <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3 text-sm font-medium">
-              {locale === "ja" ? "1. 受け取り方法" : "1. Pickup or delivery"}
+              {locale === "ja"
+                ? "1. 配送・受取サービスを選択"
+                : "1. Choose fulfillment service"}
             </div>
 
             <div className="p-4 sm:p-5 bg-[var(--color-sheet)] space-y-4">
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setFulfillmentMode("pickup")}
-                  className={`furrow-btn flex-col !h-auto py-3 ${
-                    fulfillmentMode === "pickup" ? "furrow-btn--primary" : ""
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5 text-sm font-medium">
-                    <Lock className="w-4 h-4" />
-                    {locale === "ja" ? "冷蔵ロッカー受取" : "Locker pickup"}
-                  </span>
-                  <span className="furrow-num text-xs opacity-80">
-                    ¥0 · {locale === "ja" ? "駅・スーパー" : "Station / Market"}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setFulfillmentMode("delivery")}
-                  className={`furrow-btn flex-col !h-auto py-3 ${
-                    fulfillmentMode === "delivery" ? "furrow-btn--primary" : ""
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5 text-sm font-medium">
-                    <Truck className="w-4 h-4" />
-                    {locale === "ja" ? "自宅チルド配送" : "Home delivery"}
-                  </span>
-                  <span className="furrow-num text-xs opacity-80">
-                    ¥650 · {locale === "ja" ? "クール便" : "Chilled courier"}
-                  </span>
-                </button>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {FULFILLMENT_MODES.map((m, idx) => {
+                  const active = fulfillmentMode === m.id;
+                  const Icon =
+                    m.id === "delivery"
+                      ? Truck
+                      : m.id === "locker"
+                      ? Lock
+                      : Store;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      data-testid={`fulfillment-${m.id}`}
+                      onClick={() => setFulfillmentMode(m.id)}
+                      className={`furrow-btn flex-col !items-start !text-left !h-auto py-3 px-3.5 ${
+                        active ? "furrow-btn--primary" : ""
+                      }`}
+                    >
+                      <span className="flex items-center gap-1.5 text-sm font-medium">
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span>
+                          {idx + 1}. {t(m.label, locale)}
+                        </span>
+                      </span>
+                      <span className="furrow-num text-xs opacity-80">
+                        ¥{m.feeJpy.toLocaleString()} · {t(m.subLabel, locale)}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
 
-              {fulfillmentMode === "pickup" ? (
+              {fulfillmentMode === "delivery" ? (
+                <div className="pt-2 space-y-3">
+                  <div className="furrow-field">
+                    <label htmlFor="del-addr">
+                      {locale === "ja" ? "お届け先住所" : "Home delivery address"}
+                    </label>
+                    <input
+                      id="del-addr"
+                      required
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                    />
+                  </div>
+                </div>
+              ) : (
                 <div className="space-y-3 pt-2">
                   <div className="text-xs font-medium text-[var(--color-muted)]">
-                    {locale === "ja"
-                      ? "最寄りの駅・スーパー冷蔵ロッカーを選択"
-                      : "Select nearest station or supermarket refrigerated locker"}
+                    {fulfillmentMode === "locker"
+                      ? locale === "ja"
+                        ? "最寄りの駅・スーパー冷蔵ロッカーを選択"
+                        : "Select nearest station or supermarket refrigerated locker"
+                      : locale === "ja"
+                      ? "ご自身で受け取る提携スーパーを選択（手数料¥0）"
+                      : "Select a partner supermarket counter to pick up in person (¥0 fee)"}
                   </div>
 
                   <div className="space-y-2.5">
-                    {LOCKER_LOCATIONS.map((loc) => {
-                      const active = selectedLockerId === loc.id;
-                      const Icon = loc.type === "station" ? TrainFront : Store;
+                    {pickupCards.map((opt) => {
+                      const active = selectedPickupId === opt.id;
+                      const Icon = opt.icon;
                       return (
                         <button
-                          key={loc.id}
+                          key={opt.id}
                           type="button"
-                          onClick={() => setSelectedLockerId(loc.id)}
+                          onClick={() => setSelectedPickupId(opt.id)}
                           className={`w-full text-left p-3.5 rounded-[10px] border transition-colors cursor-pointer flex items-start justify-between gap-3 ${
                             active
                               ? "bg-[var(--color-accent-soft)]/70 border-[var(--color-ink)] ring-1 ring-[var(--color-ink)]"
@@ -239,26 +308,21 @@ function CheckoutInner() {
                             </span>
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="furrow-chip furrow-chip--green !py-0 text-[11px]">
-                                  {loc.type === "station"
-                                    ? locale === "ja"
-                                      ? "駅ロッカー"
-                                      : "Train station"
-                                    : locale === "ja"
-                                    ? "スーパー受取"
-                                    : "Supermarket"}
+                                <span
+                                  className={`furrow-chip ${opt.badgeClass} !py-0 text-[11px]`}
+                                >
+                                  {opt.badgeText}
                                 </span>
                                 <span className="furrow-num text-[11px] text-[var(--color-muted)]">
-                                  {loc.hours} · {loc.availableLockers}{" "}
-                                  {locale === "ja" ? "枠空き" : "open"}
+                                  {opt.metaText}
                                 </span>
                               </div>
                               <div className="text-sm font-medium text-[var(--color-ink)] mt-1">
-                                {t(loc.name, locale)}
+                                {opt.name}
                               </div>
                               <div className="text-xs text-[var(--color-muted)] flex items-center gap-1 mt-0.5">
                                 <MapPin className="w-3 h-3 shrink-0" />
-                                {t(loc.area, locale)}
+                                {opt.area}
                               </div>
                             </div>
                           </div>
@@ -272,20 +336,6 @@ function CheckoutInner() {
                         </button>
                       );
                     })}
-                  </div>
-                </div>
-              ) : (
-                <div className="pt-2">
-                  <div className="furrow-field">
-                    <label htmlFor="del-addr">
-                      {locale === "ja" ? "お届け先住所" : "Home delivery address"}
-                    </label>
-                    <input
-                      id="del-addr"
-                      required
-                      value={address}
-                      onChange={(e) => setAddress(e.target.value)}
-                    />
                   </div>
                 </div>
               )}
@@ -306,13 +356,13 @@ function CheckoutInner() {
 
                 <div className="furrow-field">
                   <label htmlFor="del-slot">
-                    {fulfillmentMode === "pickup"
+                    {fulfillmentMode === "delivery"
                       ? locale === "ja"
-                        ? "夕方ピックアップ時間帯"
-                        : "Evening pickup window"
+                        ? "配送時間帯"
+                        : "Delivery window"
                       : locale === "ja"
-                      ? "配送時間帯"
-                      : "Delivery window"}
+                      ? "夕方受取時間帯"
+                      : "Evening pickup window"}
                   </label>
                   <select
                     id="del-slot"
@@ -415,13 +465,7 @@ function CheckoutInner() {
           <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3 flex items-center justify-between">
             <span className="text-sm font-medium flex items-center gap-2">
               <Package className="w-4 h-4" />
-              {fulfillmentMode === "pickup"
-                ? locale === "ja"
-                  ? "ロッカー受取サマリー"
-                  : "Locker pickup summary"
-                : locale === "ja"
-                ? "チルド配送サマリー"
-                : "Delivery summary"}
+              {t(activeMode.label, locale)}
             </span>
             <span className="furrow-num text-xs">
               {chosenKits.length} {locale === "ja" ? "キット" : "kit(s)"}
@@ -431,14 +475,8 @@ function CheckoutInner() {
           <div className="furrow-notebook p-5 space-y-4">
             <div className="furrow-ruled">
               {chosenKits.map((k) => {
-                const meta = getKitSupplyMeta(k.id);
-                const sources = Array.from(
-                  new Set(
-                    meta.supplyIds
-                      .map((sid) => DEFAULT_SUPPLY_ITEMS.find((s) => s.id === sid))
-                      .filter(Boolean)
-                      .map((s) => t(s!.sourceName, locale))
-                  )
+                const sources = getKitSuppliers(k.id).map((s) =>
+                  t(s.sourceName, locale)
                 );
                 return (
                   <div
@@ -462,11 +500,11 @@ function CheckoutInner() {
 
               <div className="py-3 flex items-center justify-between text-sm text-[var(--color-muted)]">
                 <span>
-                  {fulfillmentMode === "pickup"
-                    ? locale === "ja"
-                      ? `冷蔵ロッカー（${t(activeLocker.name, locale)}）`
-                      : `Locker (${activeLocker.type === "station" ? "Station" : "Market"})`
-                    : t(UI_COPY.checkout.chilledFee, locale)}
+                  {fulfillmentMode === "delivery"
+                    ? t(UI_COPY.checkout.chilledFee, locale)
+                    : `${t(activeMode.label, locale)} (${
+                        pickupCards.find((p) => p.id === selectedPickupId)?.name ?? ""
+                      })`}
                 </span>
                 <span className="furrow-num">¥{deliveryFee.toLocaleString()}</span>
               </div>
@@ -480,6 +518,28 @@ function CheckoutInner() {
                 ¥{total.toLocaleString()}
               </span>
             </div>
+
+            {familyBudget !== null && (
+              <div className="text-xs flex items-center justify-between text-[var(--color-muted)]">
+                <span>
+                  {locale === "ja" ? "ご家族の夕食予算" : "Family dinner budget"}
+                </span>
+                <span
+                  className={`furrow-chip !py-0.5 text-[11px] ${
+                    total <= familyBudget ? "furrow-chip--green" : "furrow-chip--soft"
+                  }`}
+                >
+                  ¥{familyBudget.toLocaleString()} ·{" "}
+                  {total <= familyBudget
+                    ? locale === "ja"
+                      ? "予算内"
+                      : "Within budget"
+                    : locale === "ja"
+                    ? "超過"
+                    : "Over budget"}
+                </span>
+              </div>
+            )}
 
             {error && (
               <p className="text-xs text-[var(--color-error)] font-medium">
@@ -495,13 +555,9 @@ function CheckoutInner() {
               <Bell className="w-4 h-4" />
               {submitting
                 ? t(UI_COPY.checkout.submitting, locale)
-                : fulfillmentMode === "pickup"
-                ? locale === "ja"
-                  ? "当日調理・ロッカー予約を確定"
-                  : "Confirm same-day locker pickup"
                 : locale === "ja"
-                ? "チルド自宅配送を確定"
-                : "Confirm chilled home delivery"}
+                ? `${t(activeMode.label, locale)}を確定`
+                : `Confirm ${t(activeMode.label, locale).toLowerCase()}`}
             </button>
           </div>
         </div>

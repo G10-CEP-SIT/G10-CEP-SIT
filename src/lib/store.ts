@@ -2,12 +2,18 @@ import crypto from "node:crypto";
 import { Redis } from "@upstash/redis";
 import { get as blobGet, put as blobPut } from "@vercel/blob";
 import {
+  calcFulfillmentFeeJpy,
   DEFAULT_FAMILY_PROFILE,
   DEFAULT_SUPPLY_ITEMS,
   getKitSupplyMeta,
   getLockerById,
+  getSupermarketById,
+  LOCKER_LOCATIONS,
   NASU_MEAL_KITS,
+  resolveFulfillmentType,
+  SUPERMARKET_COUNTERS,
   type FamilyProfile,
+  type FulfillmentType,
   type Locale,
   type MealFeedback,
   type SupplyItem,
@@ -45,9 +51,12 @@ export interface MealKitOrder {
   familyNote: string;
   deliveryDate: string;
   deliverySlot: string;
+  fulfillmentType?: FulfillmentType;
   address: string;
   lockerId?: string;
   lockerName?: string;
+  supermarketId?: string;
+  supermarketName?: string;
   lockerBoxCode?: string;
   lockerPin?: string;
   wasteSavedG?: number;
@@ -456,8 +465,10 @@ export async function createMealKitOrder(input: {
   familyNote: string;
   deliveryDate: string;
   deliverySlot: string;
+  fulfillmentType?: FulfillmentType;
   address?: string;
   lockerId?: string;
+  supermarketId?: string;
 }): Promise<{ order: MealKitOrder; notification: SystemNotification }> {
   const state = await loadState();
   const kits = input.kitIds
@@ -466,8 +477,17 @@ export async function createMealKitOrder(input: {
 
   const chosenKits = kits.length > 0 ? kits : [NASU_MEAL_KITS[0]];
   const subtotalJpy = chosenKits.reduce((sum, k) => sum + k.priceJpy, 0);
-  const locker = input.lockerId ? getLockerById(input.lockerId) : undefined;
-  const chilledFeeJpy = locker ? 0 : 650;
+  const fulfillmentType = resolveFulfillmentType(input);
+  const locker =
+    fulfillmentType === "locker"
+      ? getLockerById(input.lockerId || LOCKER_LOCATIONS[0].id) ?? LOCKER_LOCATIONS[0]
+      : undefined;
+  const supermarket =
+    fulfillmentType === "takeaway"
+      ? getSupermarketById(input.supermarketId || SUPERMARKET_COUNTERS[0].id) ??
+        SUPERMARKET_COUNTERS[0]
+      : undefined;
+  const chilledFeeJpy = calcFulfillmentFeeJpy(fulfillmentType);
   const totalJpy = subtotalJpy + chilledFeeJpy;
   const wasteSavedG = chosenKits.reduce(
     (sum, k) => sum + getKitSupplyMeta(k.id).wasteSavedG,
@@ -478,6 +498,17 @@ export async function createMealKitOrder(input: {
   const orderCode = `NASU-${String(state.orderSeq).padStart(4, "0")}`;
   const now = new Date().toISOString();
 
+  const destinationEn = locker
+    ? locker.name.en
+    : supermarket
+    ? supermarket.name.en
+    : input.address?.trim() || "Tokyo, Japan";
+  const destinationJa = locker
+    ? locker.name.ja
+    : supermarket
+    ? supermarket.name.ja
+    : input.address?.trim() || "東京都内";
+
   const order: MealKitOrder = {
     id: randomShortId("ord"),
     orderCode,
@@ -487,9 +518,12 @@ export async function createMealKitOrder(input: {
     familyNote: input.familyNote.trim(),
     deliveryDate: input.deliveryDate,
     deliverySlot: input.deliverySlot,
-    address: locker ? locker.name.en : input.address?.trim() || "Tokyo, Japan",
+    fulfillmentType,
+    address: destinationEn,
     lockerId: locker?.id,
     lockerName: locker?.name.en,
+    supermarketId: supermarket?.id,
+    supermarketName: supermarket?.name.en,
     wasteSavedG,
     subtotalJpy,
     chilledFeeJpy,
@@ -505,6 +539,19 @@ export async function createMealKitOrder(input: {
   const dishListEn = chosenKits.map((k) => k.name.en).join(" + ");
   const dishListJa = chosenKits.map((k) => k.name.ja).join("・");
 
+  const modeEn =
+    fulfillmentType === "locker"
+      ? `Locker pickup · ${destinationEn}`
+      : fulfillmentType === "takeaway"
+      ? `Supermarket take-away · ${destinationEn}`
+      : `Delivery · ${destinationEn}`;
+  const modeJa =
+    fulfillmentType === "locker"
+      ? `冷蔵ロッカー受取・${destinationJa}`
+      : fulfillmentType === "takeaway"
+      ? `スーパー店頭受取・${destinationJa}`
+      : `宅配サービス・${destinationJa}`;
+
   const notification: SystemNotification = {
     id: randomShortId("ntf"),
     type: "order_new",
@@ -512,8 +559,8 @@ export async function createMealKitOrder(input: {
     orderCode: order.orderCode,
     titleEn: `New chilled kit order ${orderCode}`,
     titleJa: `新規チルド注文 ${orderCode}`,
-    bodyEn: `${order.customerName} ordered ${dishListEn} (¥${totalJpy.toLocaleString()}) · Delivery ${order.deliveryDate} ${order.deliverySlot}`,
-    bodyJa: `${order.customerName}様より注文：${dishListJa}（¥${totalJpy.toLocaleString()}）・配送 ${order.deliveryDate} ${order.deliverySlot}`,
+    bodyEn: `${order.customerName} ordered ${dishListEn} (¥${totalJpy.toLocaleString()}) · ${modeEn} · ${order.deliveryDate} ${order.deliverySlot}`,
+    bodyJa: `${order.customerName}様より注文：${dishListJa}（¥${totalJpy.toLocaleString()}）・${modeJa}・${order.deliveryDate} ${order.deliverySlot}`,
     farms: Array.from(farmSet),
     read: false,
     createdAt: now,
@@ -556,10 +603,15 @@ export async function updateOrderStatus(
   order.status = status;
   order.updatedAt = now;
 
-  // Auto-generate a 6-digit pickup PIN & locker box code once loaded into a refrigerated locker
-  if (status === "in_locker" && !order.lockerPin) {
+  const mode = resolveFulfillmentType(order);
+
+  // Auto-generate a 6-digit pickup PIN & locker/counter code once ready for self-pickup
+  if (status === "in_locker" && mode !== "delivery" && !order.lockerPin) {
     order.lockerPin = String(crypto.randomInt(100000, 999999));
-    order.lockerBoxCode = `B-${String(crypto.randomInt(1, 24)).padStart(2, "0")}`;
+    order.lockerBoxCode =
+      mode === "takeaway"
+        ? `C-${String(crypto.randomInt(1, 12)).padStart(2, "0")}`
+        : `B-${String(crypto.randomInt(1, 24)).padStart(2, "0")}`;
   }
 
   const labelMap: Record<OrderStatus, { en: string; ja: string }> = {
@@ -570,10 +622,16 @@ export async function updateOrderStatus(
     },
     packing: { en: "Same-day factory prep & packing", ja: "当日工場で小分け調理準備中" },
     dispatched: { en: "Chilled courier dispatched", ja: "冷蔵便で配送中" },
-    in_locker: {
-      en: `Ready in refrigerated locker ${order.lockerBoxCode ?? ""} (PIN ${order.lockerPin ?? ""})`,
-      ja: `冷蔵ロッカー ${order.lockerBoxCode ?? ""} へ配達完了（暗証番号 ${order.lockerPin ?? ""}）`,
-    },
+    in_locker:
+      mode === "takeaway"
+        ? {
+            en: `Ready at supermarket counter ${order.lockerBoxCode ?? ""} (Code ${order.lockerPin ?? ""})`,
+            ja: `スーパー店頭 ${order.lockerBoxCode ?? ""} 受取準備完了（番号 ${order.lockerPin ?? ""}）`,
+          }
+        : {
+            en: `Ready in refrigerated locker ${order.lockerBoxCode ?? ""} (PIN ${order.lockerPin ?? ""})`,
+            ja: `冷蔵ロッカー ${order.lockerBoxCode ?? ""} へ配達完了（暗証番号 ${order.lockerPin ?? ""}）`,
+          },
   };
 
   const statusLabelEn = labelMap[status].en;

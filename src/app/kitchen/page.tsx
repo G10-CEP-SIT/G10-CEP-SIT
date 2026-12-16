@@ -2,8 +2,13 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, CheckCircle2, Package, Truck } from "lucide-react";
-import { getFarmById, getKitById } from "@/data/nasu-catalog";
+import { Bell, CheckCircle2, Lock, Package, ShoppingBasket, Store, Truck } from "lucide-react";
+import {
+  getKitById,
+  getKitSuppliers,
+  getOrderDestinationLabel,
+  resolveFulfillmentType,
+} from "@/data/nasu-catalog";
 import { useApp } from "@/components/AppProvider";
 import { t, UI_COPY } from "@/lib/i18n";
 import type { MealKitOrder, OrderStatus, SystemNotification } from "@/lib/store";
@@ -94,16 +99,27 @@ export default function KitchenBoardPage() {
               const kits = ord.kitIds
                 .map((id) => getKitById(id))
                 .filter((k): k is NonNullable<typeof k> => Boolean(k));
-              const farmNames = Array.from(
-                new Set(
-                  kits.flatMap((k) =>
-                    k.farmIds.map((fid) => {
-                      const f = getFarmById(fid);
-                      return f ? t(f.name, locale) : fid;
-                    })
-                  )
-                )
+              const suppliers = Array.from(
+                new Map(
+                  kits
+                    .flatMap((k) => getKitSuppliers(k.id))
+                    .map((s) => [s.id, s])
+                ).values()
               );
+              const mode = resolveFulfillmentType(ord);
+              const destinationLabel = getOrderDestinationLabel(ord, locale);
+              const modeLabel =
+                mode === "locker"
+                  ? locale === "ja"
+                    ? "冷蔵ロッカー受取"
+                    : "Locker pickup"
+                  : mode === "takeaway"
+                  ? locale === "ja"
+                    ? "スーパー店頭受取"
+                    : "Supermarket take-away"
+                  : locale === "ja"
+                  ? "宅配サービス"
+                  : "Delivery service";
 
               return (
                 <article key={ord.id} className="furrow-entry">
@@ -135,13 +151,36 @@ export default function KitchenBoardPage() {
                       ))}
                     </div>
 
-                    <div className="flex flex-wrap gap-2 text-xs">
-                      <span className="text-[var(--color-muted)] font-medium">
-                        {locale === "ja" ? "仕入れ先：" : "Source farms:"}
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="furrow-chip furrow-chip--accent !py-0.5">
+                        {modeLabel}
                       </span>
-                      {farmNames.map((fn) => (
-                        <span key={fn} className="furrow-chip furrow-chip--green !py-0.5">
-                          {fn}
+                      <span className="text-[var(--color-muted)]">
+                        {destinationLabel}
+                      </span>
+                      {ord.lockerPin && (
+                        <span className="furrow-num font-medium px-2 py-0.5 rounded bg-[var(--color-accent-soft)] border border-[var(--color-ink)]">
+                          {ord.lockerBoxCode} · PIN {ord.lockerPin}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="text-[var(--color-muted)] font-medium">
+                        {locale === "ja"
+                          ? "食材回収先（農家・スーパー）："
+                          : "Source farmers & supermarkets:"}
+                      </span>
+                      {suppliers.map((sup) => (
+                        <span
+                          key={sup.id}
+                          className={`furrow-chip !py-0.5 ${
+                            sup.sourceType === "supermarket"
+                              ? "furrow-chip--soft"
+                              : "furrow-chip--green"
+                          }`}
+                        >
+                          {t(sup.sourceName, locale)} ({t(sup.name, locale)})
                         </span>
                       ))}
                     </div>
@@ -169,6 +208,17 @@ export default function KitchenBoardPage() {
                         <button
                           type="button"
                           disabled={updatingId === ord.id}
+                          onClick={() => setStatus(ord.id, "collected")}
+                          className={`furrow-btn furrow-btn--sm ${
+                            ord.status === "collected" ? "furrow-btn--primary" : ""
+                          }`}
+                        >
+                          <ShoppingBasket className="w-3.5 h-3.5" />
+                          {locale === "ja" ? "食材回収済" : "Sourced"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={updatingId === ord.id}
                           onClick={() => setStatus(ord.id, "packing")}
                           className={`furrow-btn furrow-btn--sm ${
                             ord.status === "packing" ? "furrow-btn--primary" : ""
@@ -177,17 +227,41 @@ export default function KitchenBoardPage() {
                           <Package className="w-3.5 h-3.5" />
                           {locale === "ja" ? "小分け梱包中" : "Packing"}
                         </button>
-                        <button
-                          type="button"
-                          disabled={updatingId === ord.id}
-                          onClick={() => setStatus(ord.id, "dispatched")}
-                          className={`furrow-btn furrow-btn--sm ${
-                            ord.status === "dispatched" ? "furrow-btn--primary" : ""
-                          }`}
-                        >
-                          <Truck className="w-3.5 h-3.5" />
-                          {locale === "ja" ? "クール便発送済" : "Chilled dispatched"}
-                        </button>
+                        {mode === "delivery" ? (
+                          <button
+                            type="button"
+                            disabled={updatingId === ord.id}
+                            onClick={() => setStatus(ord.id, "dispatched")}
+                            className={`furrow-btn furrow-btn--sm ${
+                              ord.status === "dispatched" ? "furrow-btn--primary" : ""
+                            }`}
+                          >
+                            <Truck className="w-3.5 h-3.5" />
+                            {locale === "ja" ? "クール便発送済" : "Dispatch courier"}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={updatingId === ord.id}
+                            onClick={() => setStatus(ord.id, "in_locker")}
+                            className={`furrow-btn furrow-btn--sm ${
+                              ord.status === "in_locker" ? "furrow-btn--primary" : ""
+                            }`}
+                          >
+                            {mode === "locker" ? (
+                              <Lock className="w-3.5 h-3.5" />
+                            ) : (
+                              <Store className="w-3.5 h-3.5" />
+                            )}
+                            {mode === "locker"
+                              ? locale === "ja"
+                                ? "冷蔵ロッカー収納"
+                                : "Load locker"
+                              : locale === "ja"
+                              ? "店頭受取準備完了"
+                              : "Ready at counter"}
+                          </button>
+                        )}
                       </div>
 
                       <Link

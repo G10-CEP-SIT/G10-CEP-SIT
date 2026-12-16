@@ -1248,6 +1248,120 @@ export const LOCKER_LOCATIONS: LockerLocation[] = [
   },
 ];
 
+export type FulfillmentType = "delivery" | "locker" | "takeaway";
+
+export const FULFILLMENT_MODES: ReadonlyArray<{
+  id: FulfillmentType;
+  label: LocalizedText;
+  subLabel: LocalizedText;
+  feeJpy: number;
+}> = [
+  {
+    id: "delivery",
+    label: { en: "Delivery service", ja: "宅配サービス（クール便）" },
+    subLabel: {
+      en: "Chilled home delivery straight to your door",
+      ja: "ご自宅の玄関先まで冷蔵配送でお届け",
+    },
+    feeJpy: 650,
+  },
+  {
+    id: "locker",
+    label: { en: "Locker pickup service", ja: "冷蔵ロッカー受取" },
+    subLabel: {
+      en: "Self-pickup at a nearby station or supermarket locker (¥0 fee)",
+      ja: "駅やスーパーの冷蔵ロッカーで帰り道に受取（送料¥0）",
+    },
+    feeJpy: 0,
+  },
+  {
+    id: "takeaway",
+    label: { en: "Take away from supermarket", ja: "スーパー店頭受取（セルフ）" },
+    subLabel: {
+      en: "Pick up yourself from a nearby supermarket fresh counter (¥0 fee)",
+      ja: "お近くのスーパー店頭カウンターで直接お受け取り（送料¥0）",
+    },
+    feeJpy: 0,
+  },
+];
+
+export function calcFulfillmentFeeJpy(type: FulfillmentType): number {
+  return FULFILLMENT_MODES.find((m) => m.id === type)?.feeJpy ?? 0;
+}
+
+export function resolveFulfillmentType(input: {
+  fulfillmentType?: FulfillmentType;
+  lockerId?: string;
+  supermarketId?: string;
+}): FulfillmentType {
+  if (input.fulfillmentType) return input.fulfillmentType;
+  if (input.supermarketId) return "takeaway";
+  if (input.lockerId) return "locker";
+  return "delivery";
+}
+
+export function getOrderDestinationLabel(
+  order: {
+    lockerId?: string;
+    supermarketId?: string;
+    lockerName?: string;
+    supermarketName?: string;
+    address: string;
+  },
+  locale: Locale
+): string {
+  const locker = order.lockerId ? getLockerById(order.lockerId) : undefined;
+  if (locker) return locker.name[locale];
+  const supermarket = order.supermarketId
+    ? getSupermarketById(order.supermarketId)
+    : undefined;
+  if (supermarket) return supermarket.name[locale];
+  return order.lockerName ?? order.supermarketName ?? order.address;
+}
+
+export interface SupermarketCounter {
+  id: string;
+  name: LocalizedText;
+  area: LocalizedText;
+  hours: string;
+  surplusPartnerTag: LocalizedText;
+  mapX: number;
+  mapY: number;
+}
+
+export const SUPERMARKET_COUNTERS: SupermarketCounter[] = [
+  {
+    id: "sm-green-mart",
+    name: { en: "Green Mart Supermarket", ja: "グリーンマート スーパー" },
+    area: {
+      en: "0.4 km · 5 min walk · Fresh Service Desk",
+      ja: "0.4 km・徒歩5分・生鮮サービスカウンター",
+    },
+    hours: "16:00–22:00",
+    surplusPartnerTag: {
+      en: "Supplies Ganjii milk & chilled produce",
+      ja: "牛乳・生鮮余剰食材の連携店舗",
+    },
+    mapX: 0.66,
+    mapY: 0.34,
+  },
+  {
+    id: "sm-station-fresh",
+    name: { en: "Station Fresh Mart", ja: "駅前フレッシュマート" },
+    area: {
+      en: "0.2 km · 2 min from Station Exit · Chilled Shelf B",
+      ja: "0.2 km・駅改札から2分・冷蔵棚B",
+    },
+    hours: "16:30–23:00",
+    surplusPartnerTag: {
+      en: "Supplies Tochigi pork & evening packs",
+      ja: "精肉・夕方の余剰在庫の連携店舗",
+    },
+    mapX: 0.74,
+    mapY: 0.58,
+  },
+];
+
 export const EVENING_LOCKER_SLOTS = [
   "17:30–19:00",
   "19:00–20:30",
@@ -1300,8 +1414,19 @@ export function getKitSupplyMeta(kitId: string) {
   );
 }
 
+export function getKitSuppliers(kitId: string): SupplyItem[] {
+  const { supplyIds } = getKitSupplyMeta(kitId);
+  return supplyIds
+    .map((id) => DEFAULT_SUPPLY_ITEMS.find((s) => s.id === id))
+    .filter((s): s is SupplyItem => Boolean(s));
+}
+
 export function getLockerById(id: string): LockerLocation | undefined {
   return LOCKER_LOCATIONS.find((l) => l.id === id);
+}
+
+export function getSupermarketById(id: string): SupermarketCounter | undefined {
+  return SUPERMARKET_COUNTERS.find((s) => s.id === id);
 }
 
 /**

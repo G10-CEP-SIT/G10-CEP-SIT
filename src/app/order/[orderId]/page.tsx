@@ -3,14 +3,27 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { QRCodeSVG } from "qrcode.react";
 import {
   CheckCircle2,
+  Leaf,
+  Lock,
+  MapPin,
   MessageCircle,
   Package,
+  ShoppingBasket,
   Sparkles,
+  Store,
   Truck,
 } from "lucide-react";
-import { getKitById } from "@/data/nasu-catalog";
+import {
+  getKitById,
+  getKitSuppliers,
+  getLockerById,
+  getOrderDestinationLabel,
+  getSupermarketById,
+  resolveFulfillmentType,
+} from "@/data/nasu-catalog";
 import { useApp } from "@/components/AppProvider";
 import { t } from "@/lib/i18n";
 import type { MealKitOrder } from "@/lib/store";
@@ -67,25 +80,58 @@ export default function OrderDinnerStoryPage() {
     .map((id) => getKitById(id))
     .filter((k): k is NonNullable<typeof k> => Boolean(k));
 
+  const mode = resolveFulfillmentType(order);
+  const locker = order.lockerId ? getLockerById(order.lockerId) : undefined;
+  const supermarket = order.supermarketId
+    ? getSupermarketById(order.supermarketId)
+    : undefined;
+  const destinationLabel = getOrderDestinationLabel(order, locale);
+
+  const finalStage =
+    mode === "delivery"
+      ? {
+          key: "dispatched" as const,
+          label: { en: "Chilled courier on the way", ja: "クール冷蔵便で配送中" },
+          icon: Truck,
+        }
+      : mode === "locker"
+      ? {
+          key: "in_locker" as const,
+          label: { en: "Ready in refrigerated locker", ja: "冷蔵ロッカーで受取可能" },
+          icon: Lock,
+        }
+      : {
+          key: "in_locker" as const,
+          label: { en: "Ready at supermarket counter", ja: "スーパー店頭で受取可能" },
+          icon: Store,
+        };
+
   const stages = [
     {
       key: "received",
-      label: { en: "Received by Nasu Kitchen", ja: "那須キッチン受付済" },
+      label: { en: "Order received", ja: "注文受付済" },
       icon: CheckCircle2,
     },
     {
-      key: "packing",
-      label: { en: "Packing fresh produce & dairy", ja: "野菜・乳製品を小分け梱包中" },
-      icon: Package,
+      key: "collected",
+      label: { en: "Farmers & markets sourced", ja: "農家・スーパーから食材回収" },
+      icon: ShoppingBasket,
     },
     {
-      key: "dispatched",
-      label: { en: "Chilled courier on the way", ja: "クール冷蔵便で発送完了" },
-      icon: Truck,
+      key: "packing",
+      label: { en: "Same-day factory packing", ja: "当日工場で梱包・下ごしらえ" },
+      icon: Package,
     },
+    finalStage,
   ] as const;
 
-  const activeStageIdx = stages.findIndex((s) => s.key === order.status);
+  const matchedIdx = stages.findIndex((s) => s.key === order.status);
+  const activeStageIdx =
+    matchedIdx >= 0
+      ? matchedIdx
+      : order.status === "dispatched" || order.status === "in_locker"
+      ? stages.length - 1
+      : 0;
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 py-8 sm:py-10 space-y-8">
@@ -93,7 +139,7 @@ export default function OrderDinnerStoryPage() {
       <section className="furrow-entry">
         <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="furrow-num text-xs bg-[var(--color-accent)] text-[var(--color-ink)] px-2 py-0.5 rounded-[4px] font-medium">
+            <span className="furrow-num text-xs bg-[var(--color-accent)] text-[var(--color-ink)] px-2 py-0.5 rounded-[4px] font-medium whitespace-nowrap shrink-0">
               {order.orderCode}
             </span>
             <span className="text-sm font-medium">
@@ -122,8 +168,15 @@ export default function OrderDinnerStoryPage() {
               </h1>
               <p className="furrow-num text-xs text-[var(--color-muted)] mt-1">
                 {order.deliveryDate} · {order.deliverySlot} · ¥
-                {order.totalJpy.toLocaleString()} ({order.address})
+                {order.totalJpy.toLocaleString()} ({destinationLabel})
               </p>
+              {typeof order.wasteSavedG === "number" && (
+                <span className="furrow-chip furrow-chip--green mt-2 text-xs">
+                  <Leaf className="w-3.5 h-3.5" />
+                  {order.wasteSavedG} g{" "}
+                  {locale === "ja" ? "フードロス削減達成" : "surplus rescued"}
+                </span>
+              )}
             </div>
             <div className="flex flex-wrap gap-2">
               <Link
@@ -139,8 +192,8 @@ export default function OrderDinnerStoryPage() {
             </div>
           </div>
 
-          {/* 3-Step Live Progress Synced with /kitchen */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {/* 4-Step Live Progress Synced with /kitchen */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {stages.map((st, idx) => {
               const Icon = st.icon;
               const done = idx <= activeStageIdx;
@@ -159,11 +212,99 @@ export default function OrderDinnerStoryPage() {
               );
             })}
           </div>
+
+          {/* Mode-Specific Pickup / Unlock PIN & Location Card */}
+          <div className="p-4 sm:p-5 rounded-[10px] border border-[var(--color-ink)] bg-[var(--color-paper)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="furrow-chip furrow-chip--accent text-xs">
+                  {mode === "delivery"
+                    ? locale === "ja"
+                      ? "1. 宅配サービス"
+                      : "1. Delivery service"
+                    : mode === "locker"
+                    ? locale === "ja"
+                      ? "2. 冷蔵ロッカー受取"
+                      : "2. Locker pickup service"
+                    : locale === "ja"
+                    ? "3. スーパー店頭受取"
+                    : "3. Supermarket take-away"}
+                </span>
+                {(locker || supermarket) && (
+                  <span className="furrow-num text-xs text-[var(--color-muted)]">
+                    {(locker ?? supermarket)!.hours}
+                  </span>
+                )}
+              </div>
+              <h2 className="text-lg sm:text-xl font-medium">
+                {locker
+                  ? t(locker.name, locale)
+                  : supermarket
+                  ? t(supermarket.name, locale)
+                  : order.address}
+              </h2>
+              <p className="text-xs text-[var(--color-muted)] flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                {locker
+                  ? t(locker.area, locale)
+                  : supermarket
+                  ? t(supermarket.area, locale)
+                  : locale === "ja"
+                  ? "クール冷蔵便でお届け先住所へ直接配送します。"
+                  : "Delivered chilled straight to your home address."}
+              </p>
+
+              {mode !== "delivery" &&
+                (order.status !== "in_locker" || !order.lockerPin) && (
+                <p className="text-xs text-[var(--color-ink-2)] pt-1">
+                  {locale === "ja"
+                    ? "梱包後にキッチン画面で「冷蔵ロッカー収納／店頭準備完了」にすると、受取用QRと6桁番号が表示されます。"
+                    : "Your 6-digit pickup code and QR unlock pass will appear once Kitchen ops marks the order ready."}
+                </p>
+              )}
+            </div>
+
+            {mode !== "delivery" &&
+              order.status === "in_locker" &&
+              order.lockerPin && (
+              <div
+                data-testid="pickup-pass-card"
+                className="flex items-center gap-4 p-3.5 rounded-[8px] bg-[var(--color-sheet)] border border-[var(--color-ink)] shrink-0"
+              >
+                <QRCodeSVG
+                  value={`sorotte:${order.orderCode}:${order.lockerPin}`}
+                  size={84}
+                  bgColor="#fdfcf9"
+                  fgColor="#26221e"
+                  level="M"
+                />
+                <div className="space-y-1">
+                  <div className="text-xs text-[var(--color-muted)]">
+                    {mode === "locker"
+                      ? locale === "ja"
+                        ? "ロッカー番号 / 解錠PIN"
+                        : "Locker Box / Unlock PIN"
+                      : locale === "ja"
+                      ? "カウンター / 受取番号"
+                      : "Counter / Pickup Code"}
+                  </div>
+                  <div className="furrow-num text-sm font-medium">
+                    {order.lockerBoxCode}
+                  </div>
+                  <div className="furrow-num text-2xl font-medium tracking-wider text-[var(--color-ink)]">
+                    {order.lockerPin}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
       {/* Dinner Story Cards + Step-by-Step Recipe Sheets */}
-      {kits.map((kit) => (
+      {kits.map((kit) => {
+        const suppliers = getKitSuppliers(kit.id);
+        return (
         <section key={kit.id} className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* Dinner Table Producer Story Card */}
           <div className="lg:col-span-5 furrow-entry">
@@ -204,6 +345,30 @@ export default function OrderDinnerStoryPage() {
                 {kit.prepMinutes} min · {kit.servings} serv
               </span>
             </div>
+
+            {suppliers.length > 0 && (
+              <div>
+                <h3 className="text-sm font-medium text-[var(--color-muted)] mb-2">
+                  {locale === "ja"
+                    ? "食材の連携元（農家・スーパー）"
+                    : "Sourced from local farmers & supermarkets"}
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {suppliers.map((sup) => (
+                    <span
+                      key={sup.id}
+                      className={`furrow-chip text-xs ${
+                        sup.sourceType === "supermarket"
+                          ? "furrow-chip--soft"
+                          : "furrow-chip--green"
+                      }`}
+                    >
+                      {t(sup.sourceName, locale)} · {t(sup.name, locale)}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div>
               <h3 className="text-sm font-medium text-[var(--color-muted)] mb-2">
@@ -248,7 +413,8 @@ export default function OrderDinnerStoryPage() {
             </div>
           </div>
         </section>
-      ))}
+        );
+      })}
     </div>
   );
 }

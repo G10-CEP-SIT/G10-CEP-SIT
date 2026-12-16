@@ -25,8 +25,8 @@ const TABS = [
   {
     href: "/checkout",
     match: (p: string) => p.startsWith("/checkout") || p.startsWith("/order"),
-    en: "Pickup",
-    ja: "受取",
+    en: "Order",
+    ja: "受取・配送",
     icon: PackageCheck,
   },
 ] as const;
