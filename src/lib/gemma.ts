@@ -6,6 +6,7 @@ import {
   type AllergyId,
   type FamilyProfile,
   type Locale,
+  type MealFeedback,
   type SupplyItem,
 } from "@/data/nasu-catalog";
 import {
@@ -14,7 +15,7 @@ import {
   LLM_LIMITS,
   type RateLimitBlockReason,
 } from "@/lib/llm-rate-limiter";
-import { getFamilyProfile, getSupplyItems } from "@/lib/store";
+import { getFamilyProfile, getSupplyItems, listMealFeedbacks } from "@/lib/store";
 
 export interface ChatTurn {
   role: "user" | "assistant";
@@ -94,6 +95,7 @@ export function resolveModelChain(): { primary: string; secondary: string } {
 function buildFamilyAndSupplyBrief(
   family: FamilyProfile,
   supply: SupplyItem[],
+  feedbacks: MealFeedback[],
   locale: Locale
 ): string {
   const allergies = Array.from(
@@ -115,11 +117,22 @@ function buildFamilyAndSupplyBrief(
     )
     .join("; ");
 
+  const recentFb = feedbacks
+    .slice(0, 4)
+    .map(
+      (f) =>
+        `${f.kitId} by ${f.memberName}: ${f.tags.join(",")} (cookAgain=${f.cookAgain ? "yes" : "no"})`
+    )
+    .join("; ");
+
   return [
     `FAMILY: ${family.familyName} | BUDGET_MAX: ¥${family.budgetJpy} | ALL_ALLERGIES: ${allergies.join(",") || "none"}`,
     `MEMBERS: ${memberLines}`,
     `ACTIVE_SURPLUS_SUPPLY: ${activeSupply || "standard stock"}`,
-  ].join("\n");
+    recentFb ? `PAST_MEAL_FEEDBACK: ${recentFb}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 function buildSystemPreamble(
@@ -127,7 +140,8 @@ function buildSystemPreamble(
   locale: Locale,
   produceSlug?: string,
   family?: FamilyProfile,
-  supply?: SupplyItem[]
+  supply?: SupplyItem[],
+  feedbacks: MealFeedback[] = []
 ): string {
   const langRule =
     locale === "ja"
@@ -152,7 +166,9 @@ function buildSystemPreamble(
   }
 
   const contextBrief =
-    family && supply ? buildFamilyAndSupplyBrief(family, supply, locale) : "";
+    family && supply
+      ? buildFamilyAndSupplyBrief(family, supply, feedbacks, locale)
+      : "";
 
   return [
     "You are Sorotte's morning AI dinner planner.",
@@ -408,13 +424,15 @@ export async function runGuardedGemmaChat(
     getFamilyProfile(req.familyId),
     getSupplyItems(),
   ]);
+  const feedbacks = await listMealFeedbacks(family.id);
 
   const preamble = buildSystemPreamble(
     req.mode,
     req.locale,
     req.produceSlug,
     family,
-    supply
+    supply,
+    feedbacks
   );
   const estimatedInputTokens = estimateTokens(
     preamble + "\n" + trimmedHistory.map((m) => m.content).join("\n")
