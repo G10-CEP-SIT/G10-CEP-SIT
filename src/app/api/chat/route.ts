@@ -6,6 +6,7 @@ const chatSchema = z.object({
   mode: z.enum(["onsite", "planner"]).default("planner"),
   locale: z.enum(["en", "ja"]).default("en"),
   produceSlug: z.string().optional(),
+  familyId: z.string().optional(),
   messages: z
     .array(
       z.object({

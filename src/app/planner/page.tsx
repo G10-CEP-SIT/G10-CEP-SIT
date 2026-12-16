@@ -1,16 +1,25 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Vote } from "lucide-react";
-import { NASU_MEAL_KITS } from "@/data/nasu-catalog";
+import { Check, Leaf, ShieldCheck, Users, Vote } from "lucide-react";
+import {
+  ALLERGY_OPTIONS,
+  DEFAULT_FAMILY_PROFILE,
+  DEFAULT_SUPPLY_ITEMS,
+  NASU_MEAL_KITS,
+  type AllergyId,
+  type FamilyProfile,
+} from "@/data/nasu-catalog";
 import { useApp } from "@/components/AppProvider";
 import { t } from "@/lib/i18n";
 import { NasuChatBox } from "@/components/NasuChatBox";
 
 export default function PlannerPage() {
-  const { locale } = useApp();
+  const { locale, session } = useApp();
   const router = useRouter();
+  const [family, setFamily] = useState<FamilyProfile>(DEFAULT_FAMILY_PROFILE);
   const [selectedIds, setSelectedIds] = useState<string[]>([
     "leek-milk-gratin",
     "asparagus-pork-rolls",
@@ -20,18 +29,36 @@ export default function PlannerPage() {
   const [roomTitle, setRoomTitle] = useState("");
   const [creating, setCreating] = useState(false);
 
+  useEffect(() => {
+    const query = session?.familyId
+      ? `?familyId=${encodeURIComponent(session.familyId)}`
+      : "";
+    fetch(`/api/family${query}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.ok && d.family) setFamily(d.family);
+      })
+      .catch(() => {});
+  }, [session?.familyId]);
+
+  const familyAllergies = useMemo(() => {
+    const set = new Set<AllergyId>();
+    family.members.forEach((m) => m.allergies.forEach((a) => set.add(a)));
+    return Array.from(set);
+  }, [family]);
+
   const starterPrompts = [
     {
-      en: "Family of 4 (kids ages 5 & 8, picky about veggies). Recommend 4 Nasu kits under 20 min!",
-      ja: "4人家族（5歳と8歳、野菜が少し苦手）。20分以内で作れる那須キットを4つ提案して！",
+      en: "Keep it under 15 min tonight for busy parents and kids.",
+      ja: "今夜は忙しいので15分以内で作れる子ども向けメニューにして！",
     },
     {
-      en: "We need dairy-free, mild kid-friendly Nasu dinners for this week.",
-      ja: "乳製品アレルギー対応で、子ども向けのまろやかな那須ミールキットを選んでください。",
+      en: "Prioritize the biggest food-waste rescue from today's surplus.",
+      ja: "本日の余剰食材を一番多く救えるメニューを優先して！",
     },
     {
-      en: "We loved Minamigaoka Farm milk on our trip—build a cozy weekend menu to vote on!",
-      ja: "旅行で飲んだ南ヶ丘牧場のミルクが最高でした！家族で投票する週末メニューを組んでください。",
+      en: "Suggest a fun weekend meal we can cook together with the kids.",
+      ja: "子どもと一緒に楽しく作れる週末向けメニューを提案して。",
     },
   ];
 
@@ -52,8 +79,8 @@ export default function PlannerPage() {
           title:
             roomTitle.trim() ||
             (locale === "ja"
-              ? "今週の那須ファミリー献立投票"
-              : "This Week's Nasu Family Vote"),
+              ? `${family.familyName}・今夜の夕食投票`
+              : `${family.familyName} · Tonight's Dinner Vote`),
           locale,
           kitIds: selectedIds,
         }),
@@ -68,23 +95,53 @@ export default function PlannerPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10 space-y-10">
-      <div className="furrow-sheet p-6 sm:p-8">
-        <span className="furrow-chip furrow-chip--accent">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-10 space-y-6">
+      {/* Morning AI Brief Banner */}
+      <div className="furrow-sheet p-5 sm:p-7 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="furrow-chip furrow-chip--accent">
+            {locale === "ja"
+              ? "Step 3 · 毎朝のAI献立提案"
+              : "Step 3 · Morning AI dinner brief"}
+          </span>
+          <Link href="/family" className="text-xs font-medium underline">
+            {locale === "ja" ? "家族条件を変更 →" : "Edit family & budget →"}
+          </Link>
+        </div>
+
+        <h1 className="text-2xl sm:text-4xl">
           {locale === "ja"
-            ? "Part 2 · 自宅AIメニュー相談＆家族投票モード"
-            : "Part 2 · At-home AI meal kit planner"}
-        </span>
-        <h1 className="text-3xl sm:text-4xl mt-3">
-          {locale === "ja"
-            ? "AIと那須ミールキットを選んで、家族投票へ"
-            : "Plan your Nasu family box with AI, then vote together"}
+            ? "家族の好み × 余剰食材から、今夜の候補を提案"
+            : "Morning AI dinner options matched to your family & surplus"}
         </h1>
-        <p className="text-sm text-[var(--color-muted)] mt-2 max-w-2xl">
-          {locale === "ja"
-            ? "Gemma AIが家族の好みに合わせて那須野菜・牧場乳製品のキットを厳選します。提案カードのボタン1タップで、LINE共有やQRスキャン可能な「家族投票モード」が起動します。"
-            : "Chat with our guarded Gemma chef to match Nasu veggies and Minamigaoka dairy to your family's tastes—then launch 1-tap Family Voting Mode directly from the recommendation."}
-        </p>
+
+        <div className="flex flex-wrap gap-2 pt-1">
+          <span className="furrow-chip">
+            <Users className="w-3.5 h-3.5" />
+            {family.familyName} ({family.members.length}) ·{" "}
+            <span className="furrow-num">¥{family.budgetJpy.toLocaleString()}</span>
+          </span>
+
+          <span className="furrow-chip furrow-chip--green">
+            <Leaf className="w-3.5 h-3.5" />
+            {DEFAULT_SUPPLY_ITEMS.length}{" "}
+            {locale === "ja" ? "品の余剰・在庫連携中" : "live surplus items"}
+          </span>
+
+          <span className="furrow-chip furrow-chip--green">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            {familyAllergies.length === 0
+              ? locale === "ja"
+                ? "アレルギー配慮：なし"
+                : "Allergies: None"
+              : `${locale === "ja" ? "除外アレルゲン：" : "Excluding: "}${familyAllergies
+                  .map((a) => {
+                    const opt = ALLERGY_OPTIONS.find((o) => o.id === a);
+                    return opt ? t(opt.label, locale) : a;
+                  })
+                  .join(", ")}`}
+          </span>
+        </div>
       </div>
 
       {/* Main Dual-Column Layout: AI Chat + Manual Ballot Builder */}
@@ -93,7 +150,6 @@ export default function PlannerPage() {
           <NasuChatBox mode="planner" starterPrompts={starterPrompts} />
         </div>
 
-        {/* Instant Manual Family Mode Launcher (great backup & fast stage control) */}
         <div className="lg:col-span-5 furrow-entry">
           <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3 flex items-center justify-between">
             <span className="text-sm font-medium">
@@ -116,8 +172,8 @@ export default function PlannerPage() {
                 onChange={(e) => setRoomTitle(e.target.value)}
                 placeholder={
                   locale === "ja"
-                    ? "例：金曜日の那須ディナー投票"
-                    : "e.g. Friday Nasu Family Dinner"
+                    ? "例：今夜の夕食ファミリー投票"
+                    : "e.g. Tonight's Family Dinner Vote"
                 }
               />
             </div>
