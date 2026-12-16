@@ -33,7 +33,9 @@ const TABS = [
 
 export function MobileNav() {
   const pathname = usePathname();
-  const { locale } = useApp();
+  const { locale, session } = useApp();
+
+  if (!session || pathname === "/login") return null;
 
   return (
     <nav

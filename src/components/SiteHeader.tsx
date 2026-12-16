@@ -11,6 +11,7 @@ export function SiteHeader() {
   const {
     locale,
     setLocale,
+    session,
     notifications,
     unreadCount,
     markNotificationsRead,
@@ -20,6 +21,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const showAppNav = Boolean(session) && pathname !== "/login";
 
   const navLinks = [
     { href: "/", label: t(UI_COPY.nav.home, locale) },
@@ -39,19 +41,6 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-40 bg-[var(--color-paper)]/95 backdrop-blur border-b border-[var(--color-ink)]">
-        {/* Top Furrow announcement strip */}
-        <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] text-xs py-1.5 px-4">
-          <div className="mx-auto max-w-6xl flex items-center justify-between gap-2">
-            <span className="truncate">{t(UI_COPY.banner, locale)}</span>
-            <Link
-              href="/vote/nasu-demo"
-              className="shrink-0 underline underline-offset-2 hover:opacity-80"
-            >
-              {locale === "ja" ? "デモ投票室 →" : "Live vote room →"}
-            </Link>
-          </div>
-        </div>
-
         {/* Main Navigation Bar */}
         <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 min-w-0">
@@ -71,31 +60,41 @@ export function SiteHeader() {
             </span>
           </Link>
 
-          {/* Desktop links */}
-          <nav className="hidden md:flex items-center gap-1" aria-label="Main">
-            {navLinks.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`px-3 py-1.5 rounded-[6px] text-sm font-medium transition-colors ${
-                    active
-                      ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)] border border-[var(--color-ink)]"
-                      : "text-[var(--color-ink-2)] hover:bg-[var(--color-paper-3)]"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+          {/* Desktop links (hidden until signed in) */}
+          {showAppNav && (
+            <nav className="hidden md:flex items-center gap-1" aria-label="Main">
+              {navLinks.map((item) => {
+                const active =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`px-3 py-1.5 rounded-[6px] text-sm font-medium transition-colors ${
+                      active
+                        ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)] border border-[var(--color-ink)]"
+                        : "text-[var(--color-ink-2)] hover:bg-[var(--color-paper-3)]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
 
-          {/* Right controls: EN/JP toggle + System Notification Bell */}
+          {/* Right controls: Login/Member + EN/JP toggle + System Notification Bell */}
           <div className="flex items-center gap-2">
+            {showAppNav && (
+              <Link
+                href="/family"
+                className="furrow-btn furrow-btn--sm !px-2.5 text-xs hidden sm:inline-flex"
+              >
+                {session?.memberName}
+              </Link>
+            )}
             <div
               className="inline-flex rounded-[6px] border border-[var(--color-ink)] overflow-hidden bg-[var(--color-paper-2)]"
               role="group"
@@ -125,28 +124,32 @@ export function SiteHeader() {
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={handleOpenDrawer}
-              className="relative furrow-btn furrow-btn--sm !px-2.5"
-              aria-label="System notifications"
-            >
-              <Bell className="w-4 h-4" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-[var(--color-accent)] text-[var(--color-ink)] border border-[var(--color-ink)] furrow-num text-[11px] font-medium flex items-center justify-center">
-                  {unreadCount}
-                </span>
-              )}
-            </button>
+            {showAppNav && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleOpenDrawer}
+                  className="relative furrow-btn furrow-btn--sm !px-2.5"
+                  aria-label="System notifications"
+                >
+                  <Bell className="w-4 h-4" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-[var(--color-accent)] text-[var(--color-ink)] border border-[var(--color-ink)] furrow-num text-[11px] font-medium flex items-center justify-center">
+                      {unreadCount}
+                    </span>
+                  )}
+                </button>
 
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen((v) => !v)}
-              className="md:hidden furrow-btn furrow-btn--sm !px-2.5"
-              aria-label="Toggle menu"
-            >
-              {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileNavOpen((v) => !v)}
+                  className="md:hidden furrow-btn furrow-btn--sm !px-2.5"
+                  aria-label="Toggle menu"
+                >
+                  {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                </button>
+              </>
+            )}
           </div>
         </div>
 

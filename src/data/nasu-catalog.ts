@@ -970,17 +970,39 @@ export const ALLERGY_OPTIONS: { id: AllergyId; label: LocalizedText }[] = [
   { id: "peanut", label: { en: "Peanut", ja: "落花生" } },
 ];
 
+export const TASTE_PREFERENCE_OPTIONS: { id: string; label: LocalizedText }[] = [
+  { id: "creamy", label: { en: "Creamy & Gratin", ja: "クリーミー・グラタン" } },
+  { id: "curry", label: { en: "Mild Curry", ja: "まろやかカレー" } },
+  { id: "teriyaki", label: { en: "Teriyaki & Rice Bowls", ja: "照り焼き・丼もの" } },
+  { id: "soup", label: { en: "Warm Soup & Chowder", ja: "あったかスープ" } },
+  { id: "finger-food", label: { en: "Crispy & Finger Food", ja: "カリッと手づかみ系" } },
+  { id: "cook-with-kids", label: { en: "Fun to Cook With Kids", ja: "親子で楽しく調理" } },
+];
+
+export const DISLIKE_OPTIONS: { id: string; label: LocalizedText }[] = [
+  { id: "spicy", label: { en: "Spicy food", ja: "辛いもの" } },
+  { id: "large-mushrooms", label: { en: "Large mushrooms", ja: "大きいきのこ" } },
+  { id: "bitter-veggies", label: { en: "Bitter veggies", ja: "苦い野菜" } },
+  { id: "heavy-fried", label: { en: "Heavy fried food", ja: "脂っこい揚げ物" } },
+];
+
+export const PREP_TIME_OPTIONS = [15, 20, 25] as const;
+
 export interface FamilyMember {
   id: string;
   name: string;
   roleLabel: LocalizedText;
   ageGroup: "adult" | "kid";
+  hasPhone?: boolean;
+  maxPrepMinutes?: number;
   allergies: AllergyId[];
   likes: string;
   dislikes: string;
 }
 
 export interface FamilyProfile {
+  id: string;
+  inviteCode: string;
   familyName: string;
   budgetJpy: number;
   members: FamilyMember[];
@@ -988,6 +1010,8 @@ export interface FamilyProfile {
 }
 
 export const DEFAULT_FAMILY_PROFILE: FamilyProfile = {
+  id: "fam-tanaka",
+  inviteCode: "TANAKA-42",
   familyName: "Tanaka Family / 田中ファミリー",
   budgetJpy: 2400,
   updatedAt: "2026-12-15T00:00:00.000Z",
@@ -997,8 +1021,10 @@ export const DEFAULT_FAMILY_PROFILE: FamilyProfile = {
       name: "Mom",
       roleLabel: { en: "Mom", ja: "ママ" },
       ageGroup: "adult",
+      hasPhone: true,
+      maxPrepMinutes: 15,
       allergies: [],
-      likes: "Gratin, warm soup, quick 15-min prep",
+      likes: "Creamy & Gratin, Warm Soup & Chowder",
       dislikes: "Heavy fried food",
     },
     {
@@ -1006,8 +1032,10 @@ export const DEFAULT_FAMILY_PROFILE: FamilyProfile = {
       name: "Dad",
       roleLabel: { en: "Dad", ja: "パパ" },
       ageGroup: "adult",
+      hasPhone: true,
+      maxPrepMinutes: 20,
       allergies: [],
-      likes: "Teriyaki chicken, gyoza, rice bowls",
+      likes: "Teriyaki & Rice Bowls, Fun to Cook With Kids",
       dislikes: "",
     },
     {
@@ -1015,18 +1043,22 @@ export const DEFAULT_FAMILY_PROFILE: FamilyProfile = {
       name: "Kid 1",
       roleLabel: { en: "Kid 1 (6y)", ja: "子ども1 (6歳)" },
       ageGroup: "kid",
+      hasPhone: false,
+      maxPrepMinutes: 20,
       allergies: [],
-      likes: "Mild curry, corn soup, cheese",
-      dislikes: "Spicy food, big mushrooms",
+      likes: "Mild Curry, Warm Soup & Chowder",
+      dislikes: "Spicy food, Large mushrooms",
     },
     {
       id: "mem-kid2",
       name: "Kid 2",
       roleLabel: { en: "Kid 2 (9y)", ja: "子ども2 (9歳)" },
       ageGroup: "kid",
+      hasPhone: false,
+      maxPrepMinutes: 20,
       allergies: [],
-      likes: "Pork rolls, gyoza, creamy dishes",
-      dislikes: "Bitter green veggies",
+      likes: "Crispy & Finger Food, Creamy & Gratin",
+      dislikes: "Bitter veggies",
     },
   ],
 };
