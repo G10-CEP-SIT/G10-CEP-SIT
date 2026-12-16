@@ -192,9 +192,9 @@ export default function OrderDinnerStoryPage() {
     <div className="mx-auto max-w-5xl px-4 sm:px-6 py-8 sm:py-10 space-y-8">
       {/* Live Tracker & Self-Pickup Pass */}
       <section className="furrow-entry">
-        <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="furrow-num text-xs bg-[var(--color-accent)] text-[var(--color-ink)] px-2 py-0.5 rounded-[4px] font-medium whitespace-nowrap shrink-0">
+            <span className="furrow-chip furrow-chip--accent furrow-num text-xs font-semibold whitespace-nowrap shrink-0">
               {order.orderCode}
             </span>
             <span className="text-sm font-medium">
@@ -272,7 +272,7 @@ export default function OrderDinnerStoryPage() {
           </div>
 
           {/* Mode-Specific Pickup / Unlock PIN & Location Card */}
-          <div className="p-4 sm:p-5 rounded-[10px] border border-[var(--color-ink)] bg-[var(--color-paper)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-4 sm:p-5 rounded-[10px] border border-[var(--color-rule)] bg-[var(--color-paper)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="furrow-chip furrow-chip--accent text-xs">
@@ -318,7 +318,7 @@ export default function OrderDinnerStoryPage() {
             {(isLockerReady || isTakeawayReady) && displayPassCode && (
               <div
                 data-testid="pickup-pass-card"
-                className="flex items-center gap-4 p-3.5 rounded-[8px] bg-[var(--color-sheet)] border border-[var(--color-ink)] shrink-0"
+                className="flex items-center gap-4 p-3.5 rounded-[8px] bg-[var(--color-sheet)] border border-[var(--color-rule)] shrink-0"
               >
                 <QRCodeSVG
                   value={`sorotte:${order.orderCode}:${displayPassCode}`}
@@ -357,14 +357,14 @@ export default function OrderDinnerStoryPage() {
           <section key={kit.id} className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Dinner Table Producer Story Card */}
             <div className="lg:col-span-5 furrow-entry">
-              <div className="bg-[var(--color-accent)] text-[var(--color-accent-ink)] px-5 py-2.5 border-b border-[var(--color-ink)] text-xs font-medium">
+              <div className="bg-[var(--color-accent)] text-[var(--color-accent-ink)] px-5 py-2.5 border-b border-[var(--color-rule)] text-xs font-medium">
                 {locale === "ja" ? "食卓ストーリーカード" : "Dinner table producer story"}
               </div>
               <div className="furrow-notebook p-5 space-y-4">
                 <img
                   src={kit.image}
                   alt={t(kit.name, locale)}
-                  className="w-full h-40 object-cover rounded-[8px] border border-[var(--color-ink)]"
+                  className="w-full h-40 object-cover rounded-[8px] border border-[var(--color-rule)]"
                 />
                 <h2 className="text-xl">{t(kit.dinnerTalk.storyTitle, locale)}</h2>
                 <p className="text-sm text-[var(--color-ink-2)] leading-relaxed">
@@ -451,7 +451,7 @@ export default function OrderDinnerStoryPage() {
                 <ol className="space-y-2.5">
                   {kit.steps.map((step, i) => (
                     <li key={i} className="flex items-start gap-3 text-sm">
-                      <span className="furrow-num text-xs w-6 h-6 rounded-[4px] bg-[var(--color-ink)] text-[var(--color-paper-2)] flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="furrow-num text-xs w-6 h-6 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] font-semibold flex items-center justify-center shrink-0 mt-0.5">
                         {i + 1}
                       </span>
                       <span className="text-[var(--color-ink-2)]">{t(step, locale)}</span>

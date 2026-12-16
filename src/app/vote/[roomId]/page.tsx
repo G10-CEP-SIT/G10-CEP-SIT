@@ -229,8 +229,8 @@ export default function FamilyVoteRoomPage() {
 
         {/* Collapsible Top Invite Panel (QR + Share to LINE + Copy link) */}
         {inviteOpen && (
-          <div className="p-4 rounded-[10px] border border-[var(--color-ink)] bg-[var(--color-paper)] flex flex-col sm:flex-row items-center gap-4">
-            <div className="bg-[var(--color-sheet)] p-2.5 rounded-[8px] border border-[var(--color-ink)] shrink-0">
+          <div className="p-4 rounded-2xl border border-[var(--color-rule)] bg-[var(--md-sys-color-surface-container-low)] flex flex-col sm:flex-row items-center gap-4">
+            <div className="bg-[var(--color-sheet)] p-2.5 rounded-xl border border-[var(--color-rule)] shrink-0">
               {shareUrl && (
                 <QRCodeSVG
                   value={shareUrl}
@@ -288,9 +288,9 @@ export default function FamilyVoteRoomPage() {
                 key={r.id}
                 type="button"
                 onClick={() => setRole(r.id)}
-                className={`px-3.5 py-1.5 rounded-[6px] text-sm font-medium border cursor-pointer transition-colors ${active
-                  ? "bg-[var(--color-ink)] text-[var(--color-paper-2)] border-[var(--color-ink)]"
-                  : "bg-[var(--color-paper)] text-[var(--color-ink)] border-[var(--color-rule)] hover:border-[var(--color-ink)]"
+                className={`px-4 py-1.5 rounded-full text-sm font-medium border cursor-pointer transition-colors ${active
+                  ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] border-[var(--md-sys-color-secondary)]"
+                  : "bg-[var(--md-sys-color-surface-container-lowest)] text-[var(--color-ink)] border-[var(--color-rule)] hover:bg-[var(--md-sys-color-surface-container)]"
                   }`}
               >
                 {r.label}
@@ -318,12 +318,11 @@ export default function FamilyVoteRoomPage() {
           return (
             <article
               key={kit.id}
-              className={`furrow-entry flex flex-col justify-between transition-transform ${
-                isLeader ? "ring-2 ring-[var(--color-accent)]" : ""
-              }`}
+              className={`furrow-entry flex flex-col justify-between transition-transform ${isLeader ? "ring-2 ring-[var(--color-accent)]" : ""
+                }`}
             >
               <div>
-                <div className="px-2.5 sm:px-4 py-2 bg-[var(--color-ink)] text-[var(--color-paper-2)] flex items-center justify-between gap-1">
+                <div className="px-3 sm:px-4 py-2.5 bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 flex items-center justify-between gap-1">
                   <span className="furrow-num text-[11px] sm:text-xs truncate">
                     {kit.prepMinutes}m · ¥{kit.priceJpy.toLocaleString()}
                     {underBudget ? "" : " (over)"}
@@ -384,9 +383,9 @@ export default function FamilyVoteRoomPage() {
                           (locale === "ja" ? "0票" : "—")}
                       </span>
                     </div>
-                    <div className="h-2 w-full rounded-[4px] bg-[var(--color-paper-3)] border border-[var(--color-rule)] overflow-hidden">
+                    <div className="h-2 w-full rounded-full bg-[var(--md-sys-color-surface-container-highest)] overflow-hidden">
                       <div
-                        className="h-full bg-[var(--color-accent)] transition-all duration-300"
+                        className="h-full rounded-full bg-[var(--md-sys-color-primary)] transition-all duration-300"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -394,14 +393,13 @@ export default function FamilyVoteRoomPage() {
                 </div>
               </div>
 
-              <div className="p-2 sm:p-3.5 bg-[var(--color-paper-2)] border-t border-[var(--color-ink)] flex flex-col sm:flex-row gap-1.5 sm:gap-2">
+              <div className="p-2.5 sm:p-3.5 bg-[var(--md-sys-color-surface-container-low)] border-t border-[var(--md-sys-color-outline-variant)]/60 flex flex-col sm:flex-row gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   disabled={votingKitId === kit.id}
                   onClick={() => handleVote(kit.id)}
-                  className={`furrow-btn furrow-btn--sm flex-1 !min-h-[40px] sm:!min-h-[48px] text-xs sm:text-sm ${
-                    myVoted ? "furrow-btn--primary" : ""
-                  }`}
+                  className={`furrow-btn furrow-btn--sm flex-1 !min-h-[40px] sm:!min-h-[48px] text-xs sm:text-sm ${myVoted ? "furrow-btn--primary" : ""
+                    }`}
                 >
                   <Heart
                     className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${myVoted ? "fill-current" : ""}`}

@@ -40,9 +40,9 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--color-paper-2)]/98 backdrop-blur border-t border-[var(--color-ink)] pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--md-sys-color-surface-container)] border-t border-[var(--md-sys-color-outline-variant)]/50 pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-4 h-16 max-w-md mx-auto">
+      <div className="grid grid-cols-4 h-20 max-w-md mx-auto px-1">
         {TABS.map((tab) => {
           const active = tab.match(pathname);
           const Icon = tab.icon;
@@ -50,14 +50,26 @@ export function MobileNav() {
             <Link
               key={tab.href}
               href={tab.href}
-              className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-                active
-                  ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)]"
-                  : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-              }`}
+              className="group flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors"
             >
-              <Icon className="w-5 h-5" />
-              <span>{locale === "ja" ? tab.ja : tab.en}</span>
+              <span
+                className={`inline-flex items-center justify-center w-16 h-8 rounded-full transition-colors duration-200 ${
+                  active
+                    ? "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]"
+                    : "text-[var(--md-sys-color-on-surface-variant)] group-hover:bg-[var(--md-sys-color-surface-container-high)]"
+                }`}
+              >
+                <Icon className="w-5 h-5" strokeWidth={active ? 2.3 : 1.9} />
+              </span>
+              <span
+                className={
+                  active
+                    ? "text-[var(--md-sys-color-on-surface)] font-semibold"
+                    : "text-[var(--md-sys-color-on-surface-variant)]"
+                }
+              >
+                {locale === "ja" ? tab.ja : tab.en}
+              </span>
             </Link>
           );
         })}

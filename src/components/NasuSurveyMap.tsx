@@ -182,7 +182,7 @@ export function NasuSurveyMap({ supplyItems }: { supplyItems?: SupplyItem[] }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
       {/* Survey Map Canvas + Interactive Pins */}
-      <div className="lg:col-span-7 relative rounded-[14px] border border-[var(--color-ink)] overflow-hidden min-h-[340px] sm:min-h-[400px] bg-[#f4efe2]">
+      <div className="lg:col-span-7 relative rounded-[14px] border border-[var(--color-rule)] overflow-hidden min-h-[340px] sm:min-h-[400px] bg-[#f4efe2]">
         <canvas
           ref={canvasRef}
           className="absolute inset-0 w-full h-full block"
@@ -190,7 +190,7 @@ export function NasuSurveyMap({ supplyItems }: { supplyItems?: SupplyItem[] }) {
         />
 
         {/* Map Legend Tag */}
-        <div className="absolute top-3 left-3 bg-[var(--color-paper-2)]/95 border border-[var(--color-ink)] rounded-[6px] px-2.5 py-1.5 text-xs flex items-center gap-3">
+        <div className="absolute top-3 left-3 bg-[var(--color-paper-2)]/95 border border-[var(--color-rule)] rounded-[6px] px-2.5 py-1.5 text-xs flex items-center gap-3">
           <span className="font-medium text-[var(--color-ink)]">
             {locale === "ja" ? "芝浦工大 大宮周辺マップ" : "SIT Omiya Campus area"}
           </span>
@@ -215,7 +215,7 @@ export function NasuSurveyMap({ supplyItems }: { supplyItems?: SupplyItem[] }) {
             >
               <div className="flex items-center gap-1.5">
                 <span
-                  className={`flex items-center justify-center w-6 h-6 border-[1.5px] border-[var(--color-ink)] transition-transform group-hover:scale-110 ${
+                  className={`flex items-center justify-center w-6 h-6 border-[1.5px] border-[var(--color-rule)] transition-transform group-hover:scale-110 ${
                     isOpen
                       ? "bg-[var(--color-accent)] scale-110 shadow-md"
                       : "bg-[var(--color-paper-2)]"
@@ -234,7 +234,7 @@ export function NasuSurveyMap({ supplyItems }: { supplyItems?: SupplyItem[] }) {
                   />
                 </span>
                 <span
-                  className={`px-2 py-0.5 rounded-[4px] border border-[var(--color-ink)] text-xs font-medium whitespace-nowrap shadow-sm ${
+                  className={`px-2 py-0.5 rounded-[4px] border border-[var(--color-rule)] text-xs font-medium whitespace-nowrap shadow-sm ${
                     isOpen
                       ? "bg-[var(--color-ink)] text-[var(--color-paper-2)]"
                       : "bg-[var(--color-paper-2)]/95 text-[var(--color-ink)]"
@@ -270,7 +270,7 @@ export function NasuSurveyMap({ supplyItems }: { supplyItems?: SupplyItem[] }) {
               className="absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus:outline-none z-20"
             >
               <span
-                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] border border-[var(--color-ink)] text-[10px] font-semibold shadow-sm transition-transform group-hover:scale-105 ${
+                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] border border-[var(--color-rule)] text-[10px] font-semibold shadow-sm transition-transform group-hover:scale-105 ${
                   isOpen
                     ? "bg-[var(--color-ink)] text-[var(--color-paper-2)] scale-105"
                     : "bg-[#d9ecff] text-[var(--color-ink)]"
@@ -305,7 +305,7 @@ export function NasuSurveyMap({ supplyItems }: { supplyItems?: SupplyItem[] }) {
               className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer focus:outline-none z-10"
             >
               <span
-                className={`block w-3.5 h-3.5 rounded-full border border-[var(--color-ink)] transition-transform hover:scale-125 ${
+                className={`block w-3.5 h-3.5 rounded-full border border-[var(--color-rule)] transition-transform hover:scale-125 ${
                   isOpen ? "scale-125 ring-2 ring-[var(--color-accent)]" : ""
                 } ${
                   isSoldOut
@@ -322,7 +322,7 @@ export function NasuSurveyMap({ supplyItems }: { supplyItems?: SupplyItem[] }) {
 
       {/* Furrow Waterproof Notebook Card for the Selected Pin */}
       <div className="lg:col-span-5 furrow-entry flex flex-col">
-        <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3.5 flex items-center justify-between gap-2">
+        <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3.5 flex items-center justify-between gap-2">
           <span className="text-sm font-medium">
             {resolvedPin.kind === "locker"
               ? locale === "ja"
@@ -422,7 +422,7 @@ export function NasuSurveyMap({ supplyItems }: { supplyItems?: SupplyItem[] }) {
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--color-ink)]">
+          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--color-rule)]">
             <Link href="/supply" className="furrow-btn furrow-btn--primary furrow-btn--sm">
               {locale === "ja" ? "在庫・余剰を見る" : "Live supply feed"}
             </Link>

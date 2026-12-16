@@ -182,7 +182,7 @@ function LoginWizardInner() {
       {/* Step 0: Name + Create or Join Family Group */}
       {step === 0 && (
         <div className="furrow-entry">
-          <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3 flex items-center justify-between">
+          <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3 flex items-center justify-between">
             <span className="text-sm font-medium flex items-center gap-2">
               <Users className="w-4 h-4 text-[var(--color-accent)]" />
               {locale === "ja" ? "家族グループに入る" : "Join or create a family"}
@@ -305,7 +305,7 @@ function LoginWizardInner() {
       {/* Step 1: Taste Preferences */}
       {step === 1 && (
         <div className="furrow-entry">
-          <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3">
+          <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3">
             <h1 className="!text-[var(--color-paper-2)] text-base">
               {locale === "ja"
                 ? "Q1. 好きな味や夕食のスタイルは？"
@@ -364,7 +364,7 @@ function LoginWizardInner() {
       {/* Step 2: Allergies & Dislikes */}
       {step === 2 && (
         <div className="furrow-entry">
-          <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3">
+          <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3">
             <h1 className="!text-[var(--color-paper-2)] text-base">
               {locale === "ja"
                 ? "Q2. アレルギーや苦手な食材は？"
@@ -455,7 +455,7 @@ function LoginWizardInner() {
       {/* Step 3: Prep Time & Family Budget */}
       {step === 3 && (
         <div className="furrow-entry">
-          <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3">
+          <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3">
             <h1 className="!text-[var(--color-paper-2)] text-base">
               {locale === "ja"
                 ? "Q3. 調理時間の目安と家族予算"

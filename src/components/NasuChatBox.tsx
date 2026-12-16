@@ -142,7 +142,7 @@ export function NasuChatBox({
 
   return (
     <div className="furrow-entry flex flex-col">
-      <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-4 sm:px-5 py-3 flex items-center justify-between gap-2">
+      <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-[var(--color-accent)]" />
           <span className="font-medium text-sm">
@@ -210,17 +210,17 @@ export function NasuChatBox({
             }`}
           >
             <div
-              className={`max-w-[92%] rounded-[10px] px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
+              className={`max-w-[92%] px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
                 msg.role === "user"
-                  ? "bg-[var(--color-ink)] text-[var(--color-paper-2)]"
-                  : "furrow-sheet text-[var(--color-ink)]"
+                  ? "rounded-2xl rounded-tr-sm bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]"
+                  : "rounded-2xl rounded-tl-sm furrow-sheet text-[var(--color-ink)]"
               }`}
             >
               {msg.content}
             </div>
 
             {msg.suggestedKitIds && msg.suggestedKitIds.length > 0 && (
-              <div className="mt-2.5 w-full furrow-sheet p-3.5 border border-[var(--color-ink)]">
+              <div className="mt-2.5 w-full furrow-sheet p-3.5 border border-[var(--color-rule)]">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                   <span className="text-xs font-medium text-[var(--color-muted)]">
                     {t(UI_COPY.chat.suggestedKits, locale)}
@@ -282,7 +282,7 @@ export function NasuChatBox({
         )}
 
         {noticeMsg && (
-          <div className="rounded-[8px] border border-[var(--color-ink)] bg-[var(--color-accent-soft)] p-3.5 text-xs text-[var(--color-ink)] flex items-start gap-2.5">
+          <div className="rounded-[8px] border border-[var(--color-rule)] bg-[var(--color-accent-soft)] p-3.5 text-xs text-[var(--color-ink)] flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <div>
               <div className="font-medium">
@@ -300,7 +300,7 @@ export function NasuChatBox({
           e.preventDefault();
           sendMessage();
         }}
-        className="p-3 sm:p-4 bg-[var(--color-paper-2)] border-t border-[var(--color-ink)] flex gap-2"
+        className="p-3 sm:p-4 bg-[var(--color-paper-2)] border-t border-[var(--color-rule)] flex gap-2"
       >
         <input
           type="text"
@@ -309,7 +309,7 @@ export function NasuChatBox({
           maxLength={500}
           placeholder={t(UI_COPY.chat.placeholder, locale)}
           disabled={loading || cooldownSec > 0}
-          className="flex-1 min-h-[48px] px-3.5 rounded-[6px] border border-[var(--color-muted)] bg-[var(--color-sheet)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-focus)]"
+          className="flex-1 min-h-[48px] px-3.5 rounded-full border border-[var(--md-sys-color-outline)] bg-[var(--color-sheet)] text-sm text-[var(--color-ink)] focus:outline-none focus:border-[var(--color-rule)] focus:ring-2 focus:ring-[var(--color-focus)]"
         />
         <button
           type="submit"

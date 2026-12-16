@@ -42,27 +42,27 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-[var(--color-paper)]/95 backdrop-blur border-b border-[var(--color-ink)]">
-        {/* Main Navigation Bar */}
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-2.5 min-w-0">
+      <header className="sticky top-0 z-40 bg-[var(--md-sys-color-surface)]/92 backdrop-blur-md border-b border-[var(--md-sys-color-outline-variant)]/60">
+        {/* M3 Top App Bar */}
+        <div className="mx-auto max-w-6xl px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0">
             <span
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[var(--color-accent)] text-[var(--color-ink)] border border-[var(--color-ink)] furrow-num text-xs font-medium"
+              className="inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] furrow-num text-xs font-semibold"
               aria-hidden="true"
             >
               SR
             </span>
-            <span className="truncate">
-              <span className="furrow-display text-lg sm:text-xl block leading-none">
+            <span className="min-w-0">
+              <span className="furrow-display text-base sm:text-xl block leading-tight whitespace-nowrap">
                 {t(UI_COPY.brandTitle, locale)}
               </span>
-              <span className="text-xs text-[var(--color-muted)] hidden sm:block">
+              <span className="text-xs text-[var(--color-muted)] hidden sm:block truncate">
                 {t(UI_COPY.brandSub, locale)}
               </span>
             </span>
           </Link>
 
-          {/* Desktop links (hidden until signed in) */}
+          {/* Desktop M3 Tonal Navigation Pills */}
           {showAppNav && (
             <nav className="hidden md:flex items-center gap-1" aria-label="Main">
               {navLinks.map((item) => {
@@ -74,10 +74,11 @@ export function SiteHeader() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`px-3 py-1.5 rounded-[6px] text-sm font-medium transition-colors ${active
-                      ? "bg-[var(--color-accent)] text-[var(--color-accent-ink)] border border-[var(--color-ink)]"
-                      : "text-[var(--color-ink-2)] hover:bg-[var(--color-paper-3)]"
-                      }`}
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                      active
+                        ? "bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]"
+                        : "text-[var(--color-ink-2)] hover:bg-[var(--md-sys-color-surface-container-high)]"
+                    }`}
                   >
                     {item.label}
                   </Link>
@@ -86,38 +87,40 @@ export function SiteHeader() {
             </nav>
           )}
 
-          {/* Right controls: Login/Member + EN/JP toggle + System Notification Bell */}
-          <div className="flex items-center gap-2">
+          {/* Right controls: Member chip + M3 Segmented Language Button + Icon Buttons */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {showAppNav && (
               <Link
                 href="/family"
-                className="furrow-btn furrow-btn--sm !px-2.5 text-xs hidden sm:inline-flex"
+                className="furrow-btn furrow-btn--sm !px-3.5 text-xs hidden sm:inline-flex"
               >
                 {session?.memberName}
               </Link>
             )}
             <div
-              className="inline-flex rounded-[6px] border border-[var(--color-ink)] overflow-hidden bg-[var(--color-paper-2)]"
+              className="inline-flex rounded-full border border-[var(--md-sys-color-outline)] overflow-hidden bg-[var(--md-sys-color-surface-container-lowest)] shrink-0"
               role="group"
               aria-label="Language"
             >
               <button
                 type="button"
                 onClick={() => setLocale("en")}
-                className={`px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${locale === "en"
-                  ? "bg-[var(--color-accent)] text-[var(--color-ink)]"
-                  : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-                  }`}
+                className={`px-2.5 sm:px-3 py-1 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                  locale === "en"
+                    ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+                    : "text-[var(--color-muted)] hover:bg-[var(--md-sys-color-surface-container)]"
+                }`}
               >
                 EN
               </button>
               <button
                 type="button"
                 onClick={() => setLocale("ja")}
-                className={`px-2.5 py-1 text-xs font-medium cursor-pointer border-l border-[var(--color-rule)] transition-colors ${locale === "ja"
-                  ? "bg-[var(--color-accent)] text-[var(--color-ink)]"
-                  : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-                  }`}
+                className={`px-2.5 sm:px-3 py-1 text-xs font-medium whitespace-nowrap cursor-pointer border-l border-[var(--md-sys-color-outline)] transition-colors ${
+                  locale === "ja"
+                    ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+                    : "text-[var(--color-muted)] hover:bg-[var(--md-sys-color-surface-container)]"
+                }`}
               >
                 日本語
               </button>
@@ -128,12 +131,12 @@ export function SiteHeader() {
                 <button
                   type="button"
                   onClick={handleOpenDrawer}
-                  className="relative furrow-btn furrow-btn--sm !px-2.5"
+                  className="relative inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-[var(--md-sys-color-surface-container-high)] transition-colors cursor-pointer"
                   aria-label="System notifications"
                 >
-                  <Bell className="w-4 h-4" />
+                  <Bell className="w-5 h-5 text-[var(--md-sys-color-on-surface-variant)]" />
                   {unreadCount > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-[var(--color-accent)] text-[var(--color-ink)] border border-[var(--color-ink)] furrow-num text-[11px] font-medium flex items-center justify-center">
+                    <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--md-sys-color-error)] text-white furrow-num text-[10px] font-semibold flex items-center justify-center">
                       {unreadCount}
                     </span>
                   )}
@@ -142,10 +145,10 @@ export function SiteHeader() {
                 <button
                   type="button"
                   onClick={() => setMobileNavOpen((v) => !v)}
-                  className="md:hidden furrow-btn furrow-btn--sm !px-2.5"
+                  className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-[var(--md-sys-color-surface-container-high)] transition-colors cursor-pointer"
                   aria-label="Toggle menu"
                 >
-                  {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                  {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </button>
               </>
             )}
@@ -154,13 +157,13 @@ export function SiteHeader() {
 
         {/* Mobile Nav Dropdown */}
         {mobileNavOpen && (
-          <div className="md:hidden border-t border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 py-3 flex flex-col gap-2">
+          <div className="md:hidden border-t border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 flex flex-col gap-1.5">
             {navLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileNavOpen(false)}
-                className="px-3 py-2 rounded-[6px] text-sm font-medium bg-[var(--color-paper)] border border-[var(--color-rule)]"
+                className="px-4 py-2.5 rounded-full text-sm font-medium bg-[var(--md-sys-color-surface-container-lowest)] hover:bg-[var(--md-sys-color-secondary-container)]"
               >
                 {item.label}
               </Link>
@@ -187,16 +190,16 @@ export function SiteHeader() {
         )}
       </header>
 
-      {/* Live System Notification Drawer */}
+      {/* M3 Modal Side Sheet: Live System Notifications */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/25">
-          <div className="w-full max-w-md bg-[var(--color-paper)] border-l border-[var(--color-ink)] h-full flex flex-col shadow-2xl">
-            <div className="px-5 py-4 bg-[var(--color-ink)] text-[var(--color-paper-2)] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/32">
+          <div className="w-full max-w-md bg-[var(--md-sys-color-surface-container-low)] rounded-l-[28px] h-full flex flex-col shadow-2xl overflow-hidden">
+            <div className="px-6 py-5 bg-[var(--md-sys-color-surface-container)] border-b border-[var(--md-sys-color-outline-variant)] flex items-center justify-between">
               <div>
-                <h2 className="!text-[var(--color-paper-2)] text-base">
+                <h2 className="text-base font-semibold text-[var(--md-sys-color-on-surface)]">
                   {locale === "ja" ? "システム通知（キッチン連携）" : "System notifications"}
                 </h2>
-                <p className="text-xs opacity-80">
+                <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                   {locale === "ja"
                     ? "新規ミールキット注文と発送状況"
                     : "Live meal kit orders & kitchen status events"}
@@ -205,7 +208,7 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="p-1.5 rounded-[6px] hover:bg-white/10 cursor-pointer"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-[var(--md-sys-color-surface-container-high)] cursor-pointer"
                 aria-label="Close notifications"
               >
                 <X className="w-5 h-5" />
@@ -275,10 +278,10 @@ export function SiteHeader() {
         </div>
       )}
 
-      {/* Live Incoming System Notification Toast */}
+      {/* M3 Elevated Alert Card */}
       {latestToast && (
-        <div className="fixed bottom-20 md:bottom-4 right-4 z-50 max-w-sm w-[calc(100%-2rem)] furrow-entry">
-          <div className="bg-[var(--color-accent)] text-[var(--color-accent-ink)] px-4 py-2 flex items-center justify-between border-b border-[var(--color-ink)]">
+        <div className="fixed bottom-24 md:bottom-4 right-4 z-50 max-w-sm w-[calc(100%-2rem)] furrow-entry shadow-xl">
+          <div className="bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] px-4 py-2.5 flex items-center justify-between border-b border-[var(--md-sys-color-outline-variant)]/50">
             <span className="text-xs font-medium flex items-center gap-1.5">
               <Bell className="w-3.5 h-3.5" />
               {locale === "ja" ? "システム通知" : "Live kitchen alert"}

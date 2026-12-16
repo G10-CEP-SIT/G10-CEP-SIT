@@ -130,7 +130,7 @@ export default function QrHubPage() {
             const url = `${origin}${path}`;
             return (
               <div key={p.slug} className="furrow-entry flex flex-col">
-                <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-4 py-2.5 flex items-center justify-between">
+                <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-4 py-2.5 flex items-center justify-between">
                   <span className="furrow-num text-xs">{p.code}</span>
                   <span className="text-xs truncate">
                     {farm ? t(farm.name, locale) : ""}

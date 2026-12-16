@@ -55,7 +55,7 @@ export default function ProduceDetailPage() {
       {/* Top Split: Field Plate + Producer Story */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-6 furrow-entry">
-          <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3 flex items-center justify-between">
+          <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3 flex items-center justify-between">
             <span className="furrow-num text-xs">
               {produce.code} · {t(produce.harvestNote, locale)}
             </span>

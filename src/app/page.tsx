@@ -102,11 +102,11 @@ export default function HomePage() {
     <div className="mx-auto max-w-5xl px-4 sm:px-6 py-5 sm:py-10 space-y-8">
       {/* 1. Phone-First Today's Dinner Card */}
       <section className="furrow-entry">
-        <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+        <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
           <span className="text-xs sm:text-sm font-medium truncate">
             {family.familyName}
           </span>
-          <span className="furrow-num text-xs bg-[var(--color-accent)] text-[var(--color-ink)] px-2 py-0.5 rounded-[4px] font-medium shrink-0">
+          <span className="furrow-chip furrow-chip--accent furrow-num text-xs shrink-0">
             {locale === "ja" ? "予算" : "Budget"} ¥{family.budgetJpy.toLocaleString()}
           </span>
         </div>
@@ -183,10 +183,10 @@ export default function HomePage() {
             <Link
               key={step.num}
               href={step.href}
-              className="furrow-sheet p-4 flex flex-col justify-between gap-2.5 hover:border-[var(--color-ink)] transition-colors"
+              className="furrow-sheet p-4 flex flex-col justify-between gap-2.5 hover:bg-[var(--md-sys-color-surface-container-low)] hover:border-[var(--md-sys-color-primary)] transition-colors"
             >
               <div className="flex items-center justify-between">
-                <span className="furrow-num text-xs px-1.5 py-0.5 rounded-[4px] bg-[var(--color-accent)] text-[var(--color-accent-ink)] border border-[var(--color-ink)]">
+                <span className="furrow-chip furrow-chip--accent furrow-num text-xs !px-2.5 !py-0.5">
                   {step.num}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 text-[var(--color-muted)]" />

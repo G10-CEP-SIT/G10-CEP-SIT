@@ -71,7 +71,7 @@ export default function AdminPage() {
 
       {/* Strict LLM Quota Guard Monitor */}
       <section className="furrow-entry">
-        <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm font-medium flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-[var(--color-accent)]" />
             {t(UI_COPY.kitchen.quotaTitle, locale)}

@@ -231,7 +231,7 @@ function CheckoutInner() {
             : "Choose delivery, locker pickup, or supermarket take-away"}
         </h1>
 
-        <div className="flex items-start gap-2.5 p-3 rounded-[8px] bg-[var(--color-accent-soft)] border border-[var(--color-ink)] text-xs text-[var(--color-ink)]">
+        <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-[var(--md-sys-color-secondary-container)]/65 text-xs text-[var(--md-sys-color-on-secondary-container)]">
           <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{t(UI_COPY.checkout.demoNotice, locale)}</span>
         </div>
@@ -244,7 +244,7 @@ function CheckoutInner() {
         <div className="lg:col-span-7 space-y-6">
           {/* 1. Fulfillment Mode Selector (Exact order: Delivery -> Locker -> Supermarket Take-away) */}
           <div className="furrow-entry">
-            <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3 text-sm font-medium">
+            <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3.5 text-sm font-semibold">
               {locale === "ja"
                 ? "1. 配送・受取サービスを選択"
                 : "1. Choose fulfillment service"}
@@ -266,7 +266,7 @@ function CheckoutInner() {
                       type="button"
                       data-testid={`fulfillment-${m.id}`}
                       onClick={() => switchMode(m.id)}
-                      className={`furrow-btn flex-col !items-start !text-left !h-auto py-3 px-3.5 ${active ? "furrow-btn--primary" : ""
+                      className={`furrow-btn !rounded-2xl flex-col !items-start !text-left !h-auto py-3.5 px-4 ${active ? "furrow-btn--primary" : ""
                         }`}
                     >
                       <span className="flex items-center gap-1.5 text-sm font-medium">
@@ -334,13 +334,13 @@ function CheckoutInner() {
                           key={opt.id}
                           type="button"
                           onClick={() => setSelectedPickupId(opt.id)}
-                          className={`w-full text-left p-3.5 rounded-[10px] border transition-colors cursor-pointer flex items-start justify-between gap-3 ${active
-                            ? "bg-[var(--color-accent-soft)]/70 border-[var(--color-ink)] ring-1 ring-[var(--color-ink)]"
-                            : "bg-[var(--color-paper)] border-[var(--color-rule)] hover:border-[var(--color-ink)]"
+                          className={`w-full text-left p-3.5 rounded-2xl border transition-colors cursor-pointer flex items-start justify-between gap-3 ${active
+                            ? "bg-[var(--md-sys-color-primary-container)]/45 border-[var(--md-sys-color-primary)] ring-1 ring-[var(--md-sys-color-primary)]"
+                            : "bg-[var(--md-sys-color-surface-container-lowest)] border-[var(--color-rule)] hover:bg-[var(--md-sys-color-surface-container-low)]"
                             }`}
                         >
                           <div className="flex items-start gap-3 min-w-0">
-                            <span className="w-9 h-9 rounded-[6px] bg-[var(--color-sheet)] border border-[var(--color-ink)] flex items-center justify-center shrink-0 mt-0.5">
+                            <span className="w-10 h-10 rounded-xl bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)] flex items-center justify-center shrink-0 mt-0.5">
                               <Icon className="w-4 h-4" />
                             </span>
                             <div className="min-w-0">
@@ -364,7 +364,9 @@ function CheckoutInner() {
                             </div>
                           </div>
                           <span
-                            className={`w-5 h-5 rounded-full border border-[var(--color-ink)] flex items-center justify-center shrink-0 mt-1 ${active ? "bg-[var(--color-accent)]" : "bg-white"
+                            className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 mt-1 ${active
+                              ? "bg-[var(--md-sys-color-primary)] border-[var(--md-sys-color-primary)] text-white"
+                              : "border-[var(--md-sys-color-outline)] bg-white"
                               }`}
                           >
                             {active && <Check className="w-3 h-3" />}
@@ -480,9 +482,9 @@ function CheckoutInner() {
                       </div>
                     </div>
                     <span
-                      className={`w-6 h-6 rounded-[5px] border border-[var(--color-ink)] flex items-center justify-center shrink-0 ${active
-                        ? "bg-[var(--color-accent)] text-[var(--color-ink)]"
-                        : "bg-[var(--color-sheet)]"
+                      className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 ${active
+                        ? "bg-[var(--md-sys-color-primary)] border-[var(--md-sys-color-primary)] text-white"
+                        : "border-[var(--md-sys-color-outline)] bg-[var(--color-sheet)]"
                         }`}
                     >
                       {active && <Check className="w-4 h-4" />}
@@ -496,7 +498,7 @@ function CheckoutInner() {
 
         {/* Right: Furrow Ruled Bill & Confirm Trigger */}
         <div className="lg:col-span-5 furrow-entry lg:sticky lg:top-24">
-          <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3 flex items-center justify-between">
+          <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3.5 flex items-center justify-between">
             <span className="text-sm font-medium flex items-center gap-2">
               <Package className="w-4 h-4" />
               {t(activeMode.label, locale)}

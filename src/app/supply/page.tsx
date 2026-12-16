@@ -30,7 +30,8 @@ const STOCK_OPTIONS: {
     value: "sold_out",
     en: "Sold Out",
     ja: "売切",
-    activeClass: "bg-[var(--color-ink)] text-[var(--color-paper-2)] font-semibold",
+    activeClass:
+      "bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-error)] font-semibold",
   },
 ];
 
@@ -102,7 +103,7 @@ export default function SupplyFeedPage() {
     list: SupplyItem[]
   ) => (
     <section className="furrow-entry">
-      <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3 flex items-center justify-between gap-2">
+      <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-sm font-medium">
           {icon}
           <span>{locale === "ja" ? titleJa : titleEn}</span>
@@ -142,7 +143,7 @@ export default function SupplyFeedPage() {
               </div>
 
               <div
-                className="inline-flex rounded-[8px] border border-[var(--color-ink)] overflow-hidden shrink-0 self-start sm:self-center"
+                className="inline-flex rounded-[8px] border border-[var(--color-rule)] overflow-hidden shrink-0 self-start sm:self-center"
                 role="group"
                 aria-label={t(item.name, locale)}
               >
@@ -154,7 +155,7 @@ export default function SupplyFeedPage() {
                       type="button"
                       disabled={updatingId === item.id}
                       onClick={() => handleStockChange(item.id, opt.value)}
-                      className={`px-2.5 py-1.5 text-xs border-r last:border-r-0 border-[var(--color-ink)] transition-colors cursor-pointer ${
+                      className={`px-2.5 py-1.5 text-xs border-r last:border-r-0 border-[var(--color-rule)] transition-colors cursor-pointer ${
                         isActive
                           ? opt.activeClass
                           : "bg-[var(--color-paper-2)] text-[var(--color-ink)] hover:bg-[var(--color-paper)]"
@@ -204,7 +205,7 @@ export default function SupplyFeedPage() {
       </div>
 
       {error && (
-        <div className="p-3 rounded-[8px] border border-[var(--color-ink)] bg-[#fce8e6] text-xs text-[var(--color-ink)]">
+        <div className="p-3 rounded-[8px] border border-[var(--color-rule)] bg-[#fce8e6] text-xs text-[var(--color-ink)]">
           {error}
         </div>
       )}

@@ -25,15 +25,15 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&family=Red+Hat+Display:wght@600&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&family=Roboto+Mono:wght@400;500&family=Roboto:wght@400;500;700&display=swap"
           rel="stylesheet"
         />
       </head>
       <body className="min-h-screen flex flex-col">
         <AppProvider>
           <SiteHeader />
-          <main className="flex-1 pb-20 md:pb-0">{children}</main>
-          <footer className="mt-16 pb-20 md:pb-8 border-t border-[var(--color-ink)] bg-[var(--color-paper-2)]">
+          <main className="flex-1 pb-24 md:pb-0">{children}</main>
+          <footer className="mt-16 pb-24 md:pb-8 border-t border-[var(--color-rule)] bg-[var(--md-sys-color-surface-container-low)]">
             <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm text-[var(--color-muted)]">
               <div>
                 <span className="font-medium text-[var(--color-ink)]">

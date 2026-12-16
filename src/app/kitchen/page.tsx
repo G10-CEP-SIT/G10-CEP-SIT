@@ -156,7 +156,7 @@ export default function KitchenBoardPage() {
           const Icon = panel.icon;
           return (
             <div key={panel.titleEn} className="furrow-entry">
-              <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-4 py-2.5 flex items-center justify-between text-xs font-medium">
+              <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-4 py-2.5 flex items-center justify-between text-xs font-medium">
                 <span className="flex items-center gap-1.5">
                   <Icon className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                   {locale === "ja" ? panel.titleJa : panel.titleEn}
@@ -236,9 +236,9 @@ export default function KitchenBoardPage() {
 
               return (
                 <article key={ord.id} className="furrow-entry">
-                  <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="furrow-num text-sm font-medium bg-[var(--color-accent)] text-[var(--color-ink)] px-2 py-0.5 rounded-[4px] whitespace-nowrap">
+                      <span className="furrow-chip furrow-chip--accent furrow-num text-xs font-semibold whitespace-nowrap">
                         {ord.orderCode}
                       </span>
                       <span className="text-sm font-medium">{ord.customerName}</span>
@@ -273,12 +273,12 @@ export default function KitchenBoardPage() {
                         {ord.deliveryInstruction ? ` (${ord.deliveryInstruction})` : ""}
                       </span>
                       {ord.lockerPin && (
-                        <span className="furrow-num font-medium px-2 py-0.5 rounded bg-[var(--color-accent-soft)] border border-[var(--color-ink)]">
+                        <span className="furrow-num font-medium px-2 py-0.5 rounded bg-[var(--color-accent-soft)] border border-[var(--color-rule)]">
                           {ord.lockerBoxCode} · PIN {ord.lockerPin}
                         </span>
                       )}
                       {ord.pickupCode && (
-                        <span className="furrow-num font-medium px-2 py-0.5 rounded bg-[var(--color-accent-soft)] border border-[var(--color-ink)]">
+                        <span className="furrow-num font-medium px-2 py-0.5 rounded bg-[var(--color-accent-soft)] border border-[var(--color-rule)]">
                           {ord.pickupCode}
                         </span>
                       )}

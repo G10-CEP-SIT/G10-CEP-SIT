@@ -151,7 +151,7 @@ export default function PlannerPage() {
         </div>
 
         <div className="lg:col-span-5 furrow-entry">
-          <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3 flex items-center justify-between">
+          <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3.5 flex items-center justify-between">
             <span className="text-sm font-medium">
               {locale === "ja" ? "投票候補を手動カスタム" : "Quick family vote builder"}
             </span>
@@ -199,10 +199,10 @@ export default function PlannerPage() {
                       </div>
                     </div>
                     <span
-                      className={`w-6 h-6 rounded-[5px] border border-[var(--color-ink)] flex items-center justify-center shrink-0 ${
+                      className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 ${
                         active
-                          ? "bg-[var(--color-accent)] text-[var(--color-ink)]"
-                          : "bg-[var(--color-sheet)]"
+                          ? "bg-[var(--md-sys-color-primary)] border-[var(--md-sys-color-primary)] text-white"
+                          : "border-[var(--md-sys-color-outline)] bg-[var(--color-sheet)]"
                       }`}
                     >
                       {active && <Check className="w-4 h-4" />}

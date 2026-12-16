@@ -125,7 +125,7 @@ function FeedbackInner() {
       </div>
 
       <form onSubmit={handleSubmit} className="furrow-entry">
-        <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-5 py-3 flex items-center justify-between">
+        <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3.5 flex items-center justify-between">
           <span className="text-sm font-medium">{t(selectedKit.name, locale)}</span>
           <span className="furrow-num text-xs">{selectedKit.code}</span>
         </div>

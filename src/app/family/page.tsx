@@ -225,11 +225,11 @@ export default function FamilyPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Per-Dinner Budget */}
         <div className="furrow-entry flex flex-col">
-          <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-4 py-2.5 flex items-center justify-between">
+          <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-4 py-3 flex items-center justify-between">
             <span className="text-xs font-medium">
               {locale === "ja" ? "1回の夕食予算上限" : "Per-dinner family budget"}
             </span>
-            <span className="furrow-num text-sm font-medium text-[var(--color-accent)]">
+            <span className="furrow-num text-sm font-semibold text-[var(--md-sys-color-primary)]">
               ¥{budget.toLocaleString()}
             </span>
           </div>
@@ -273,16 +273,16 @@ export default function FamilyPage() {
 
         {/* Invite Family Code + QR + Share to LINE */}
         <div className="furrow-entry flex flex-col">
-          <div className="bg-[var(--color-ink)] text-[var(--color-paper-2)] px-4 py-2.5 flex items-center justify-between">
+          <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-4 py-3 flex items-center justify-between">
             <span className="text-xs font-medium">
               {locale === "ja" ? "家族を招待する" : "Invite family members"}
             </span>
-            <span className="furrow-num text-xs bg-[var(--color-accent)] text-[var(--color-ink)] px-2 py-0.5 rounded-[4px] font-medium">
+            <span className="furrow-chip furrow-chip--accent furrow-num text-xs !py-0.5">
               {family.inviteCode}
             </span>
           </div>
           <div className="p-4 bg-[var(--color-sheet)] flex items-center gap-4 flex-1">
-            <div className="p-2 rounded-[8px] border border-[var(--color-ink)] bg-[var(--color-paper-2)] shrink-0">
+            <div className="p-2.5 rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] shrink-0">
               <QRCodeSVG
                 value={joinUrl}
                 size={96}
@@ -351,7 +351,7 @@ export default function FamilyPage() {
         {/* Add Member (No Phone) Form */}
         {showAddForm && (
           <form onSubmit={handleAddMember} className="furrow-entry">
-            <div className="bg-[var(--color-accent)] text-[var(--color-accent-ink)] px-4 py-2 border-b border-[var(--color-ink)] text-xs font-medium">
+            <div className="bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] px-4 py-2.5 border-b border-[var(--md-sys-color-outline-variant)]/60 text-xs font-medium">
               {locale === "ja"
                 ? "スマホを持っていないお子さま・家族を追加"
                 : "Add member without a phone"}
