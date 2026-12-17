@@ -87,7 +87,11 @@ export default function PlannerPage() {
       });
       const data = await res.json();
       if (data.ok && data.room?.id) {
-        router.push(`/vote/${data.room.id}`);
+        const q = new URLSearchParams({
+          kits: (data.room.kitIds ?? selectedIds).join(","),
+          t: data.room.title ?? "",
+        });
+        router.push(`/vote/${data.room.id}?${q.toString()}`);
       }
     } finally {
       setCreating(false);

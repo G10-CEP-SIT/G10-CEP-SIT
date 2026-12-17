@@ -133,7 +133,11 @@ export function NasuChatBox({
       });
       const data = await res.json();
       if (data.ok && data.room?.id) {
-        router.push(`/vote/${data.room.id}`);
+        const q = new URLSearchParams({
+          kits: (data.room.kitIds ?? ids).join(","),
+          t: data.room.title ?? "",
+        });
+        router.push(`/vote/${data.room.id}?${q.toString()}`);
       }
     } finally {
       setLaunchingVote(false);

@@ -6,15 +6,23 @@ export const dynamic = "force-dynamic";
 
 const castVoteSchema = z.object({
   kitId: z.string().min(1),
-  role: z.string().min(1).max(24),
+  role: z.string().min(1).max(40),
+  kitIds: z.array(z.string()).max(6).optional(),
+  title: z.string().max(120).optional(),
 });
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ roomId: string }> }
 ) {
   const { roomId } = await context.params;
-  const room = await getVoteRoom(roomId);
+  const url = new URL(req.url);
+  const rawKits = url.searchParams.get("kits");
+  const kitIds = rawKits
+    ? rawKits.split(",").map((s) => s.trim()).filter(Boolean)
+    : undefined;
+  const title = url.searchParams.get("t") ?? undefined;
+  const room = await getVoteRoom(roomId, { kitIds, title });
   if (!room) {
     return NextResponse.json(
       { ok: false, message: "Voting room not found." },
@@ -43,6 +51,8 @@ export async function POST(
       roomId,
       kitId: parsed.data.kitId,
       role: parsed.data.role,
+      kitIds: parsed.data.kitIds,
+      title: parsed.data.title,
     });
 
     if (!room) {

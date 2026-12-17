@@ -18,9 +18,13 @@ async function runTests() {
   delete process.env.KV_REST_API_TOKEN;
   delete process.env.BLOB_READ_WRITE_TOKEN;
 
-  const { createMealKitOrder, updateOrderStatus, getOrderById } = await import(
-    "../src/lib/store"
-  );
+  const {
+    createMealKitOrder,
+    updateOrderStatus,
+    getOrderById,
+    getVoteRoom,
+    castVote,
+  } = await import("../src/lib/store");
 
   // 1. Verify Step 3 fulfillment options exact order, fees, and resolvers
   assert.deepEqual(
@@ -106,6 +110,27 @@ async function runTests() {
   const reloaded = await getOrderById(takeawayRes.order.id);
   assert.equal(reloaded?.pickupCode, readyCounter.order.pickupCode);
   console.log("PASS 4: Supermarket take-away counter lifecycle verified.");
+
+  // 6. Cold-start vote room recovery (serverless multi-instance / memory fallback)
+  const recoveredRoom = await getVoteRoom("vote-cold999", {
+    kitIds: ["leek-milk-gratin", "tomato-shiitake-curry"],
+    title: "Cold Recovery Room",
+  });
+  assert.ok(recoveredRoom);
+  assert.equal(recoveredRoom.title, "Cold Recovery Room");
+  assert.deepEqual(recoveredRoom.kitIds, [
+    "leek-milk-gratin",
+    "tomato-shiitake-curry",
+  ]);
+  const votedCold = await castVote({
+    roomId: "vote-cold888",
+    kitId: "tomato-shiitake-curry",
+    role: "Yuki",
+    kitIds: ["leek-milk-gratin", "tomato-shiitake-curry"],
+  });
+  assert.ok(votedCold);
+  assert.equal(votedCold.votes["tomato-shiitake-curry"][0].role, "Yuki");
+  console.log("PASS 5: Cold-start vote room recovery verified.");
 
   console.log("\nALL FULFILLMENT UNIT TESTS PASSED.");
 }

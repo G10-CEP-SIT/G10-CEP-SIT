@@ -143,11 +143,16 @@ declare global {
   var __nasuMemoryStore: AppState | undefined;
 }
 
+function getRedisConfig(): { url: string; token: string } | null {
+  const url =
+    process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  return url && token ? { url, token } : null;
+}
+
 function getStorageMode(): "upstash" | "blob" | "memory" {
-  if (
-    process.env.UPSTASH_REDIS_REST_URL &&
-    process.env.UPSTASH_REDIS_REST_TOKEN
-  ) {
+  if (getRedisConfig()) {
     return "upstash";
   }
   if (process.env.BLOB_READ_WRITE_TOKEN) {
@@ -157,7 +162,9 @@ function getStorageMode(): "upstash" | "blob" | "memory" {
 }
 
 function getRedis(): Redis {
-  return Redis.fromEnv();
+  const cfg = getRedisConfig();
+  if (!cfg) throw new Error("Redis env not configured");
+  return new Redis({ url: cfg.url, token: cfg.token });
 }
 
 function ensureStateDefaults(state: AppState): AppState {
@@ -242,58 +249,95 @@ function randomShortId(prefix: string): string {
   return `${prefix}-${crypto.randomUUID().replace(/-/g, "").slice(0, 6)}`;
 }
 
+function normalizeRoomKitIds(kitIds?: string[]): string[] {
+  const validIds = new Set(NASU_MEAL_KITS.map((k) => k.id));
+  const filtered = Array.from(
+    new Set((kitIds ?? []).filter((id) => validIds.has(id)))
+  );
+  return filtered.length >= 2
+    ? filtered.slice(0, 6)
+    : [
+        "leek-milk-gratin",
+        "asparagus-pork-rolls",
+        "tomato-shiitake-curry",
+        "leek-teriyaki-bowl",
+      ];
+}
+
+function buildVoteRoomObject(
+  id: string,
+  input: { title?: string; locale?: Locale; kitIds?: string[] }
+): VoteRoom {
+  const finalKitIds = normalizeRoomKitIds(input.kitIds);
+  const votes: Record<string, VoteEntry[]> = {};
+  for (const kid of finalKitIds) votes[kid] = [];
+  const locale = input.locale ?? "en";
+
+  return {
+    id,
+    title:
+      input.title?.trim() ||
+      (locale === "ja"
+        ? "今週の那須ファミリー投票"
+        : "Weekly Family Dinner Vote"),
+    locale,
+    kitIds: finalKitIds,
+    votes,
+    createdAt: new Date().toISOString(),
+  };
+}
+
 export async function createVoteRoom(input: {
   title?: string;
   locale: Locale;
   kitIds: string[];
 }): Promise<VoteRoom> {
   const state = await loadState();
-  const validIds = new Set(NASU_MEAL_KITS.map((k) => k.id));
-  const filtered = Array.from(new Set(input.kitIds.filter((id) => validIds.has(id))));
-  const finalKitIds =
-    filtered.length >= 2
-      ? filtered.slice(0, 6)
-      : [
-        "leek-milk-gratin",
-        "asparagus-pork-rolls",
-        "tomato-shiitake-curry",
-        "leek-teriyaki-bowl",
-      ];
-
   const id = randomShortId("vote");
-  const votes: Record<string, VoteEntry[]> = {};
-  for (const kid of finalKitIds) votes[kid] = [];
-
-  const room: VoteRoom = {
-    id,
-    title:
-      input.title?.trim() ||
-      (input.locale === "ja"
-        ? "今週の那須ファミリー投票"
-        : "Weekly Nasu Family Vote"),
-    locale: input.locale,
-    kitIds: finalKitIds,
-    votes,
-    createdAt: new Date().toISOString(),
-  };
+  const room = buildVoteRoomObject(id, input);
 
   state.rooms[id] = room;
   await saveState(state);
   return room;
 }
 
-export async function getVoteRoom(roomId: string): Promise<VoteRoom | null> {
+export async function getVoteRoom(
+  roomId: string,
+  recovery?: { kitIds?: string[]; title?: string }
+): Promise<VoteRoom | null> {
   const state = await loadState();
-  return state.rooms[roomId] ?? null;
+  if (state.rooms[roomId]) return state.rooms[roomId];
+
+  // Auto-recover dynamically created vote rooms on cold serverless instances
+  if (roomId.startsWith("vote-") || (recovery?.kitIds && recovery.kitIds.length > 0)) {
+    const recovered = buildVoteRoomObject(roomId, {
+      kitIds: recovery?.kitIds,
+      title: recovery?.title,
+    });
+    state.rooms[roomId] = recovered;
+    await saveState(state);
+    return recovered;
+  }
+
+  return null;
 }
 
 export async function castVote(params: {
   roomId: string;
   kitId: string;
   role: string;
+  kitIds?: string[];
+  title?: string;
 }): Promise<VoteRoom | null> {
   const state = await loadState();
-  const room = state.rooms[params.roomId];
+  let room = state.rooms[params.roomId];
+  if (!room && params.roomId.startsWith("vote-")) {
+    room = buildVoteRoomObject(params.roomId, {
+      kitIds: params.kitIds,
+      title: params.title,
+    });
+    state.rooms[params.roomId] = room;
+  }
   if (!room || !room.kitIds.includes(params.kitId)) return null;
 
   const cleanRole = params.role.trim().slice(0, 20) || "Guest";

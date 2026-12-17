@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import {
   AlertTriangle,
@@ -32,7 +32,10 @@ import type { VoteRoom } from "@/lib/store";
 export default function FamilyVoteRoomPage() {
   const params = useParams<{ roomId: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { locale, session } = useApp();
+  const queryKits = searchParams.get("kits") ?? "";
+  const queryTitle = searchParams.get("t") ?? "";
 
   const [room, setRoom] = useState<VoteRoom | null>(null);
   const [family, setFamily] = useState<FamilyProfile>(DEFAULT_FAMILY_PROFILE);
@@ -69,7 +72,11 @@ export default function FamilyVoteRoomPage() {
 
   const fetchRoom = useCallback(async () => {
     try {
-      const res = await fetch(`/api/vote/${params.roomId}`, {
+      const qs = new URLSearchParams();
+      if (queryKits) qs.set("kits", queryKits);
+      if (queryTitle) qs.set("t", queryTitle);
+      const suffix = qs.toString() ? `?${qs.toString()}` : "";
+      const res = await fetch(`/api/vote/${params.roomId}${suffix}`, {
         cache: "no-store",
       });
       if (!res.ok) return;
@@ -80,7 +87,7 @@ export default function FamilyVoteRoomPage() {
     } finally {
       setLoading(false);
     }
-  }, [params.roomId]);
+  }, [params.roomId, queryKits, queryTitle]);
 
   useEffect(() => {
     fetchRoom();
@@ -94,7 +101,12 @@ export default function FamilyVoteRoomPage() {
       const res = await fetch(`/api/vote/${params.roomId}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kitId, role }),
+        body: JSON.stringify({
+          kitId,
+          role,
+          kitIds: room?.kitIds,
+          title: room?.title ?? (queryTitle || undefined),
+        }),
       });
       const data = await res.json();
       if (data.ok && data.room) {
