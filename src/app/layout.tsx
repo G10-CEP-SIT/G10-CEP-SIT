@@ -32,20 +32,7 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col">
         <AppProvider>
           <SiteHeader />
-          <main className="flex-1 pb-24 md:pb-0">{children}</main>
-          <footer className="mt-16 pb-24 md:pb-8 border-t border-[var(--color-rule)] bg-[var(--md-sys-color-surface-container-low)]">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm text-[var(--color-muted)]">
-              <div>
-                <span className="font-medium text-[var(--color-ink)]">
-                  Sorotte (そろって) · CEP@SIT Group 10
-                </span>{" "}
-                — SIT Omiya Campus Pilot (Minuma-ku, Saitama · Higashi-Omiya)
-              </div>
-              <div className="text-xs">
-                Family Co-Decision · Surplus Matching · Evening Refrigerated Lockers
-              </div>
-            </div>
-          </footer>
+          <main className="flex-1 pb-24 md:pb-8">{children}</main>
           <MobileNav />
         </AppProvider>
       </body>
