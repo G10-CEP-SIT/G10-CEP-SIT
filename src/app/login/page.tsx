@@ -157,7 +157,13 @@ function LoginWizardInner() {
       {/* Progress Header */}
       <div className="furrow-sheet p-5 space-y-3">
         <div className="flex items-center justify-between">
-          <span className="furrow-chip furrow-chip--accent">
+          <span
+            className={`furrow-chip ${
+              step === 0
+                ? "furrow-chip--accent"
+                : "!bg-[#141210] !text-white"
+            }`}
+          >
             {step === 0
               ? locale === "ja"
                 ? "ログイン · 家族参加"
@@ -171,9 +177,11 @@ function LoginWizardInner() {
           </span>
         </div>
 
-        <div className="h-2 rounded-[4px] bg-[var(--color-paper-3)] border border-[var(--color-rule)] overflow-hidden">
+        <div className="h-2 rounded-full bg-[var(--color-paper-3)] overflow-hidden">
           <div
-            className="h-full bg-[var(--color-accent)] transition-all duration-300"
+            className={`h-full rounded-full transition-all duration-300 ${
+              step === 0 ? "bg-[var(--color-accent)]" : "bg-[#141210]"
+            }`}
             style={{ width: `${Math.max(15, (step / 3) * 100)}%` }}
           />
         </div>
@@ -305,8 +313,8 @@ function LoginWizardInner() {
       {/* Step 1: Taste Preferences */}
       {step === 1 && (
         <div className="furrow-entry">
-          <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3">
-            <h1 className="!text-[var(--color-paper-2)] text-base">
+          <div className="bg-[var(--md-sys-color-surface-container-high)] text-[#141210] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3">
+            <h1 className="!text-[#141210] text-base font-semibold">
               {locale === "ja"
                 ? "Q1. 好きな味や夕食のスタイルは？"
                 : "Q1. What dinner styles do you enjoy?"}
@@ -329,7 +337,7 @@ function LoginWizardInner() {
                       toggleItem(selectedTastes, opt.label.en, setSelectedTastes)
                     }
                     className={`furrow-btn justify-between ${
-                      active ? "furrow-btn--primary" : ""
+                      active ? "!bg-[#141210] !text-white !border-[#141210]" : ""
                     }`}
                   >
                     <span>{t(opt.label, locale)}</span>
@@ -351,7 +359,7 @@ function LoginWizardInner() {
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="furrow-btn furrow-btn--primary furrow-btn--sm"
+                className="furrow-btn furrow-btn--sm !bg-[#141210] !text-white !border-[#141210]"
               >
                 {locale === "ja" ? "次へ" : "Next"}
                 <ArrowRight className="w-4 h-4" />
@@ -364,8 +372,8 @@ function LoginWizardInner() {
       {/* Step 2: Allergies & Dislikes */}
       {step === 2 && (
         <div className="furrow-entry">
-          <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3">
-            <h1 className="!text-[var(--color-paper-2)] text-base">
+          <div className="bg-[var(--md-sys-color-surface-container-high)] text-[#141210] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3">
+            <h1 className="!text-[#141210] text-base font-semibold">
               {locale === "ja"
                 ? "Q2. アレルギーや苦手な食材は？"
                 : "Q2. Any allergies or ingredients to avoid?"}
@@ -385,7 +393,7 @@ function LoginWizardInner() {
                       type="button"
                       onClick={() => toggleItem(allergies, al.id, setAllergies)}
                       className={`furrow-btn furrow-btn--sm ${
-                        active ? "furrow-btn--primary" : ""
+                        active ? "!bg-[#141210] !text-white !border-[#141210]" : ""
                       }`}
                     >
                       {t(al.label, locale)}
@@ -442,7 +450,7 @@ function LoginWizardInner() {
               <button
                 type="button"
                 onClick={() => setStep(3)}
-                className="furrow-btn furrow-btn--primary furrow-btn--sm"
+                className="furrow-btn furrow-btn--sm !bg-[#141210] !text-white !border-[#141210]"
               >
                 {locale === "ja" ? "次へ" : "Next"}
                 <ArrowRight className="w-4 h-4" />
@@ -455,8 +463,8 @@ function LoginWizardInner() {
       {/* Step 3: Prep Time & Family Budget */}
       {step === 3 && (
         <div className="furrow-entry">
-          <div className="bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface)] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3">
-            <h1 className="!text-[var(--color-paper-2)] text-base">
+          <div className="bg-[var(--md-sys-color-surface-container-high)] text-[#141210] border-b border-[var(--md-sys-color-outline-variant)]/60 px-5 py-3">
+            <h1 className="!text-[#141210] text-base font-semibold">
               {locale === "ja"
                 ? "Q3. 調理時間の目安と家族予算"
                 : "Q3. Prep time & family budget"}
@@ -474,7 +482,9 @@ function LoginWizardInner() {
                     type="button"
                     onClick={() => setMaxPrepMinutes(mins)}
                     className={`furrow-btn furrow-btn--sm furrow-num ${
-                      maxPrepMinutes === mins ? "furrow-btn--primary" : ""
+                      maxPrepMinutes === mins
+                        ? "!bg-[#141210] !text-white !border-[#141210]"
+                        : ""
                     }`}
                   >
                     {mins} min
@@ -518,7 +528,7 @@ function LoginWizardInner() {
                 type="button"
                 disabled={submitting}
                 onClick={handleFinish}
-                className="furrow-btn furrow-btn--primary furrow-btn--sm"
+                className="furrow-btn furrow-btn--sm !bg-[#141210] !text-white !border-[#141210]"
               >
                 <Sparkles className="w-4 h-4" />
                 {submitting
